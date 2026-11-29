@@ -25,7 +25,8 @@ export async function onRequestPost({ request, env }) {
   if (!b.id) return json({ error: "id manquant" }, 400);
   const k = cle(b.id), cur = await env.STATS.get(k, "json");
   if (b.del) {
-    if (cur && cur.fait) return json({ error: "déjà parti sur Instagram" }, 400);
+    // force : programmation marquée partie mais absente d'Instagram (accès Meta bloqué, Will 29/11/2026) → on peut la refaire.
+    if (cur && cur.fait && !b.force) return json({ error: "déjà parti sur Instagram" }, 400);
     // Marque d'annulation dans R2 (cohérent partout) : la tournée ignore toute programmation créée avant (Will, 27/11/2026).
     if (env.COUV) await env.COUV.put("igq/" + String(b.id).replace(/[^0-9a-zA-Z_-]/g, "") + "/annule", new Date().toISOString()).catch(() => {});
     await env.STATS.delete(k); return json({ ok: true });

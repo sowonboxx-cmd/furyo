@@ -1766,6 +1766,8 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     var car = '<div class="igcar' + (o.aPost ? "" : " un") + '">' + (o.aPost ? '<div class="igsl" data-sl="post"><img data-igz="post" alt=""><span>Post</span></div>' : "") + '<div class="igsl" data-sl="story"><img data-igz="story" alt=""><span>Story</span></div></div>';
     var h = tabs + car;
     if (fait) h += '<div class="igok">Parti sur Instagram ✓' + (it.lien ? ' · <a href="' + esc(it.lien) + '" target="_blank" rel="noopener">voir le post ↗</a>' : "") + (it.xLien ? ' · <a href="' + esc(it.xLien) + '" target="_blank" rel="noopener">voir sur X ↗</a>' : "") + '</div>' + (it.xErr ? '<div class="igerr">X : ' + esc(it.xErr) + '</div>' : "") + (it.err ? '<div class="igerr">' + esc(it.err) + '</div>' : "");
+    // Parti d'après Instagram, mais absent du compte (ex. accès Meta bloqué) : on peut le refaire (Will, 29/11/2026). X ne repart que si on le recoche.
+    if (fait) h += '<button class="igskip" data-igrefaire>Pas arrivé sur Instagram ? Reprogrammer</button>';
     else if (it && it.ignore) h += '<div class="igign"><b>Ne sera pas publié.</b> Rien ne partira sur Instagram.</div><button class="igbig gh" data-igannul>Remettre dans la liste</button>';
     else if (it) h += '<div class="igpl"><span>Programmé · ' + (it.x ? (it.post && it.post.length || it.story ? "Instagram + X" : "X seulement") : "Instagram seulement") + '</span><b>' + esc(new Date(it.quand).toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })) + '</b>' + (it.err ? '<i>Échec : ' + esc(it.err) + '</i>' : "") + '</div><button class="igbig gh" data-igannul>Annuler la programmation</button>';
     else {
@@ -1795,6 +1797,8 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     var hh = ev.target.closest("[data-igh]"); if (hh) { st.hMan = 1; st.heure = hh.dataset.igh; st.pop = ""; igUI(box, o); return; }
     var q = ev.target.closest("[data-igq]"); if (q) { st[q.dataset.igq] = !st[q.dataset.igq]; igUI(box, o); return; }
     if (ev.target.closest("[data-igskip]")) { o.ignorer().then(function (item) { o.item = item; igUI(box, o); }).catch(function (e) { alert(e.message || "Échec"); }); return; }
+    if (ev.target.closest("[data-igrefaire]")) { if (!confirm("Effacer cet envoi pour le reprogrammer ? Pensez à décocher X s'il est déjà parti sur X.")) return;
+      igq({ id: o.id, del: true, force: true }).then(function () { o.item = null; if (IGQ[o.id]) delete IGQ[o.id]; st.x = false; igUI(box, o); try { calRedessiner(); } catch (x) {} }).catch(function (e) { alert(e.message || "Échec"); }); return; }
     if (ev.target.closest("[data-igannul]")) { o.annuler().then(function () { o.item = null; igUI(box, o); }).catch(function (e) { alert(e.message || "Échec"); }); return; }
     var go = ev.target.closest("[data-iggo]"); if (!go) return;
     if (o.aPost && !st.post && !st.story && !st.x) { alert("Choisis le post, la story ou les deux"); return; }
