@@ -90,7 +90,11 @@
   // ——— Rendu en JPEG (html-to-image, polices intégrées) ———
   var lib = null, polices = null, cache = {};
   function charger(src) { return new Promise(function (ok, ko) { var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
-  function dataUrl(u) { if (!cache[u]) cache[u] = fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(function (b) { return new Promise(function (ok) { var f = new FileReader(); f.onload = function () { ok(f.result); }; f.readAsDataURL(b); }); }); return cache[u]; }
+  // Une image qui n'arrive pas est retentée (3 essais) et l'échec n'est pas gardé en mémoire : sinon la couverture restait noire
+  // pour toute la session (Hangure, news du 23-29/11, Will 29/11/2026).
+  function dataUrl(u) { if (!cache[u]) { var un = function (k) { return fetch(u, k ? { cache: "reload" } : undefined).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(function (b) { return new Promise(function (ok, ko) { var f = new FileReader(); f.onload = function () { ok(f.result); }; f.onerror = ko; f.readAsDataURL(b); }); })
+      .catch(function (e) { if (k >= 2) throw e; return new Promise(function (ok) { setTimeout(ok, 500 * (k + 1)); }).then(function () { return un(k + 1); }); }); };
+    cache[u] = un(0); cache[u].catch(function () { delete cache[u]; }); } return cache[u]; }
   function fontCSS(kanji) {
     var jp = fetch("https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@900&text=" + encodeURIComponent(kanji)).then(function (r) { return r.text(); })
       .then(function (css) { var m = css.match(/url\((https:[^)]+)\)/); if (!m) throw 0; return dataUrl(m[1]); }).catch(function () { return dataUrl("/fonts/NotoSansJP.ttf"); });
@@ -103,6 +107,7 @@
     var c = document.createElement("canvas"); c.width = Math.max(1, Math.round(im.naturalWidth * r)); c.height = Math.max(1, Math.round(im.naturalHeight * r));
     var x = c.getContext("2d"), png = /^data:image\/png/.test(u); if (!png) { x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); } x.drawImage(im, 0, 0, c.width, c.height); ok(png ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", .88)); };
     im.onerror = function () { ok(""); }; im.src = u; }); }).catch(function () { return ""; }); }
+  function petiteSure(src, l) { return petite(src, l).then(function (u) { return u || new Promise(function (ok) { setTimeout(ok, 800); }).then(function () { return petite(src, l); }); }); }
   // Classes préfixées « x- » au rendu (Will, 25/11/2026) : dans le calendrier, les styles de la page (.jp, .t, .p…) se mélangeaient
   // aux images (titre japonais écrit de haut en bas, textes qui se chevauchent).
   var pref = function (h) { return h.replace(/class="([^"]*)"/g, function (m, c) { return 'class="' + c.split(/\s+/).filter(Boolean).map(function (t) { return "x-" + t; }).join(" ") + '"'; }); };
@@ -113,9 +118,9 @@
     return Promise.all([lib, polices]).then(function (r) {
       var fcss = r[1], z = zone(), d = document.createElement("div"); d.innerHTML = pref(html).replace(/(\d) – (\d)/g, '$1 <span style="position:relative;top:-.09em">–</span> $2'); var node = d.firstChild; z.appendChild(node);
       return Promise.all([].map.call(node.querySelectorAll("img"), function (im) { var w = Math.min(1080, Math.max(160, Math.round((im.getBoundingClientRect().width || 400) * 2)));
-        return petite(im.getAttribute("src"), w).then(function (u) { if (u) im.src = u; else { im.src = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="; im.style.visibility = "hidden"; } return im.decode ? im.decode().catch(function () {}) : null; }); }))
+        return petiteSure(im.getAttribute("src"), w).then(function (u) { if (u) im.src = u; else { im.src = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="; im.style.visibility = "hidden"; } return im.decode ? im.decode().catch(function () {}) : null; }); }))
         .then(function () { var best = "", o = { width: 1080, height: h, pixelRatio: 1, quality: .92, fontEmbedCSS: fcss, backgroundColor: "#0c0c0e", cacheBust: false };
-          var essai = function (k) { return htmlToImage.toJpeg(node, o).then(function (u) { if (u.length > best.length) best = u; return k >= 3 ? best : new Promise(function (ok) { setTimeout(ok, 150); }).then(function () { return essai(k + 1); }); }); };
+          var essai = function (k) { return htmlToImage.toJpeg(node, o).then(function (u) { var stable = k >= 3 && u.length <= best.length * 1.002; if (u.length > best.length) best = u; return stable || k >= 6 ? best : new Promise(function (ok) { setTimeout(ok, 150); }).then(function () { return essai(k + 1); }); }); };
           return essai(1); })
         .then(function (u) { node.remove(); return u; }, function (e) { node.remove(); throw e; });
     });

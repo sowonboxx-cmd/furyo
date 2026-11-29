@@ -858,8 +858,13 @@ function vdraw(){
   // + le calendrier) ainsi que les mises à jour de fiche (écran dédié). Will, 19/10/2026.
   const masque = i => /^(couv|sortie)/.test(i.cat || "") || i.cat === "fiche";
   // Publiées : de la plus récemment publiée à la plus ancienne (date de publication, sinon de repérage) — Will, 22/10/2026.
-  const tPub = i => i.publie || i.creeT || i.cree || i.date || "";
-  const actifs = VITEMS.filter(i => !i.vu && !i.enLigne && !masque(i)), gardes = VITEMS.filter(i => i.vu && !i.enLigne), pubs = VITEMS.filter(i => i.enLigne).sort((a, b) => tPub(b).localeCompare(tPub(a)));
+  // Toutes les listes dans l'ordre chronologique, la plus récente en haut (Will, 29/11/2026) : dates comparées en vrai temps
+  // (une date seule et une date avec heure / fuseau se mélangeaient en comparaison de texte).
+  const ms = v => { const t = Date.parse(v || ""); return isNaN(t) ? 0 : t; };
+  const tPub = i => ms(i.publie) || ms(i.creeT) || ms(i.cree) || ms(i.date);
+  const tVu = i => ms(i.creeT) || ms(i.cree) || ms(i.date);
+  const chrono = f => (a, b) => f(b) - f(a) || (a.titre || "").localeCompare(b.titre || "", "fr");
+  const actifs = VITEMS.filter(i => !i.vu && !i.enLigne && !masque(i)).sort(chrono(tVu)), gardes = VITEMS.filter(i => i.vu && !i.enLigne).sort(chrono(tVu)), pubs = VITEMS.filter(i => i.enLigne).sort(chrono(tPub));
   const counts = {}; actifs.forEach(i => counts[i.cat] = (counts[i.cat] || 0) + 1);
   if (!["tout", "vu", "pub"].includes(VF) && !counts[VF]) VF = "tout";
   if (VF === "vu" && !gardes.length) VF = "tout";
