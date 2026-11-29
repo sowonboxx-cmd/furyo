@@ -1095,6 +1095,20 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
   var IGQ = {};
   function igqPlan(id) { var q = IGQ[id]; return q && !q.fait && !q.ignore ? q : null; }
   function heureCourte(d) { var x = new Date(d); return x.getHours() + " h" + (x.getMinutes() ? " " + ("0" + x.getMinutes()).slice(-2) : ""); }
+  // Identifiant de la programmation d'un événement (Will, 29/11/2026 : les carrousels hebdo programmés n'avaient pas de pastille,
+  // l'identifiant de la file n'était pas celui de l'événement) : hebdo → « hebdo-<type>-<semaine> », annonce → « ev-<id> ».
+  function igqIdEv(it) {
+    var e = it.e || {}, t = e.type;
+    if (t === "qn-sem" || t === "sorties-sem" || t === "prepub-sem") { try { return "hebdo-" + (t === "qn-sem" ? "news" : t === "sorties-sem" ? "sorties" : "prepub") + "-" + hebdoDu(e, it.date).du; } catch (x) {} }
+    if (IGQ["ev-" + e.id]) return "ev-" + e.id;
+    return it.id;
+  }
+  // Pastille d'un événement : celle de sa programmation si elle existe, mais le clic coche toujours l'événement lui-même.
+  function chkBadgeEv(it) {
+    var q = igqIdEv(it), on = itemDone(it);
+    if (q !== it.id && IGQ[q] && !on) { var h = chkBadge("ev", q, on); return h.replace('data-chkid="' + esc(q) + '"', 'data-chkid="' + esc(it.id) + '"'); }
+    return chkBadge("ev", it.id, on);
+  }
   function chkBadge(kind, id, on) {
     // Parti tout seul via la programmation = publié : coche verte sans clic (Will, 27/11/2026).
     if (!on && IGQ[id] && IGQ[id].fait && IGQ[id].fait !== "échec") on = true;
@@ -1244,9 +1258,9 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
             (pe === "ok" ? '<span class="chk on" title="Story partie">' + CHK_SVG + '</span>' : '<span class="chk pl" title="Story programmée">' + CHK_SVG + '<b>' + esc(heureCourte(px.story.quand)) + '</b></span>') + '</button>'; }
         if (it.kind === "news") { var ni = it.n, nim = ni.image ? (/^https?:/.test(ni.image) ? "/api/couv?u=" + encodeURIComponent(ni.image) + "&w=120" : ni.image) : ""; return '<button class="rcard" data-k="news" data-id="' + esc(it.id) + '">' + (nim ? '<span class="cov" style="background-image:url(\'' + esc(nim) + '\')"></span>' : '<span class="cov kjc"><span class="wm">FURYOGANG</span><span class="kj" lang="ja">' + (NEWS_KJ[ni.cat] || "速報") + '</span></span>') + '<span class="ri"><span class="t">' + esc(itemTitle(it)) + '</span><span class="m">' + (ni.plan ? '<b class="planh">Planifiée' + (ni.heure ? " · " + esc(ni.heure) : "") + "</b> · " : "Publiée" + (heureTri(it) !== "~" ? " · " + heureTri(it).replace(":", " h ").replace(/ h 00$/, " h").replace(/^0/, "") : "") + " · ") + esc(ni.label || "News") + '</span></span>' + (ni.plan ? "" : '<span class="chk on" aria-label="Publiée" title="Publiée">' + CHK_SVG + "</span>") + "</button>"; }
         var evc = it.kind === "ev" ? evCover(it.e, it.date) : "";
-        if (evc) return '<button class="rcard" data-k="ev" data-id="' + esc(it.id) + '"' + dragAttr(it) + '><span class="cov kjc"><span class="wm' + (it.e.type === "prepub-sem" ? ' wm2">PRÉPUBLICATION' : '">FURYOGANG') + '</span><span class="kj" lang="ja">' + evc + '</span></span><span class="ri"><span class="t">' + esc(itemTitle(it)) + '</span><span class="m">' + esc(proj(it.e.type).nom) + "</span>" + (itemImp(it) ? '<span class="im">Important</span>' : "") + "</span>" + chkBadge("ev", it.id, itemDone(it)) + "</button>";
+        if (evc) return '<button class="rcard" data-k="ev" data-id="' + esc(it.id) + '"' + dragAttr(it) + '><span class="cov kjc"><span class="wm' + (it.e.type === "prepub-sem" ? ' wm2">PRÉPUBLICATION' : '">FURYOGANG') + '</span><span class="kj" lang="ja">' + evc + '</span></span><span class="ri"><span class="t">' + esc(itemTitle(it)) + '</span><span class="m">' + esc(proj(it.e.type).nom) + "</span>" + (itemImp(it) ? '<span class="im">Important</span>' : "") + "</span>" + chkBadgeEv(it) + "</button>";
         var c = itemColor(it);
-        return '<button class="wcard" data-k="' + it.kind + '" data-id="' + esc(it.id) + '"' + dragAttr(it) + '><span class="bar" style="background:' + c + '"></span><span class="t">' + esc(itemTitle(it)) + '</span><span class="m">' + (it.kind === "todo" ? "To-do · " + esc(it.t.cat || "") : it.kind === "news" ? (it.n.plan ? '<b class="planh">Planifiée' + (it.n.heure ? " · " + esc(it.n.heure) : "") + "</b> · " : "Publiée · ") + esc(it.n.label || "News") : esc(proj(it.e.type).nom)) + "</span>" + (itemImp(it) ? '<span class="im">Important</span>' : "") + (it.kind === "ev" ? chkBadge("ev", it.id, itemDone(it)) : "") + "</button>";
+        return '<button class="wcard" data-k="' + it.kind + '" data-id="' + esc(it.id) + '"' + dragAttr(it) + '><span class="bar" style="background:' + c + '"></span><span class="t">' + esc(itemTitle(it)) + '</span><span class="m">' + (it.kind === "todo" ? "To-do · " + esc(it.t.cat || "") : it.kind === "news" ? (it.n.plan ? '<b class="planh">Planifiée' + (it.n.heure ? " · " + esc(it.n.heure) : "") + "</b> · " : "Publiée · ") + esc(it.n.label || "News") : esc(proj(it.e.type).nom)) + "</span>" + (itemImp(it) ? '<span class="im">Important</span>' : "") + (it.kind === "ev" ? chkBadgeEv(it) : "") + "</button>";
       }
 
   // Vue « Jours » (Will, 25/10/2026, maquette A ordinateur / E5+E6 mobile) : aujourd'hui + les 3 jours suivants,
