@@ -1107,7 +1107,7 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
   function chkBadgeEv(it) {
     var q = igqIdEv(it), on = itemDone(it);
     if (q !== it.id && IGQ[q] && !on) { var h = chkBadge("ev", q, on); return h.replace('data-chkid="' + esc(q) + '"', 'data-chkid="' + esc(it.id) + '"'); }
-    return chkBadge("ev", it.id, on);
+    return chkBadge("ev", it.id, on).replace('data-chk="ev"', 'data-chk="ev" data-chkdate="' + esc(it.date || "") + '"');
   }
   function chkBadge(kind, id, on) {
     // Parti tout seul via la programmation = publié : coche verte sans clic (Will, 27/11/2026).
@@ -1176,7 +1176,9 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
   function itemColor(it) { if (it.kind === "prepub") return "#BC002D"; if (it.kind === "fiche") return proj("fiche").couleur || "#F2B33D"; return it.kind === "sortie" ? PSORTIE.couleur : it.kind === "news" ? (NEWSCOL[it.n.cat] || "#4C9BFF") : (it.kind === "todo" ? "#5a5a5e" : proj(it.e.type).couleur); }
   function itemTitle(it) { if (it.kind === "fiche") return "Fiche " + ficheNo(it.f) + " · " + it.f.t; if (it.kind === "prepub") return it.x.serie + (it.x.chapitre ? " · ch. " + it.x.chapitre : ""); return it.kind === "sortie" ? sortieLabel(it.s) : it.kind === "news" ? it.n.titre : (it.kind === "todo" ? it.t.t : it.e.titre); }
   function itemImp(it) { return it.kind === "ev" ? it.e.imp : (it.kind === "todo" ? it.t.prio === "haut" : false); }
-  function itemDone(it) { return it.kind === "ev" ? it.e.fait : false; }
+  // « Publié » d'un rendez-vous : par date s'il se répète (Will, 29/11/2026), global sinon.
+  function evFait(e, jour) { return e.repeat ? !!(jour && (e.faits || []).indexOf(jour) >= 0) : !!e.fait; }
+  function itemDone(it) { return it.kind === "ev" ? evFait(it.e, it.date) : false; }
 
   function chipEv(it) {
     var c = itemColor(it), dark = it.kind !== "sortie" && lisible(c);
@@ -1566,8 +1568,8 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     if (hb) h += '<div id="hebdo" class="hebdo"></div>';
     // Événement avec visuels prêts à programmer (Will, 26/11/2026) : post (Instagram + X) + stories, dans la même file que les fiches.
     if (e.prog && (e.visuels || []).length) h += '<div class="mslab">Programmer · Instagram (post + ' + ((e.stories || []).length || 1) + ' stories) et X (post)</div><div class="igbox" id="evig"></div>';
-    h += '<div class="macts"><button class="btn2" data-act="edit">Éditer</button><button class="btn2 d" data-act="del">Supprimer</button><span id="calmsg"></span><div class="pubtoggle"><span class="publbl">' + (e.fait ? "Publié" : "À publier") + '</span><span class="chkbig ' + (e.fait ? "on" : "off") + '" data-act="fait" role="button" aria-label="' + (e.fait ? "Publié" : "À publier") + '" title="' + (e.fait ? "Publié — clique pour annuler" : "Clique quand c'est publié") + '">' + CHK_SVG + '</span></div></div>';
-    h += "</div></div>"; host.innerHTML = h; host.dataset.k = "ev"; host.dataset.id = e.id;
+    h += '<div class="macts"><button class="btn2" data-act="edit">Éditer</button><button class="btn2 d" data-act="del">Supprimer</button><span id="calmsg"></span><div class="pubtoggle"><span class="publbl">' + (evFait(e, jour) ? "Publié" : "À publier") + '</span><span class="chkbig ' + (evFait(e, jour) ? "on" : "off") + '" data-act="fait" role="button" aria-label="' + (evFait(e, jour) ? "Publié" : "À publier") + '" title="' + (e.fait ? "Publié — clique pour annuler" : "Clique quand c'est publié") + '">' + CHK_SVG + '</span></div></div>';
+    h += "</div></div>"; host.innerHTML = h; host.dataset.k = "ev"; host.dataset.id = e.id; host.dataset.jour = jour || "";
     if (hb) hebdoOuvrir(e, jour);
     if (e.prog && (e.visuels || []).length) evProg(e, jour);
   }
@@ -2102,7 +2104,9 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
         .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.error || ""); if (SORTX[id]) SORTX[id].poste = !on ? 1 : 0; else SORTX[id] = { id: id, poste: !on ? 1 : 0 }; renderView(); })
         .catch(function (e) { ck.classList.remove("busy"); var m = $("#calmsg"); if (m) m.textContent = "Erreur d'enregistrement : " + (e.message || "réessaie"); });
     } else {
-      calPost({ id: id, fait: !on });
+      var dt = ck.dataset.chkdate || "", ev0 = CAL.events.find(function (x) { return x.id === id; });
+      if (ev0) { if (ev0.repeat && dt) { ev0.faits = (ev0.faits || []).filter(function (x) { return x !== dt; }); if (!on) ev0.faits.push(dt); } else ev0.fait = !on; }
+      calPost({ id: id, fait: !on, date: dt || undefined });
     }
   }
   function formEvDate(d) { formEv(null); var f = $("#cedit"); if (f) f.date.value = d; }
@@ -2191,7 +2195,9 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     var a = ev.target.closest("[data-act]"); if (a) {
       var act = a.dataset.act, k = host.dataset.k, id = host.dataset.id;
       if (act === "edit") { formEv(CAL.events.find(function (e) { return e.id === id; })); }
-      else if (act === "fait") { var e = CAL.events.find(function (x) { return x.id === id; }); if (!e || a.classList.contains("busy")) return; var nx = !e.fait; a.classList.add("busy"); e.fait = nx; majPastille(a, nx); calPost({ id: id, fait: nx }); }
+      else if (act === "fait") { var e = CAL.events.find(function (x) { return x.id === id; }); if (!e || a.classList.contains("busy")) return; var jr = host.dataset.jour || "", nx = !evFait(e, jr); a.classList.add("busy");
+        if (e.repeat && jr) { e.faits = (e.faits || []).filter(function (x) { return x !== jr; }); if (nx) e.faits.push(jr); } else e.fait = nx;
+        majPastille(a, nx); calPost({ id: id, fait: nx, date: e.repeat && jr ? jr : undefined }); }
       else if (act === "del") { var e2 = CAL.events.find(function (x) { return x.id === id; }); if (confirm("Supprimer « " + (e2 ? e2.titre : "") + " » ?")) calPost({ id: id, del: true }, closeModal); }
       else if (act === "tdone") { fetch("/api/admin/todo", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: id, done: true }) }).then(function (r) { return r.json(); }).then(function () { closeModal(); calLoad(); }); }
       else if (act === "poste") { posterSortie(a); }

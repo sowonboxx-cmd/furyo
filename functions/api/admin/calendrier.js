@@ -10,7 +10,7 @@
 // Un événement peut porter : imp (important), tirage (texte), visuels (liste d'URL), textes {ig,tw,tiktok}.
 import { json, isAdmin } from "../../../lib/admin.js";
 const CLE = "hq:calendrier";
-const SEED_V = 14; // bump → rejoue la migration des rendez-vous de départ (garde les ajouts de Will)
+const SEED_V = 15; // bump → rejoue la migration des rendez-vous de départ (garde les ajouts de Will)
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 // Textes prêts à publier pour le concours figurine (validés avec Will, 18/10).
@@ -87,6 +87,8 @@ function nettEv(e, old) {
     tirage: String(e.tirage != null ? e.tirage : (old.tirage || "")).slice(0, 80),
     visuels, textes, stories, prog: "prog" in e ? !!e.prog : !!old.prog,
     fait: "fait" in e ? !!e.fait : !!old.fait,
+    // Rendez-vous qui se répète : « publié » noté par date (Will, 29/11/2026), sinon une semaine cochée les cochait toutes.
+    faits: Array.isArray(old.faits) ? old.faits.slice(-120) : [],
   };
 }
 
@@ -97,6 +99,8 @@ function nettEv(e, old) {
 function migrer(d) {
   // « Fiches mises à jour — récap » retiré (Will, 26/11/2026 : plus besoin).
   d.events = d.events.filter(e => e.id !== "ev-maj");
+  // Rendez-vous répétés : l'ancien « publié » global (une coche valait pour toutes les semaines) est remis à zéro (Will, 29/11/2026).
+  for (const e of d.events) if (e.repeat && e.fait && !Array.isArray(e.faits)) { e.fait = false; e.faits = []; }
   const parId = new Map(d.events.map(e => [e.id, e]));
   for (const seed of DEPART.events) {
     const ex = parId.get(seed.id);
@@ -155,7 +159,10 @@ export async function onRequestPost({ request, env }) {
   } else if (b.id && b.del) {
     d.events = d.events.filter(x => x.id !== b.id);
   } else if (b.id && "fait" in b) {
-    const x = d.events.find(y => y.id === b.id); if (x) x.fait = !!b.fait;
+    const x = d.events.find(y => y.id === b.id);
+    if (x && x.repeat && /^\d{4}-\d{2}-\d{2}$/.test(String(b.date || ""))) {
+      const l = new Set(Array.isArray(x.faits) ? x.faits : []); if (b.fait) l.add(b.date); else l.delete(b.date); x.faits = [...l].sort().slice(-120);
+    } else if (x) x.fait = !!b.fait;
   } else return json({ error: "requête vide" }, 400);
   await env.STATS.put(CLE, JSON.stringify(d));
   return json({ ok: true });
