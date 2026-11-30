@@ -1567,7 +1567,7 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     if (modalCap && (modalCap.ig || modalCap.tw || modalCap.tiktok)) { modalCap = { ig: modalCap.ig, tw: modalCap.tw, tk: modalCap.tiktok }; h += '<div class="mslab">Légendes à publier</div>' + tabsHTML(modalCap); }
     if (hb) h += '<div id="hebdo" class="hebdo"></div>';
     // Événement avec visuels prêts à programmer (Will, 26/11/2026) : post (Instagram + X) + stories, dans la même file que les fiches.
-    if (e.prog && (e.visuels || []).length) h += '<div class="mslab">Programmer · Instagram (post + ' + ((e.stories || []).length || 1) + ' stories) et X (post)</div><div class="igbox" id="evig"></div>';
+    if (e.prog && (e.visuels || []).length) h += '<div class="mslab">Programmer · ' + (e.postOff ? "Instagram (story) et X (post)" : 'Instagram (post + ' + ((e.stories || []).length || 1) + ' stories) et X (post)') + '</div><div class="igbox" id="evig"></div>';
     h += '<div class="macts"><button class="btn2" data-act="edit">Éditer</button><button class="btn2 d" data-act="del">Supprimer</button><span id="calmsg"></span><div class="pubtoggle"><span class="publbl">' + (evFait(e, jour) ? "Publié" : "À publier") + '</span><span class="chkbig ' + (evFait(e, jour) ? "on" : "off") + '" data-act="fait" role="button" aria-label="' + (evFait(e, jour) ? "Publié" : "À publier") + '" title="' + (e.fait ? "Publié — clique pour annuler" : "Clique quand c'est publié") + '">' + CHK_SVG + '</span></div></div>';
     h += "</div></div>"; host.innerHTML = h; host.dataset.k = "ev"; host.dataset.id = e.id; host.dataset.jour = jour || "";
     if (hb) hebdoOuvrir(e, jour);
@@ -1577,7 +1577,7 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     var box = $("#evig"); if (!box) return;
     var abs = function (u) { return /^https?:/.test(u) ? u : location.origin.replace(/^http:\/\/localhost(:\d+)?/, "https://furyogang.com") + u; };
     var post = e.visuels.map(abs), st = (e.stories || []).map(abs), id = "ev-" + e.id;
-    var o = { id: id, jourJ: e.date || jour || "", heure: "17:00", aPost: true, aX: true, item: null,
+    var o = { id: id, jourJ: e.date || jour || "", heure: e.heure || "17:00", aPost: true, postOff: !!e.postOff, aX: true, item: null,
       imgs: Promise.resolve({ post: { _url: e.visuels[0] }, story: { _url: (e.stories || e.visuels)[0] } }),
       programmer: function (quand, p, s, x) {
         var cap = modalCap || {}, l = [igq({ id: id, type: "annonce", titre: e.titre, quand: quand.toISOString(), legende: cap.ig || e.titre, post: p ? post : [], story: s && st[0] ? st[0] : "", x: x ? { texte: cap.tw || e.titre, images: post } : null })];
@@ -1758,7 +1758,7 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
   }
   function igUI(box, o) {
     // o : { jourJ, heure, aPost, imgs: Promise<{post?, story}>, item, programmer(quand, post, story) → Promise<item>, annuler() → Promise }
-    var st = box._st = box._st || { jour: o.jourJ && o.jourJ >= iso(new Date()) && !(o.jp && o.jourJ === iso(new Date(Date.now() + 864e5))) ? o.jourJ : iso(new Date()), heure: o.heure || "19:00", post: !!o.aPost, story: true, x: !!o.aX, tab: o.aPost ? "post" : "story" };
+    var st = box._st = box._st || { jour: o.jourJ && o.jourJ >= iso(new Date()) && !(o.jp && o.jourJ === iso(new Date(Date.now() + 864e5))) ? o.jourJ : iso(new Date()), heure: o.heure || "19:00", post: !!o.aPost && !o.postOff, story: true, x: !!o.aX, tab: o.aPost ? "post" : "story" };
     if (st.jour === iso(new Date()) && +st.heure.slice(0, 2) < new Date().getHours() + 1 && new Date().getHours() < 23) st.heure = ("0" + (new Date().getHours() + 1)).slice(-2) + ":00";
     if (!st.libre && !o.item) { st.libre = 1; st.heure = heureLibre(st.jour, st.heure, o.id); }
     var it = o.item, fait = it && it.fait && it.fait !== "échec";

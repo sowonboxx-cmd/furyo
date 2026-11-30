@@ -10,7 +10,7 @@
 // Un événement peut porter : imp (important), tirage (texte), visuels (liste d'URL), textes {ig,tw,tiktok}.
 import { json, isAdmin } from "../../../lib/admin.js";
 const CLE = "hq:calendrier";
-const SEED_V = 15; // bump → rejoue la migration des rendez-vous de départ (garde les ajouts de Will)
+const SEED_V = 16; // bump → rejoue la migration des rendez-vous de départ (garde les ajouts de Will)
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 // Textes prêts à publier pour le concours figurine (validés avec Will, 18/10).
@@ -52,6 +52,18 @@ const DEPART = {
       stories: ["/img/annonce/manga-database/story-1.jpg", "/img/annonce/manga-database/story-2.jpg", "/img/annonce/manga-database/story-3.jpg"],
       textes: { ig: "📢 NOUVEAU SUR FURYOGANG : LA MANGA DATABASE 📚\n\nVous pouviez déjà gérer votre collection sur le site. Place maintenant aux fiches 🗂️\n\nFuryoGang devient une vraie base de données des mangas furyō, yakuza et pègre. Des nouvelles fiches chaque semaine, à partir du 1er décembre :\n📖 le résumé\n📚 tous les tomes, au Japon et en France\n📅 les prochaines sorties\n👀 un extrait\n🎬 les adaptations\n\nPremière fiche mardi. Vous devinez laquelle ? 🐦‍⬛\n\n#FuryoGang #manga #furyo #yakuza #mangafr", tw: "La Manga Database · début mardi\n\n▪️ Base de données manga furyō, yakuza, pègre\n▪️ Résumé, tomes, sorties, extraits, adaptations\n▪️ Des nouvelles fiches chaque semaine", tiktok: "" },
     },
+    // « Plus que 3 places dans les 100 premiers » (Will, 30/11/2026) : story Instagram + post X, à midi.
+    {
+      id: "ev-100-premiers", titre: "Plus que 3 places · 100 premiers", type: "autre", date: "2026-11-30", imp: true, prog: true, heure: "12:00", postOff: true,
+      note: "Story Instagram + post X (pas de post Instagram). Programmer à midi.",
+      visuels: ["/img/annonce/100-premiers/post.jpg"],
+      stories: ["/img/annonce/100-premiers/story.jpg"],
+      textes: { ig: "", tw: "Plus que 3 places pour faire partie des 100 premiers membres du gang.
+
+Les 100 premiers auront droit à un concours qui leur est réservé : mangas et figurines à gagner.
+
+Une fois les 100 atteints, c'est fermé pour toujours. Le cercle des premiers, c'est maintenant ou jamais.", tiktok: "" },
+    },
     {
       id: "ev-concours", titre: "Concours figurine", type: "concours", date: "2026-10-21", imp: true,
       note: "Publier le visuel du concours (fiche prête). Lot : figurine Hanaki Guriko, Crows×Worst, édition limitée.",
@@ -86,6 +98,7 @@ function nettEv(e, old) {
     imp: "imp" in e ? !!e.imp : !!old.imp,
     tirage: String(e.tirage != null ? e.tirage : (old.tirage || "")).slice(0, 80),
     visuels, textes, stories, prog: "prog" in e ? !!e.prog : !!old.prog,
+    heure: /^\d{2}:\d{2}$/.test(e.heure || "") ? e.heure : (old.heure || null), postOff: "postOff" in e ? !!e.postOff : !!old.postOff,
     fait: "fait" in e ? !!e.fait : !!old.fait,
     // Rendez-vous qui se répète : « publié » noté par date (Will, 29/11/2026), sinon une semaine cochée les cochait toutes.
     faits: Array.isArray(old.faits) ? old.faits.slice(-120) : [],
