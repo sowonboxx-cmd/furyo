@@ -1280,7 +1280,10 @@ getN("/api/calendrier").then(j => {
   const mois = t.slice(0, 7), M = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"][+t.slice(5, 7) - 1];
   // Plusieurs sorties le même jour que la prochaine : celle mise en avant change à chaque chargement (Will, 06/10/2026).
   const auHasard = L => { const n = L.filter(x => x.date === (L[0] || {}).date).length; if (n < 2) return L; const k = Math.floor(Math.random() * n); return [L[k], ...L.filter((_, i) => i !== k)]; };
-  const fr = auHasard(all.filter(x => x.pays === "France" && x.date >= t && x.date.slice(0, 7) === mois)).slice(0, 4);
+  // Mois glissant de 30 jours, comme sur téléphone (Will, 30/11/2026 : le dernier jour du mois, le bloc était vide alors que
+  // Wind Breaker 25 et Nezumi 6 sortaient le 2 décembre) ; s'il n'y a rien sur 30 jours, les 4 prochaines.
+  const t30 = new Date(Date.now() + 30 * 864e5).toLocaleDateString("sv"), frT = all.filter(x => x.pays === "France" && x.date >= t);
+  const fr = auHasard(frT.filter(x => x.date <= t30).length ? frT.filter(x => x.date <= t30) : frT).slice(0, 4);
 
   // La prochaine sortie en grand, façon affiche (option A, Will, 05/10/2026) ; date avec le mois en entier.
   const JL = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"], ML = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
