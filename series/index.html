@@ -441,6 +441,11 @@ body{font-size:16px}
 .tt b .flag{width:18px;height:12px;border-radius:2px}
 .tt span{display:block;margin-top:5px;font-size:12px;font-weight:700;color:var(--paper-2)}
 @media (min-width:720px){.tt span{font-size:13px}}
+/* Mobile (Will, 30/11/2026) : Japon et France côte à côte, écrit plus petit, statut abrégé (« Terminé · 1990-98 », « En cours · 2025- »). */
+.tt .tcourt{display:none}
+@media (max-width:719px){.tt{flex-wrap:nowrap;gap:6px}.tt>div{padding:8px 8px;border-radius:12px;min-width:0}.tt:has(>div+div)>div{flex:1 1 0}
+.tt b{font-size:15px;gap:5px;white-space:nowrap}.tt b .flag{width:13px;height:9px}
+.tt span{font-size:9px;letter-spacing:-.01em;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:clip}.tt .tlong{display:none}.tt .tcourt{display:block}}
 .tt .on{color:var(--ok)}.tt .end{color:var(--paper-2)}.tt .pause{color:var(--amber)}.tt .stop{color:#ff8a5a}.tt .soon{color:var(--fr)}
 /* N° de fiche : discret, sous « Collection » (ordinateur seulement). */
 .fno{position:absolute;z-index:2;top:106px;right:24px;font:700 11px var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:#77777E;border:1px solid #2E2E33;border-radius:999px;padding:5px 10px}
@@ -586,7 +591,8 @@ function tuile(pays, s, eds){
   let sous = st.replace(/\s*\((\d{4}(?:-\d{4})?)\)$/, " · $1");
   // Série en cours : depuis l'année de début (Japon) ou du premier tome français.
   if (/cours/i.test(st)) { const y = pays === "Japon" ? ((s.prepub || "").slice(0, 4) || s.y1) : ((s.t1FR || "").slice(0, 4) || eds.filter(e => e.pays === pays).flatMap(e => e.tomes).map(t => (t.date || "").slice(0, 4)).filter(Boolean).sort()[0]); if (y) sous += " · depuis " + y; }
-  return `<div><b>${FLAGS[pays] || ""}${esc(n || st)}</b>${n ? `<span class="${cls}">${esc(sous)}</span>` : ""}</div>`;
+  const court = sous.replace(/\b(\d{2})(\d{2})-\1(\d{2})\b/, "$1$2-$3").replace(/\s*·\s*depuis (\d{4})/, " · $1-");
+  return `<div><b>${FLAGS[pays] || ""}${esc(n || st)}</b>${n ? `<span class="${cls} tlong">${esc(sous)}</span><span class="${cls} tcourt">${esc(court)}</span>` : ""}</div>`;
 }
 function ligne(pays, s, eds){
   const st = pays === "France" ? s.stFR : s.stJP;
