@@ -766,8 +766,8 @@ img{display:block}a{color:inherit}button{font-family:inherit;cursor:pointer}
     // La liste vient d'un cache (jusqu'à 24 h selon le serveur) : on relit la version fraîche et on reprend l'image et les visuels
     // modifiés dans Notion entre-temps, sans toucher aux textes en cours de frappe (Will, 30/11/2026 : image du lien cassée).
     var c0 = JSON.stringify(N.carte || {}), i0 = N.imageChoisie || "";
-    fetch("/api/admin/veille?refresh=1", { credentials: "same-origin" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v2) {
-      var n2 = v2 && (v2.items || []).filter(function (x) { return x.id === ID; })[0]; if (!n2) return;
+    fetch("/api/admin/veille?id=" + encodeURIComponent(ID), { credentials: "same-origin" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (n2) {
+      if (!n2 || !n2.id) return;
       var c2 = JSON.stringify(n2.carte || {}); if (c2 === c0 && (n2.imageChoisie || "") === i0) return;
       N.carte = n2.carte; N.imageChoisie = n2.imageChoisie; if (JSON.stringify(D.carte) === c0) D.carte = JSON.parse(c2);
       try { draw(); } catch (e) {}

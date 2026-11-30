@@ -427,6 +427,16 @@ async function reconstruire(request, env) {
 }
 export async function onRequestGet({ request, env, waitUntil }) {
   if (!(await isAdmin(request, env))) return json({ error: "connexion requise" }, 401);
+  // Une seule news, lue directement dans Notion (studio, Will 30/11/2026) : image et visuels à jour même si la liste en cache est ancienne.
+  const une = (new URL(request.url).searchParams.get("id") || "").replace(/[^0-9a-f]/g, "");
+  if (une.length === 32) {
+    const r = await fetch(`https://api.notion.com/v1/pages/${une}`, { headers: { Authorization: `Bearer ${env.NOTION_TOKEN}`, "Notion-Version": "2022-06-28" } });
+    if (!r.ok) return json({ error: "news introuvable" }, 404);
+    const p = (await r.json()).properties || {};
+    const t = (text(p["Carte"]) || "null").replace(/\\([{}\[\]])/g, "$1");
+    let carte = null; try { carte = JSON.parse(t); } catch (e) { try { carte = JSON.parse(t.replace(/'/g, '"')); } catch (e2) {} }
+    return json({ id: une, carte, imageChoisie: text(p["Image"]) });
+  }
   const count = new URL(request.url).searchParams.has("count"), frais = new URL(request.url).searchParams.has("refresh");
   let data = null;
   if (!frais) { const hit = await caches.default.match(new Request(CLE)); if (hit) data = await hit.json().catch(() => null); }
