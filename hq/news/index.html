@@ -121,6 +121,7 @@ img{display:block}a{color:inherit}button{font-family:inherit;cursor:pointer}
 .pkl{font:700 11px I;letter-spacing:.08em;text-transform:uppercase;color:#8c8c93;margin:2px 0 6px}
 .pkh{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-bottom:10px}.pkn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.pkq{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 .pin{background:#26262c;border:0;border-radius:11px;padding:8px 12px;color:#fff;font:700 18px A;color-scheme:dark}.pin[type=time]{font-size:22px}
+.igt.xt.on{box-shadow:inset 0 0 0 1.5px #d9d9de;background:#26262c}.igt.xt.on .cb{background:#f3f3f5;border-color:#f3f3f5;color:#111}
 .pl2{display:flex;gap:7px;flex-wrap:wrap}.nt{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:11px;background:#1f1f25;font:700 12.5px I;box-shadow:inset 0 0 0 1.5px #2A6FD0}.nt svg{width:15px;height:15px}.nt small{font:700 11px I;color:#9CC3FF}
 .pl3{display:flex;gap:8px}.bt2{height:auto!important;padding:8px 14px!important;display:flex!important;flex-direction:column;align-items:center;gap:2px;line-height:1.15}.bt2 b{font:700 13.5px I}.bt2 small{font:500 10.5px I;opacity:.75;white-space:nowrap}.btn{height:44px;padding:0 16px;border-radius:22px;border:0;display:grid;place-items:center;font:700 13.5px I;white-space:nowrap;color:#fff;background:#26262c}.btn.gh{background:none;color:#8c8c93}.btn.pri{background:#2A6FD0}.btn.vert{background:#2E7D4F}/* « Planifier à la une » en vert, « À la une » en bleu (Will, 24/11/2026) */.btn:disabled{opacity:.5}
 .igt{border:0;color:#fff;cursor:pointer;box-shadow:inset 0 0 0 1.5px #3a3a42}.igt.on{box-shadow:inset 0 0 0 1.5px #C13584;background:#2a1422}.igt .cb{width:16px;height:16px;border-radius:5px;border:1.5px solid #6a6a72;display:grid;place-items:center;font:800 11px I;color:#fff}.igt.on .cb{background:#C13584;border-color:#C13584}
@@ -390,6 +391,29 @@ img{display:block}a{color:inherit}button{font-family:inherit;cursor:pointer}
       '<span class="pr4">' + (N.enLigne ? "Sur le site" : "Site, X, Instagram prêts") + '</span></div>' + liens() + '<h1 class="tt"><span class="kj" lang="ja">' + (CATK[N.cat] || "速報") + '</span><span>' + esc(titre()) + '</span></h1>';
   }
   // Instagram automatique (Will, 23/11/2026) : case à cocher ; déjà posté = lien vers le post ; erreur en rouge.
+  // X automatique pour les news (Will, 30/11/2026) : une case comme Instagram ; le post part par la file /api/admin/igq (id nx-<id>),
+  // à l'heure de la planification ou tout de suite à la mise en ligne (tâche planifiée, quelques minutes au plus).
+  var XQ = null, XID = function () { return "nx-" + String(ID).slice(-24); };
+  function xChip() {
+    if (XQ && XQ.xLien) return '<a class="nt" href="' + esc(/^https?:/.test(XQ.xLien) ? XQ.xLien : "https://x.com/FuryoGang") + '" target="_blank" rel="noopener" style="text-decoration:none;box-shadow:inset 0 0 0 1.5px #2E7D4F">' + IC.x + 'X<small style="color:#7BC67E">posté ↗</small></a>';
+    if (XQ && !XQ.ignore) { var hq = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" }).format(new Date(XQ.quand)); return '<button type="button" class="nt igt xt on" data-xannule title="Annuler le post X programmé"><span class="cb">✓</span>' + IC.x + 'X<small' + (XQ.xErr ? ' style="color:#FF8A80">échec : ' + esc(XQ.xErr.slice(0, 40)) : '>programmé ' + esc(hq)) + '</small></button>'; }
+    var on = !!D.envX;
+    return '<button type="button" class="nt igt xt' + (on ? " on" : "") + '" data-xtog title="Cocher pour publier aussi sur X"><span class="cb">' + (on ? "✓" : "") + '</span>' + IC.x + 'X<small>' + (on ? (N.enLigne ? "à l’enregistrement" : esc(heure())) : "non") + '</small></button>';
+  }
+  function xLire() { return fetch("/api/admin/igq?id=" + encodeURIComponent(XID()), { credentials: "same-origin" }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { XQ = j.item || null; if (XQ) D.envX = false; }).catch(function () {}); }
+  function xProgrammer(quand) {
+    var abs = function (u) { return !u ? "" : /^https?:/.test(u) ? u : "https://furyogang.com" + (u[0] === "/" ? u : "/" + u); };
+    var im = abs((D.carte && D.carte.igPub && D.carte.igPub[0]) || imgSoc());
+    var b = { id: XID(), type: "news", titre: titre(), quand: quand.toISOString(), legende: "", post: [], story: "", x: { texte: D.x || "", images: im && !/^data:/.test(im) ? [im] : [] } };
+    return fetch("/api/admin/igq", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify(b) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "X : échec"); XQ = j.item; D.envX = false; try { draw(); } catch (e) {} return j.item; }); });
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest && e.target.closest("[data-xtog],[data-xannule]"); if (!t || !N) return;
+    if (t.dataset.xtog !== undefined) { D.envX = !D.envX; draw(); return; }
+    if (!confirm("Annuler le post X programmé ?")) return;
+    fetch("/api/admin/igq", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: XID(), del: true }) }).then(function () { XQ = null; draw(); toast("Post X annulé"); });
+  });
   function igChip(q) {
     var st = q === "story", nom = st ? "Story" : "Post Insta";
     if (N.igPoste && (st ? N.igStory : N.ig)) return '<a class="nt" href="' + esc((!st && N.igLien) || "https://www.instagram.com/furyogang/") + '" target="_blank" rel="noopener" style="text-decoration:none;box-shadow:inset 0 0 0 1.5px #2E7D4F">' + IC.ig + nom + '<small style="color:#7BC67E">' + (st ? "partie ✓" : "posté ↗") + '</small></a>';
@@ -443,13 +467,13 @@ img{display:block}a{color:inherit}button{font-family:inherit;cursor:pointer}
   function plan() {
     var resume = N.enLigne ? "En ligne · enregistrer, brève, retirer" : N.base === "prepub" ? "Magazines · mettre à jour, écarter" : "Publier · " + jourTxt() + " · " + heure();
     return '<div class="plan' + (PLO ? " open" : "") + '"><button type="button" class="plt" data-pltog><span>' + esc(resume) + '</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></button><div class="pl1"><span class="lb">Publier le</span>' + choixDate() + '</div>' +
-      (N.base === "prepub" ? '<div></div>' : '<div class="pl2">' + '<span class="nt">' + IC.site + 'Site<small>' + esc(N.enLigne ? "en ligne" : heure()) + '</small></span>' + '<span class="nt" style="box-shadow:inset 0 0 0 1.5px #3a3a42">' + IC.x + 'X<small style="color:#8c8c93">à la main</small></span>' + igChip("post") + igChip("story") + '</div>') +
+      (N.base === "prepub" ? '<div></div>' : '<div class="pl2">' + '<span class="nt">' + IC.site + 'Site<small>' + esc(N.enLigne ? "en ligne" : heure()) + '</small></span>' + xChip() + igChip("post") + igChip("story") + '</div>') +
       // Mettre de côté / Brève / À la une (Will, 27/10/2026) : un sous-titre sous chaque bouton pour ne jamais se tromper.
       // Prépublication (magazines japonais) : mêmes boutons que la Validation du back-office (Will, 27/10/2026).
       '<div class="pl3">' + (N.base === "prepub" ? bt("pp-vu", "gh", "Mettre de côté", "rien ne change") + bt("pp-rej", "gh", "Écarter", "ne plus la proposer") + bt("pp-news", "", "Mettre à jour + créer une news", "news à relire dans le calendrier") + bt("pp-maj", "pri", "Mettre à jour les magazines", "pages Magazines et Japon, sans news")
         : N.enLigne ? '<button class="btn gh" data-act="retirer">Retirer du site</button>' + bt(N.breve ? "une" : "breve", "", N.breve ? "Passer à la une" : "Passer en brève", N.breve ? "grande news en haut de l’accueil" : "dans le fil, plus en une") + '<button class="btn pri" data-act="enreg">Enregistrer les changements</button>'
         : bt("vu", "gh", "Mettre de côté", "rien n’est publié") + bt("breve", "", "Brève", "dans le fil, sans passer en une") + bt("publier", "pri", "À la une", "grande news en haut de l’accueil") + bt("planifier", "vert", "Planifier à la une", "au jour et à l’heure choisis")) + '</div>' +
-      '<p class="note">' + (N.enLigne ? "News déjà en ligne : les changements du texte et de l'image partent tout de suite sur le site." : "« Planifier à la une » enregistre les textes, le jour et l'heure ; « À la une » ou « Brève » met en ligne tout de suite. X reste à poster à la main (bouton Copier).") + '</p></div>';
+      '<p class="note">' + (N.enLigne ? "News déjà en ligne : les changements du texte et de l'image partent tout de suite sur le site." : "« Planifier à la une » enregistre les textes, le jour et l'heure ; « À la une » ou « Brève » met en ligne tout de suite. X part tout seul si sa case est cochée (texte du post X et image Instagram).") + '</p></div>';
   }
   function vue() {
     // Vue d'ensemble : les 4 téléphones au centre ; le site ordinateur s'ouvre en grand d'un clic (Will, 27/10/2026).
@@ -659,6 +683,8 @@ img{display:block}a{color:inherit}button{font-family:inherit;cursor:pointer}
         if ("ig" in b) N.ig = b.ig; if ("igStory" in b) N.igStory = b.igStory;
         var ig = r.j && r.j.ig; if (ig) { if (ig.ok && !ig.deja) { N.igPoste = new Date().toISOString(); N.igLien = ig.lien || ""; N.igErr = ""; setTimeout(function () { toast(ig.storyErr ? "Post Instagram ✓ (story refusée : " + ig.storyErr + ")" : ig.post && ig.story ? "Sur Instagram : post + story ✓" : ig.story ? "Story Instagram partie ✓" : "Post Instagram ✓"); }, 1500); } else if (!ig.ok && ig.err) { N.igErr = ig.err; setTimeout(function () { toast("Instagram a refusé : " + ig.err); }, 1500); } }
         N.texte = D.site; N.accroche = accroche(); if (b.carte) N.carte = JSON.parse(JSON.stringify(b.carte)); if (b.image) N.imageChoisie = b.image; ["legX", "legIG", "legTT"].forEach(function (p) { if (p in b) N[p] = b[p]; });
+        if (D.envX && !XQ && /^(publier|breve|planifier)$/.test(k)) { var qx = k === "planifier" ? new Date(jour + "T" + h + ":00") : new Date(Date.now() + 60000); xProgrammer(qx).then(function () { setTimeout(function () { toast(k === "planifier" ? "Post X programmé ✓" : "Post X en route (quelques minutes) ✓"); }, 2600); }).catch(function (e) { toast(e.message || "X : échec"); }); }
+        if ((k === "vu" || k === "retirer") && XQ && !XQ.xLien) fetch("/api/admin/igq", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: XID(), del: true }) });
         if (k === "planifier") { N.planif = extra.planif; toast("Planifiée le " + new Date(jour + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + " à " + h + " ✓"); }
         else if (k === "publier") { N.enLigne = true; N.breve = false; toast("En ligne, à la une ✓"); ogEnvoyer(); }
         else if (k === "breve") { var deja = N.enLigne; N.enLigne = true; N.breve = true; toast(deja ? "Passée en brève ✓" : "En ligne en brève ✓"); if (!deja) ogEnvoyer(); }
@@ -732,6 +758,7 @@ img{display:block}a{color:inherit}button{font-family:inherit;cursor:pointer}
     var g = gen(); D.x = N.legX || g.x; D.ig = N.legIG || g.ig; D.tt = N.legTT || g.tt;
     // Nouvelle news : post et story Instagram cochés par défaut, brèves comprises (Will, 23/11/2026 : « je bombarde les gens »).
     D.envIG = N.igPoste ? false : (N.ig || !N.enLigne); D.envST = N.igPoste ? false : (N.igStory || !N.enLigne);
+    D.envX = !N.enLigne; xLire().then(function () { try { draw(); } catch (e) {} });
     if (N.planif) { var p = N.planif.match(/^(\d{4}-\d{2}-\d{2})(?:T(\d{2}:\d{2}))?/); if (p) { D.jour = p[1]; if (p[2]) D.heure = p[2]; } }
     IMGS = [N.imageChoisie, N.image, N.serie && N.serie.cover].concat((N.tomes || []).map(function (t) { return t.cover; })).filter(function (u, i, a) { return u && a.indexOf(u) === i; }).slice(0, 6);
     document.title = titre() + " · Studio · FuryoGang";
