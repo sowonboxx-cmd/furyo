@@ -58,11 +58,7 @@ const DEPART = {
       note: "Story Instagram + post X (pas de post Instagram). Programmer à midi.",
       visuels: ["/img/annonce/100-premiers/post.jpg"],
       stories: ["/img/annonce/100-premiers/story.jpg"],
-      textes: { ig: "", tw: "Plus que 3 places pour faire partie des 100 premiers membres du gang.
-
-Les 100 premiers auront droit à un concours qui leur est réservé : mangas et figurines à gagner.
-
-Une fois les 100 atteints, c'est fermé pour toujours. Le cercle des premiers, c'est maintenant ou jamais.", tiktok: "" },
+      textes: { ig: "", tw: "Plus que 3 places pour faire partie des 100 premiers membres du gang.\n\nLes 100 premiers auront droit à un concours qui leur est réservé : mangas et figurines à gagner.\n\nUne fois les 100 atteints, c'est fermé pour toujours. Le cercle des premiers, c'est maintenant ou jamais.", tiktok: "" },
     },
     {
       id: "ev-concours", titre: "Concours figurine", type: "concours", date: "2026-10-21", imp: true,
