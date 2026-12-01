@@ -26,10 +26,19 @@ function nettCal(c) {
 }
 async function lireCal(env) { try { return nettCal(JSON.parse((await env.STATS.get(CLE)) || "null") || DEFAUT); } catch (e) { return { ...DEFAUT }; } }
 
+let DERNIER_T = 0; // écriture de la dernière liste au plus toutes les 10 min par instance
 export async function onRequestGet({ request, env, waitUntil }) {
   if (!(await isAdmin(request, env))) return json({ error: "réservé aux admins" }, 401);
   const cal = env.STATS ? await lireCal(env) : { ...DEFAUT };
-  const rows = await queryAll(env.NOTION_TOKEN, { ...SERIES, body: { filter: { property: "N° fiche", number: { is_not_empty: true } } } }).catch(() => []);
+  // Si Notion ne répond pas, on renvoie la dernière liste connue au lieu d'une liste vide : sinon les fiches disparaissaient
+  // du calendrier sur l'appareil qui tombait sur l'erreur (téléphone de Will, 01/12/2026).
+  let rows = null;
+  try { rows = await queryAll(env.NOTION_TOKEN, { ...SERIES, body: { filter: { property: "N° fiche", number: { is_not_empty: true } } } }); } catch (e) { rows = null; }
+  if (!rows || !rows.length) {
+    const last = env.STATS ? await env.STATS.get("fiches:dernier", "json").catch(() => null) : null;
+    if (last && last.items && last.items.length) return json({ ok: true, cal, items: last.items, ancien: true });
+    if (!rows) return json({ error: "Notion indisponible" }, 503);
+  }
   const items = rows.map(r => {
     const p = r.properties || {};
     return { id: r.id.replace(/-/g, ""), slug: slugSerie(p), t: text(p["Titre FR"]) || text(p["SERIES"]), jp: text(p["Titre Original"]), num: num(p["N° fiche"]),
@@ -56,6 +65,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   if (env.STATS) await Promise.all(items.map(async s => { s.extrait = await env.STATS.get("fx:" + s.id, "json").catch(() => null); }));
   // Pages déjà fournies par Will (posées par Claude), tant qu'il n'en a pas choisi d'autres dans le calendrier.
   for (const s of items) if (!s.extrait && (DEPART_EX[s.id] || DEPART_EX_SLUG[s.slug])) s.extrait = DEPART_EX[s.id] || DEPART_EX_SLUG[s.slug];
+  if (env.STATS && items.length && Date.now() - DERNIER_T > 600000) { DERNIER_T = Date.now(); const w = env.STATS.put("fiches:dernier", JSON.stringify({ items })).catch(() => {}); if (waitUntil) waitUntil(w); }
   return json({ ok: true, cal, items });
 }
 
