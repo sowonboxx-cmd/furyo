@@ -2072,7 +2072,21 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") fermer(); });
   })();
   function calRedessiner() { var wk = $("#calview .wk"), sl = wk ? wk.scrollLeft : null, y = scrollY; renderView(); if (sl != null) { var w2 = $("#calview .wk"); if (w2) w2.scrollLeft = sl; } scrollTo(0, y); }
+  // Téléphone (Will, 01/12/2026 : fiche CROWS et news absentes sur le téléphone) : un onglet laissé ouvert gardait le calendrier
+  // de la veille. On recharge quand on revient sur l'onglet (plus de 2 min après), et on signale si la mise à jour échoue.
+  var CAL_T = 0;
+  function calRetour() { if (document.visibilityState === "visible" && Date.now() - CAL_T > 120000) { jSel = null; calLoad(); } }
+  document.addEventListener("visibilitychange", calRetour);
+  addEventListener("pageshow", function (e) { if (e.persisted) calRetour(); });
+  addEventListener("focus", calRetour);
+  function calAlerte(ok) {
+    var m = $("#calmaj"); if (!m) { var cv = $("#calview"); if (!cv) return; m = document.createElement("div"); m.id = "calmaj"; m.style.cssText = "display:none;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#3a1d22;color:#ffb3b3;font:600 13px FGInter,system-ui;align-items:center;gap:12px;flex-wrap:wrap"; cv.parentNode.insertBefore(m, cv); }
+    if (ok) { m.style.display = "none"; return; }
+    m.innerHTML = 'Calendrier pas à jour : la mise à jour a échoué (connexion admin expirée ou réseau). <button type="button" style="border:0;border-radius:9px;padding:7px 12px;background:#fff;color:#111;font:700 13px FGInter,system-ui" onclick="location.reload()">Recharger</button>';
+    m.style.display = "flex";
+  }
   function calLoad() {
+    CAL_T = Date.now();
     var j = function (u) { return fetch(u, { credentials: "same-origin", cache: "no-store" }).then(function (r) { return r.json(); }); };
     var store = {}; try { store = JSON.parse(localStorage.getItem(CALK) || "{}") || {}; } catch (e) { store = {}; }
     var vu = false;
@@ -2091,8 +2105,8 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     ]).then(function (res) {
       if (!res[0].ok) throw 0;
       calAppliquer({ d: res[0], todo: res[1], cal: res[2] }); garder("d", res[0]); garder("todo", res[1]); garder("cal", res[2]);
-      if (vu) calRedessiner(); else { renderView(); premier(); } vu = true;
-    }).catch(function () { if (!vu) $("#calview").innerHTML = "<p class='lead'>Indisponible.</p>"; });
+      if (vu) calRedessiner(); else { renderView(); premier(); } vu = true; calAlerte(true);
+    }).catch(function () { CAL_T = 0; if (!vu) $("#calview").innerHTML = "<p class='lead'>Indisponible.</p>"; else calAlerte(false); });
     // Sorties enrichies (légendes identiques à la Validation, coches « postée ») et news publiées : en arrière-plan.
     j("/api/admin/sorties?passe=1").then(function (sx) { calAppliquer({ sx: sx }); garder("sx", sx); if (vu) calRedessiner(); }).catch(function () {});
     j("/api/admin/igq").then(function (q) { IGQ = {}; (q.items || []).forEach(function (x) { if (x && x.id) IGQ[x.id] = x; }); garder("igq", q.items || []); if (vu) calRedessiner(); }).catch(function () {});
