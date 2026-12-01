@@ -237,6 +237,14 @@ h1{font:700 64px/.92 "FGAntonio";text-transform:uppercase;margin:0 0 6px}
 .apw{position:relative}
 .calbar .apb{height:var(--calh);border:0;background:var(--s1);color:var(--cr);border-radius:14px;padding:0 14px 0 18px;font:700 14px "FGInter";cursor:pointer;display:inline-flex;align-items:center;gap:10px}
 .calbar .apb[aria-expanded=true]{box-shadow:inset 0 0 0 2px #3a3a42}
+/* Deux boutons séparés et colorés (Will, 01/12/2026), même intensité que « Aujourd'hui » : vert = news à publier, orange = prépublication à programmer. Gris quand il n'y a rien. */
+.calbar .apb.ap.plein{background:rgba(77,171,154,.3);box-shadow:inset 0 0 0 2px #4DAB9A;color:#fff}
+.calbar .apb.pp.plein{background:rgba(242,140,40,.28);box-shadow:inset 0 0 0 2px #F28C28;color:#fff}
+.calbar .apb.ap.plein .apn{background:#4DAB9A;color:#0c0c0e}.calbar .apb.pp.plein .apn{background:#F28C28;color:#0c0c0e}
+#ppw .apdrop .ppb{margin:0}
+/* « Ajouter » retiré (Will, 01/12/2026 : tout passe par Claude) : bouton du haut et « ＋ Ajouter » de chaque jour. */
+#caladd,.jadd{display:none!important}
+@media (max-width:719px){#calendrier .calbar{flex-wrap:wrap}#calendrier .calbar .datecard{flex:1 1 100%}#calendrier .calbar .apw{flex:1 1 0;min-width:0}#calendrier .calbar .apb{width:100%;justify-content:center;padding:0 10px}}
 .apn{font:800 12px "FGInter";background:var(--red);color:#fff;border-radius:999px;padding:3px 9px;line-height:1.2;min-width:24px;text-align:center}.apn.z{background:#2a2a30;color:var(--mut)}
 .apdrop{position:absolute;top:calc(100% + 10px);left:0;width:400px;max-height:min(72vh,720px);overflow-y:auto;background:#121215;border-radius:18px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 0 1px #2a2a30;z-index:60;scrollbar-width:thin;scrollbar-color:#3a3a40 transparent}
 @media (max-width:719px){.apdrop{position:fixed;left:12px;right:12px;width:auto;top:auto;bottom:12px;max-height:75vh}.calbar .apb{padding:0 12px}}
@@ -653,7 +661,8 @@ h1{font:700 64px/.92 "FGAntonio";text-transform:uppercase;margin:0 0 6px}
         <button class="today" id="caltoday" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="2" fill="currentColor" stroke="none"/></svg>Aujourd'hui</button>
         <div class="dtabs" id="dtabs"></div>
         <!-- « À publier » toujours visible, à part des vues (Will, 30/11/2026) : le nombre, et la liste complète au clic. -->
-        <div class="apw" id="apw"><button class="apb" id="calapub" type="button" aria-expanded="false">À publier <span class="apn" id="calapn">0</span></button><div class="apdrop" id="apdrop" hidden></div></div>
+        <div class="apw" id="apw"><button class="apb ap" id="calapub" type="button" aria-expanded="false">À publier <span class="apn" id="calapn">0</span></button><div class="apdrop" id="apdrop" hidden></div></div>
+        <div class="apw" id="ppw"><button class="apb pp" id="calpp" type="button" aria-expanded="false">Prépublication <span class="apn" id="calppn">0</span></button><div class="apdrop" id="ppdrop" hidden></div></div>
         <button class="addb" id="caladd">+ Ajouter</button>
       </div>
     </div>
@@ -2060,17 +2069,20 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     }
   }
   // Bouton « À publier » de la barre (Will, 30/11/2026) : nombre toujours à jour, liste complète (prépublication + news) au clic.
+  function ppReste() { return PREP.filter(function (x) { return !x.story; }).length; }
   function majAPub() {
-    var n = $("#calapn"); if (n) { n.textContent = APUB.length; n.classList.toggle("z", !APUB.length); }
-    var d = $("#apdrop"); if (d && !d.hidden) d.innerHTML = listeAPub();
+    var n = $("#calapn"); if (n) { n.textContent = APUB.length; n.classList.toggle("z", !APUB.length); $("#calapub").classList.toggle("plein", !!APUB.length); }
+    var r = ppReste(), m = $("#calppn"); if (m) { m.textContent = r; m.classList.toggle("z", !r); $("#calpp").classList.toggle("plein", !!r); }
+    var d = $("#apdrop"); if (d && !d.hidden) d.innerHTML = listeAPub(true);
+    var e = $("#ppdrop"); if (e && !e.hidden) { PPO = true; e.innerHTML = blocPrepub() || '<p class="wempty">Aucun chapitre en attente.</p>'; }
   }
-  (function () {
-    var b = $("#calapub"), d = $("#apdrop"); if (!b || !d) return;
+  [["#calapub", "#apdrop", "#apw", function () { return listeAPub(true); }], ["#calpp", "#ppdrop", "#ppw", function () { PPO = true; return blocPrepub() || '<p class="wempty">Aucun chapitre en attente.</p>'; }]].forEach(function (c) {
+    var b = $(c[0]), d = $(c[1]); if (!b || !d) return;
     var fermer = function () { d.hidden = true; b.setAttribute("aria-expanded", "false"); };
-    b.addEventListener("click", function (ev) { ev.stopPropagation(); if (!d.hidden) return fermer(); d.innerHTML = listeAPub(); d.hidden = false; b.setAttribute("aria-expanded", "true"); });
-    document.addEventListener("click", function (ev) { if (d.hidden) return; var w = $("#apw"); if (ev.composedPath().indexOf(w) < 0 && document.contains(ev.target)) fermer(); });
+    b.addEventListener("click", function (ev) { ev.stopPropagation(); if (!d.hidden) return fermer(); document.querySelectorAll(".apdrop").forEach(function (x) { x.hidden = true; }); d.innerHTML = c[3](); d.hidden = false; b.setAttribute("aria-expanded", "true"); });
+    document.addEventListener("click", function (ev) { if (d.hidden) return; var w = $(c[2]); if (ev.composedPath().indexOf(w) < 0 && document.contains(ev.target)) fermer(); });
     document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") fermer(); });
-  })();
+  });
   function calRedessiner() { var wk = $("#calview .wk"), sl = wk ? wk.scrollLeft : null, y = scrollY; renderView(); if (sl != null) { var w2 = $("#calview .wk"); if (w2) w2.scrollLeft = sl; } scrollTo(0, y); }
   // Téléphone (Will, 01/12/2026 : fiche CROWS et news absentes sur le téléphone) : un onglet laissé ouvert gardait le calendrier
   // de la veille. On recharge quand on revient sur l'onglet (plus de 2 min après), et on signale si la mise à jour échoue.
