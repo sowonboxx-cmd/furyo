@@ -54,7 +54,13 @@
     '.fx.st .fx-bas{height:100px;align-items:flex-start;padding-top:0;background:transparent}',
     '.fx.st .fx-mz{grid-template-rows:repeat(4,1fr)}',
     '.fx.st .fx-tt{top:400px}.fx.st .fx-fan{top:760px}.fx.st .fx-grille{top:700px}',
-    '.fx.st .fx-url{bottom:330px!important}'
+    '.fx.st .fx-url{bottom:330px!important}',
+    // Story : marge de sécurité sur les côtés (Will, 01/12/2026) : sur les iPhone récents, Instagram zoome la story et coupe
+    // ~100 px à gauche et à droite (« EXTRAIT », compteur et crédits rognés). Tout le contenu reste entre 130 et 950 px.
+    '.fx.st .fx-g{left:130px}.fx.st .fx-d{right:130px}.fx.st .fx-prog{left:130px;right:130px}',
+    '.fx.st .fx-pg{width:820px}',
+    '.fx.st .fx-bas{padding:0 130px}',
+    '.fx.fx-fin.st .fx-grille{left:130px;right:130px}.fx.fx-fin.st.n9 .fx-grille{left:130px;right:130px}.fx.fx-fin.st .fx-grille.fx-deux{left:140px;right:140px}'
   ].join("\n");
   var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
@@ -100,18 +106,21 @@
     box.innerHTML = html; document.body.appendChild(box);
     // Titre de l'image de fin : sur une ligne, la police rétrécit si besoin (sinon il chevauche les tomes).
     var h2 = box.querySelector(".fx-tt h2");
-    if (h2) { h2.style.whiteSpace = "nowrap"; var lh2 = function () { var r = document.createRange(); r.selectNodeContents(h2); return r.getBoundingClientRect().width; }, f2 = 120; while (f2 > 56 && lh2() > 980) { f2 -= 4; h2.style.fontSize = f2 + "px"; } }
+    if (h2) { h2.style.whiteSpace = "nowrap"; var lh2 = function () { var r = document.createRange(); r.selectNodeContents(h2); return r.getBoundingClientRect().width; }, f2 = 120, mx = box.querySelector(".fx.st") ? 800 : 980; while (f2 > 56 && lh2() > mx) { f2 -= 4; h2.style.fontSize = f2 + "px"; } }
     // Adresse : toujours sur une ligne (Will, 26/11/2026).
     var ub = box.querySelector(".fx-fb b");
-    if (ub) { var lg = function () { var r = document.createRange(); r.selectNodeContents(ub); return r.getBoundingClientRect().width; }, fz = 44; while (fz > 22 && lg() > 980) { fz -= 2; ub.style.fontSize = fz + "px"; } }
+    if (ub) { var lg = function () { var r = document.createRange(); r.selectNodeContents(ub); return r.getBoundingClientRect().width; }, fz = 44, mxu = box.querySelector(".fx.st") ? 800 : 980; while (fz > 22 && lg() > mxu) { fz -= 2; ub.style.fontSize = fz + "px"; } }
     var imgs = [].map.call(box.querySelectorAll("img"), function (im) { return im.complete && im.naturalWidth ? null : new Promise(function (ok) { im.onload = im.onerror = ok; }); });
     var opts = { width: 1080, height: h, pixelRatio: 1, quality: .92, fontEmbedCSS: fcss, cacheBust: false, includeQueryParams: true, backgroundColor: "#000" };
     return Promise.all(imgs).then(function () {
       // Story : crédits collés sous la page, quelle que soit sa forme (Will, 26/11/2026).
       var pg = box.querySelector(".fx.st .fx-pg"), cr = box.querySelector(".fx.st .fx-bas");
       if (pg && cr && pg.naturalWidth) {
-        var hh = Math.min(1525, 968 * pg.naturalHeight / pg.naturalWidth);
+        var hh = Math.min(1525, 820 * pg.naturalHeight / pg.naturalWidth);
         cr.style.top = Math.round(280 + hh + 14) + "px"; cr.style.bottom = "auto"; cr.style.height = "auto";
+        // Crédits réduits jusqu'à tenir dans la zone sûre (820 px).
+        var lcr = function () { var r = document.createRange(); r.selectNodeContents(cr); return r.getBoundingClientRect().width; }, fc = 24;
+        while (fc > 14 && lcr() > 820) { fc -= 1; cr.style.fontSize = fc + "px"; }
       }
       var essai = function (n, prev) {
         return htmlToImage.toJpeg(box.firstChild, opts).then(function (u) {
