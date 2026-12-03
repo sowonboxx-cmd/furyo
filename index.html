@@ -834,7 +834,7 @@ a.dmore{text-decoration:none}.dmore{display:flex;align-items:center;justify-cont
 <script src="/site/fit2.js?v=4" defer></script>
 <script src="/site/don.js?v=2"></script>
 <script src="/site/gang.js?v=25"></script>
-<script src="/site/home-m.js?v=73" defer></script>
+<script src="/site/home-m.js?v=74" defer></script>
 <div class="page">
 
 
@@ -1361,7 +1361,8 @@ getN("/api/series").then(j => {
 getN("/api/prepub").then(j => {
   if (!j || !j.items) return;
   const box = document.querySelector("#m-jp .jp"); if (!box) return;
-  const mags = magsN(j.items).sort((a, b) => (b.date || "").localeCompare(a.date || "")).slice(0, 6);
+  const auj = new Date().toLocaleDateString("sv"); // numéros pas encore sortis : pas dans la colonne (Will, 03/12/2026)
+  const mags = magsN(j.items.filter(it => !it.date || it.date <= auj)).sort((a, b) => (b.date || "").localeCompare(a.date || "")).slice(0, 6);
   if (!mags.length) return;
   const issue = v => { v = String(v || ""); const k = v.match(/(\d+\/\d+(?:・\d+)?)\s*号/); if (k) return k[1]; const m = v.match(/No\.?\s*(\d+)/i) || v.match(/第?(\d+)号/); return m ? "n°" + m[1] : v; }; // « 11/6・13号 » gardé tel quel (Goraku)
   const card = m => {

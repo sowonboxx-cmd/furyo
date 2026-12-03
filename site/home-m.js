@@ -149,16 +149,16 @@
     }).join("") + "</section>";
   }
   // Séries publiées seulement en ligne (Magazine « … (en ligne) ») : regroupées dans une seule carte, la dernière parution de chacune.
-  function web() {
-    var seen = {}, items = [];
-    (D.prepub || []).filter(function (it) { return /\(en ligne\)/i.test(it.mag || ""); }).forEach(function (it) { var k = it.entry.split(" · ")[0]; if (!seen[k]) { seen[k] = 1; items.push(it); } });
+  function web(parus) {
+    var seen = {}, items = [], auj = new Date().toLocaleDateString("sv");
+    (D.prepub || []).filter(function (it) { return /\(en ligne\)/i.test(it.mag || "") && (!parus || !it.date || it.date <= auj); }).forEach(function (it) { var k = it.entry.split(" · ")[0]; if (!seen[k]) { seen[k] = 1; items.push(it); } });
     return items.length ? { web: true, items: items, date: items.reduce(function (a, it) { return it.date > a ? it.date : a; }, "") } : null;
   }
   var WEB_IMGS = ["/img/web/doom.jpg", "/img/web/saigo-no-furyou.jpg", "/img/web/tataki.jpg", "/img/web/ushijima-kun.jpg", "/img/web/nine-peaks.jpg", "/img/web/saburoku-santa.jpg"];
-  function mags() {
-    var g = {}, order = [];
-    (D.prepub || []).filter(function (it) { return !/\(en ligne\)/i.test(it.mag || ""); }).forEach(function (it) { var k = it.mag + "|" + it.issue; if (!g[k]) { g[k] = { mag: it.mag, issue: it.issue, date: it.date, cover: it.cover, link: it.link, items: [] }; order.push(k); } if (it.cover && !g[k].cover) g[k].cover = it.cover; g[k].items.push(it); });
-    var out = order.map(function (k) { return g[k]; }), w = web();
+  function mags(parus) {
+    var g = {}, order = [], auj = new Date().toLocaleDateString("sv");
+    (D.prepub || []).filter(function (it) { return !/\(en ligne\)/i.test(it.mag || "") && (!parus || !it.date || it.date <= auj); }).forEach(function (it) { var k = it.mag + "|" + it.issue; if (!g[k]) { g[k] = { mag: it.mag, issue: it.issue, date: it.date, cover: it.cover, link: it.link, items: [] }; order.push(k); } if (it.cover && !g[k].cover) g[k].cover = it.cover; g[k].items.push(it); });
+    var out = order.map(function (k) { return g[k]; }), w = web(parus);
     if (w) out.splice(Math.min(2, out.length), 0, w);
     return out;
   }
@@ -178,7 +178,7 @@
         return u ? '<a class="mh-ch" href="' + esc(u) + '" target="_blank" rel="noopener">' + inner + "</a>" : '<span class="mh-ch">' + inner + "</span>"; }).join("") + "</div></article>";
   }
   function direct() {
-    var m = mags(); if (!m.length) return "";
+    var m = mags(true); if (!m.length) return ""; // numéros pas encore sortis : pas sur l'accueil (Will, 03/12/2026)
     return '<section class="mh-sec mh-pp" aria-label="Les prépublications au Japon">' + headGo("Les prépublications au Japon", "/?vue=magazines") + '<div class="mh-car">' + m.slice(0, 6).map(magCard).join("") + "</div></section>";
   }
   function crows() {
