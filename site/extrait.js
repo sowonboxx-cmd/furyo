@@ -110,7 +110,15 @@
     // Adresse : toujours sur une ligne (Will, 26/11/2026).
     var ub = box.querySelector(".fx-fb b");
     if (ub) { var lg = function () { var r = document.createRange(); r.selectNodeContents(ub); return r.getBoundingClientRect().width; }, fz = 44, mxu = box.querySelector(".fx.st") ? 800 : 980; while (fz > 22 && lg() > mxu) { fz -= 2; ub.style.fontSize = fz + "px"; } }
-    var imgs = [].map.call(box.querySelectorAll("img"), function (im) { return im.complete && im.naturalWidth ? null : new Promise(function (ok) { im.onload = im.onerror = ok; }); });
+    // Images qui échouent (couvertures de la fin, Will 05/12/2026) : jusqu'à 3 nouvelles tentatives avant le rendu.
+    var imgs = [].map.call(box.querySelectorAll("img"), function (im) {
+      if (im.complete && im.naturalWidth) return null;
+      return new Promise(function (ok) {
+        var n = 0, src0 = im.getAttribute("src") || "";
+        im.onload = ok;
+        im.onerror = function () { if (++n > 3 || !src0) return ok(); setTimeout(function () { im.src = src0 + (src0.indexOf("?") < 0 ? "?" : "&") + "r=" + n + Date.now(); }, 300 * n); };
+      });
+    });
     var opts = { width: 1080, height: h, pixelRatio: 1, quality: .92, fontEmbedCSS: fcss, cacheBust: false, includeQueryParams: true, backgroundColor: "#000" };
     return Promise.all(imgs).then(function () {
       // Story : crédits collés sous la page, quelle que soit sa forme (Will, 26/11/2026).
