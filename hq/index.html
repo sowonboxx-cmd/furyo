@@ -1186,7 +1186,7 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     else if (it.kind === "sortie") { var q = IGQ[it.id]; t = q && q.quand ? q.quand : ""; }
     else if (it.kind === "prepub") t = it.x.story.quand;
     else if (it.kind === "fiche") { var fq = IGQ["fiche-" + it.id]; if (fq && fq.quand) t = fq.quand; else return ficheHeure(); }
-    else if (it.kind === "ev" && it.e.heure) return String(it.e.heure);
+    else if (it.kind === "ev") { var eq = IGQ[igqIdEv(it)]; if (eq && eq.quand) t = eq.quand; else if (it.e.heure) return String(it.e.heure); } // carrousels hebdo programmés : à leur heure (Will, 04/12/2026)
     if (!t) return "~";
     var d = new Date(t); return isNaN(d) ? "~" : HM.format(d);
   }
