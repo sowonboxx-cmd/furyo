@@ -11,10 +11,10 @@ import { toutesEditions } from "../../../lib/memo.js";
 import { DEPART_EX, DEPART_EX_SLUG } from "../../../lib/extraits.js";
 const SERIES = { dataSource: "3ebb5e1a-634f-8051-9faf-000be2dabb16", database: "3ebb5e1a634f80f998e3c0fe5b75b6ea" };
 const TOMES = { dataSource: "bb621014-699d-4209-b488-18f5e53dd3df", database: "8bebb5bd70554da9b2801c132181a521" };
-const CLE = "hq:fiches-cal-v2"; // v2 : mardi, jeudi, samedi (Will, 25/11/2026)
-// Mardi, jeudi et samedi à 18 h (Will, 25/11/2026) ; jours et heure réglables dans Mangas Database (vue Calendrier).
+const CLE = "hq:fiches-cal-v3"; // v3 : mardi, jeudi, samedi à 10 h (Will, 05/12/2026) ; v2 relu une fois, heure passée à 10 h
+// Mardi, jeudi et samedi à 10 h (Will, 05/12/2026 ; 18 h avant) ; jours et heure réglables dans Mangas Database (vue Calendrier).
 // Jours sautés (sauf) : 24 et 31 décembre, veilles de fête (Will, 26/11/2026).
-const DEFAUT = { jours: [2, 4, 6], depart: "2026-12-01", heure: "18 h", sauf: ["2026-12-24", "2026-12-31"] };
+const DEFAUT = { jours: [2, 4, 6], depart: "2026-12-01", heure: "10 h", sauf: ["2026-12-24", "2026-12-31"] };
 
 function nettCal(c) {
   c = c || {};
@@ -24,7 +24,13 @@ function nettCal(c) {
   const sauf = Array.isArray(c.sauf) ? [...new Set(c.sauf.filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort().slice(-200) : DEFAUT.sauf;
   return { jours, depart, heure, sauf };
 }
-async function lireCal(env) { try { return nettCal(JSON.parse((await env.STATS.get(CLE)) || "null") || DEFAUT); } catch (e) { return { ...DEFAUT }; } }
+async function lireCal(env) {
+  try {
+    const v3 = JSON.parse((await env.STATS.get(CLE)) || "null"); if (v3) return nettCal(v3);
+    const v2 = JSON.parse((await env.STATS.get("hq:fiches-cal-v2")) || "null");
+    return nettCal(v2 ? { ...v2, heure: DEFAUT.heure } : DEFAUT);
+  } catch (e) { return { ...DEFAUT }; }
+}
 
 // Liste des fiches gardée dans KV (Will, 01/12/2026 : long sur ordinateur, vide sur téléphone) : réponse immédiate depuis la
 // dernière liste connue, rafraîchie en arrière-plan si elle a plus de 2 min ; ?frais=1 force la relecture de Notion.

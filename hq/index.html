@@ -1311,8 +1311,8 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
   // une coche = la story part à l'heure par défaut (19 h le jour du chapitre) ; un clic sur la ligne = aperçu + heure au choix.
   var PREP = [], PPO = false;
   // Fiches séries planifiées (Will, 25/11/2026) : même planning que Mangas Database (N° fiche, jours de publication, date de départ).
-  var FICH = [], FCAL = { jours: [2, 4, 6], depart: "2026-12-01", heure: "18 h", sauf: ["2026-12-24", "2026-12-31"] }, FPLAN = {};
-  function ficheHeure() { var m = String(FCAL.heure || "18 h").match(/(\d{1,2}) h(?: (\d{2}))?/) || [0, 18, "00"]; return ("0" + m[1]).slice(-2) + ":" + (m[2] || "00"); }
+  var FICH = [], FCAL = { jours: [2, 4, 6], depart: "2026-12-01", heure: "10 h", sauf: ["2026-12-24", "2026-12-31"] }, FPLAN = {};
+  function ficheHeure() { var m = String(FCAL.heure || "10 h").match(/(\d{1,2}) h(?: (\d{2}))?/) || [0, 10, "00"]; return ("0" + m[1]).slice(-2) + ":" + (m[2] || "00"); }
   function fichePlan() {
     FPLAN = {}; if (!FCAL.jours.length) return;
     // Déjà postée mais programmée d'ici : reste affichée au jour de sa publication.
