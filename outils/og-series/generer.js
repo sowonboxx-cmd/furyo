@@ -25,7 +25,8 @@ function donnees(s, editions) {
   const ed = fr || jp || { tomes: [] };
   const covs = ed.tomes.map(t => t.cover).filter(Boolean);
   const g = (s.genres || []).find(x => GENERIQUES.indexOf(x) < 0) || (s.genres || [])[0] || "";
-  const aut = s.scen && s.dess && s.scen !== s.dess ? s.scen.replace(/\s*\(.*?\)/g, "") + " · " + s.dess : (s.scen || s.dess || "").replace(/\s*\(.*?\)/g, "");
+  const sc = String(s.scen || "").replace(/\s*\(.*?\)/g, "").trim(), de = String(s.dess || "").replace(/\s*\(.*?\)/g, "").trim();
+  const aut = sc && de && sc !== de ? sc + " · " + de : sc || de;
   const nb = s.tomesJP || (jp ? jp.tomes.length : 0);
   const fini = /termin/i.test(s.stJP || "");
   let pages = extraitPages(s.id, s.slug);
@@ -81,7 +82,10 @@ ${d.c2 ? `<img class="cov c2" src="${esc(d.c2)}">` : ""}${d.c1 ? `<img class="co
       await p.setContent(html(donnees(j.serie, j.editions || [])), { waitUntil: "networkidle", timeout: 60000 });
       // Titre trop long : la police rétrécit jusqu'à tenir avant les couvertures (mesuré une fois les polices chargées).
       await p.evaluate(async max => { await document.fonts.ready; const h = document.querySelector("h1"), lg = () => { const r = document.createRange(); r.selectNodeContents(h); return r.getBoundingClientRect().width; };
-        let f = 128; while (f > 64 && lg() > max) { f -= 4; h.style.fontSize = f + "px"; } }, 580);
+        let f = 128; while (f > 88 && lg() > max) { f -= 4; h.style.fontSize = f + "px"; }
+        // Toujours trop long : le titre passe sur deux lignes, et rétrécit jusqu'à tenir (Will, 05/12/2026).
+        if (lg() > max) { h.style.whiteSpace = "normal"; h.style.width = max + "px"; f = 92; h.style.fontSize = f + "px";
+          while (f > 48 && (h.scrollWidth > max || h.getBoundingClientRect().height > f * .95 * 2 + 6)) { f -= 4; h.style.fontSize = f + "px"; } } }, 580);
       await p.screenshot({ path: path.join(SORTIE, "serie-" + slug + ".jpg"), type: "jpeg", quality: 88 });
       console.log("ok", slug);
     } catch (e) { console.log("erreur", slug, e.message); }
