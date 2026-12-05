@@ -64,7 +64,11 @@ ${d.c2 ? `<img class="cov c2" src="${esc(d.c2)}">` : ""}${d.c1 ? `<img class="co
 
 (async () => {
   let slugs = process.argv.slice(2);
-  if (!slugs.length) { const j = await (await fetch(SITE + "/api/series?v=6")).json(); slugs = (j.series || j.items || j).map(s => s.slug).filter(Boolean); }
+  // --manquantes : seulement les séries publiées qui n'ont pas encore leur carte (tâche GitHub quotidienne).
+  const manq = slugs[0] === "--manquantes"; if (manq) slugs = [];
+  if (!slugs.length) { const j = await (await fetch(SITE + "/api/series?v=6")).json(); slugs = (j.series || j.items || j).map(s => s.slug).filter(Boolean);
+    if (manq) slugs = slugs.filter(sl => !fs.existsSync(path.join(SORTIE, "serie-" + sl + ".jpg"))); }
+  if (!slugs.length) { console.log("rien à faire"); return; }
   fs.mkdirSync(SORTIE, { recursive: true });
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1200, height: 630 } });
   for (let slug of slugs) {

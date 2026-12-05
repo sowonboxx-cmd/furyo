@@ -1174,6 +1174,8 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     // Stories de prépublication programmées (Will, 23/11/2026) : elles quittent la liste et vont au jour prévu.
     PREP.forEach(function (x) { if (x.story && !x.story.ignore && x.story.quand && jourParis(x.story.quand) === is) out.push({ kind: "prepub", id: x.id, date: is, x: x }); });
     (FPLAN[is] || []).forEach(function (f) { out.push({ kind: "fiche", id: f.id, date: is, f: f }); });
+    // Fiche reprise sur X avec le lien, 24 h après la fiche (Will, 05/12/2026) : post X à la main, avec l'image de partage de la série.
+    Object.keys(FPLAN).forEach(function (k) { (FPLAN[k] || []).forEach(function (f) { var q = ficheXQuand(f, k); if (jourParis(q) === is) out.push({ kind: "fichex", id: f.id, date: is, f: f }); }); });
     // Ordre chronologique de publication (Will, 23/11/2026) : news publiées ou planifiées à leur heure,
     // sorties programmées sur Instagram à l'heure prévue ; le reste (sans heure) après, dans l'ordre d'avant.
     return out.map(function (it, i) { return [heureTri(it), i, it]; }).sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1]; }).map(function (x) { return x[2]; });
@@ -1185,6 +1187,7 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     if (it.kind === "news") t = /T\d/.test(it.n.t || "") ? it.n.t : "";
     else if (it.kind === "sortie") { var q = IGQ[it.id]; t = q && q.quand ? q.quand : ""; }
     else if (it.kind === "prepub") t = it.x.story.quand;
+    else if (it.kind === "fichex") t = ficheXQuand(it.f, iso(new Date(new Date(it.date + "T12:00:00").getTime() - 864e5)));
     else if (it.kind === "fiche") { var fq = IGQ["fiche-" + it.id]; if (fq && fq.quand) t = fq.quand; else return ficheHeure(); }
     else if (it.kind === "ev") { var eq = IGQ[igqIdEv(it)]; if (eq && eq.quand) t = eq.quand; else if (it.e.heure) return String(it.e.heure); } // carrousels hebdo programmés : à leur heure (Will, 04/12/2026)
     if (!t) return "~";
@@ -1271,6 +1274,10 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
           return '<button class="rcard" data-k="fiche" data-id="' + esc(ff.id) + '">' + (fim ? '<span class="cov" style="background-image:url(\'' + esc(fim) + '\')"></span>' : '<span class="cov kjc"><span class="wm">FURYOGANG</span><span class="kj" lang="ja">新作</span></span>') +
             '<span class="ri"><span class="t">' + esc(ff.t) + '</span><span class="m">Fiche ' + ficheNo(ff) + ' · post + story</span></span>' +
             (fq && fq.fait && fq.fait !== "échec" ? '<span class="chk on" title="Publiée">' + CHK_SVG + '</span>' : fq && !fq.ignore ? '<span class="chk pl fi" title="Fiche programmée">' + CHK_SVG + '<b>' + esc(heureCourte(fq.quand)) + '</b></span>' : "") + '</button>'; }
+        if (it.kind === "fichex") { var fx = it.f, xq = ficheXQuand(fx, iso(new Date(new Date(it.date + "T12:00:00").getTime() - 864e5)));
+          return '<button class="rcard" data-k="fichex" data-id="' + esc(fx.id) + '"><span class="cov" style="background-image:url(\'/img/og/f/serie-' + esc(fx.slug) + '.jpg\');background-size:cover;background-position:20% 50%"></span>' +
+            '<span class="ri"><span class="t">' + esc(fx.t) + '</span><span class="m">Fiche ' + ficheNo(fx) + ' · post X avec le lien</span></span>' +
+            (ficheXFait(fx) ? '<span class="chk on" title="Postée sur X">' + CHK_SVG + '</span>' : '<span class="chk pl fi" title="À poster à la main sur X">' + CHK_SVG + '<b>' + esc(heureCourte(xq)) + '</b></span>') + '</button>'; }
         if (it.kind === "prepub") { var px = it.x, pcv = px.visuel || px.cover, pim = pcv ? "/api/couv?u=" + encodeURIComponent(pcv) + "&w=120" : "", pe = ppEtat(px);
           return '<button class="rcard" data-k="prepub" data-id="' + esc(it.id) + '">' + (pim ? '<span class="cov" style="background-image:url(\'' + esc(pim) + '\')"></span>' : '<span class="cov kjc"><span class="wm">FURYOGANG</span><span class="kj" lang="ja">連載</span></span>') +
             '<span class="ri"><span class="t">' + esc(itemTitle(it)) + '</span><span class="m">Story prépublication · ' + esc(px.magazine || "") + '</span></span>' +
@@ -1319,6 +1326,9 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
       if (k) (FPLAN[k] = FPLAN[k] || []).push(f);
     });
   }
+  // Heure du post X avec lien : 24 h après la publication de la fiche (heure programmée, sinon l'heure par défaut des fiches).
+  function ficheXQuand(f, jour) { var q = IGQ["fiche-" + f.id], base = q && q.quand && !q.ignore ? new Date(q.quand) : new Date(jour + "T" + ficheHeure() + ":00"); return new Date(base.getTime() + 864e5).toISOString(); }
+  function ficheXFait(f) { return !!IGQ["fichex-" + f.id]; }
   function ficheNo(f) { return "n°" + String(f.num).padStart(3, "0"); }
   var MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
   function ppNum(n) { n = String(n || ""); var m = n.match(/No\.?\s*(\d+(?:\+\d+)?)/i); if (m) return "n°" + m[1]; m = n.match(/(\d{4})年\s*(\d+)月号/); if (m) return MOIS[+m[2] - 1] + " " + m[1]; m = n.match(/n°\s*\d+/i); return m ? m[0] : n; }
@@ -1552,6 +1562,7 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     if (kind === "sortie") return openSortie(SORT.find(function (s) { return s.id === id; }));
     if (kind === "prepub") { var px = PREP.find(function (x) { return x.id === id; }); if (px) ppModal(px); return; }
     if (kind === "fiche") return openFiche(FICH.find(function (f) { return f.id === id; }), jour);
+    if (kind === "fichex") return openFicheX(FICH.find(function (f) { return f.id === id; }), jour);
     // News publiée : on rouvre son studio (les 4 téléphones) pour la modifier et l'enregistrer (Will, 27/10/2026).
     if (kind === "news") { location.href = "/hq/news/#" + encodeURIComponent(id); return; }
     if (kind === "todo") return openTodo(TODO.find(function (t) { return t.id === id; }));
@@ -1917,6 +1928,39 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     l.push(t + ", tu l'as dans ta collection ? 📚\nCoche tes tomes sur la fiche" + (pFR ? " et suis les prochaines sorties chez " + pFR : "") + ".\n\n" + url);
     return l;
   }
+  // Image de partage de la série (Will, 05/12/2026) : à télécharger ou copier pour le post X avec le lien.
+  function ogSerieHTML(f) {
+    var u = "/img/og/f/serie-" + f.slug + ".jpg";
+    return '<div class="mslab">Image du lien · X</div><a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '?v=1" alt="" style="width:100%;border-radius:12px;display:block;aspect-ratio:1200/630;object-fit:cover;background:#222"></a>' +
+      '<div class="macts" style="margin-top:8px"><a class="btn2" href="' + esc(u) + '" download="' + esc(f.slug) + '-furyogang.jpg">Télécharger</a><button class="btn2" data-ogcp="' + esc(u) + '">Copier l\'image</button></div>';
+  }
+  function copierImage(u, b) {
+    var ok = function () { b.textContent = "Copiée"; setTimeout(function () { b.textContent = "Copier l'image"; }, 1500); };
+    var png = fetch(u).then(function (r) { return r.blob(); }).then(function (bl) { return createImageBitmap(bl); }).then(function (im) { var c = document.createElement("canvas"); c.width = im.width; c.height = im.height; c.getContext("2d").drawImage(im, 0, 0); return new Promise(function (r) { c.toBlob(r, "image/png"); }); });
+    try { navigator.clipboard.write([new ClipboardItem({ "image/png": png })]).then(ok).catch(function () { alert("Copie impossible ici : utilisez Télécharger."); }); } catch (e) { alert("Copie impossible ici : utilisez Télécharger."); }
+  }
+  function openFicheX(f, jour) {
+    if (!f) return;
+    var id = "fichex-" + f.id;
+    var h = '<div class="modal-ov"><div class="modal"><button class="x" id="mx">×</button>';
+    h += '<div class="chips">' + (jour ? '<span class="chip">' + esc(igJourLib(jour)) + '</span>' : "") + '<span class="chip">' + LOGO.tw + 'Post X avec le lien</span><span class="chip">' + ficheNo(f) + '</span></div>';
+    h += '<div class="mh"><div><h2>' + esc(f.t) + '</h2><div class="sub">' + esc("Fiche " + ficheNo(f) + " · 24 h après la fiche, à poster à la main") + '</div></div></div>';
+    h += ogSerieHTML(f);
+    h += '<div class="mslab">Texte du post <span class="fxv" id="fxv"></span></div><div class="cbox"><button class="cp" data-ficp aria-label="Copier" title="Copier">' + IC_COPY + '</button><p id="filien">…</p><span class="ccount" id="filn"></span></div><div class="macts" style="margin-top:6px"><button class="btn2" data-fiaut>Autre version</button></div>';
+    h += '<div class="macts"><button class="btn" data-fxfait>' + (ficheXFait(f) ? "Remettre à faire" : "Marquer comme posté") + '</button><a class="btn2" href="/series/' + esc(f.slug) + '" target="_blank" rel="noopener">' + IC_BOOK + 'Voir la fiche</a><span id="calmsg"></span></div>';
+    h += "</div></div>"; host.innerHTML = h; host.dataset.k = "fichex"; host.dataset.id = f.id;
+    var modal = host.querySelector(".modal"), liens = [], iv = 0;
+    var aff = function () { var t = liens[iv] || ""; $("#filien").textContent = t; $("#filn").innerHTML = compteX(t, "tw"); $("#fxv").textContent = liens.length ? (iv + 1) + " / " + liens.length : ""; };
+    ficheData(f).then(function (D) { liens = ficheLiens(f, D); aff(); }).catch(function () { $("#filien").textContent = "furyogang.com/series/" + f.slug; });
+    modal.addEventListener("click", function (ev) {
+      var oc = ev.target.closest("[data-ogcp]"); if (oc) { copierImage(oc.dataset.ogcp, oc); return; }
+      if (ev.target.closest("[data-fiaut]")) { if (liens.length) { iv = (iv + 1) % liens.length; aff(); } return; }
+      var cp = ev.target.closest("[data-ficp]"); if (cp) { navigator.clipboard.writeText($("#filien").textContent).then(function () { cp.classList.add("ok"); setTimeout(function () { cp.classList.remove("ok"); }, 1200); }); return; }
+      var fa = ev.target.closest("[data-fxfait]"); if (fa) { fa.disabled = true;
+        (ficheXFait(f) ? igq({ id: id, del: true, force: true }) : igq({ id: id, ignore: true, type: "fiche-x", titre: "Fiche " + ficheNo(f) + " · " + f.t + " · X avec lien" }))
+          .then(function () { closeModal(); }).catch(function (e) { fa.disabled = false; $("#calmsg").textContent = "Erreur : " + (e.message || "réessayez"); }); }
+    });
+  }
   function openFiche(f, jour) {
     if (!f) return;
     var id = "fiche-" + f.id, q = IGQ[id], jj = q && q.quand ? jourParis(q.quand) : (jour || "");
@@ -1928,6 +1972,7 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     h += '<div class="mslab" id="fican">Carrousel</div><div class="hbstrip" id="fistrip"><div class="hbprog">Préparation des images…</div></div>';
     h += '<div class="mslab">Extrait · pages du carrousel</div><div class="fxed" id="fxed"></div>';
     h += '<div class="mslab">Légendes</div>' + tabsHTML(modalCap);
+    h += ogSerieHTML(f);
     h += '<div class="mslab">Tweet avec le lien · à poster à la main <span class="fxv" id="fxv"></span></div><div class="cbox"><button class="cp" data-ficp aria-label="Copier" title="Copier">' + IC_COPY + '</button><p id="filien">…</p><span class="ccount" id="filn"></span></div><div class="macts" style="margin-top:6px"><button class="btn2" data-fiaut>Autre version</button></div>';
     h += '<div class="mslab">Programmer · Instagram (carrousel + story) et X (post)</div><div class="igbox" id="fiig"></div>';
     h += '<div class="macts"><a class="btn2" href="/series/' + esc(f.slug) + '" target="_blank" rel="noopener">' + IC_BOOK + 'Voir la fiche</a><a class="btn2 dbb" href="/admin/#mangas/' + esc(f.id) + '" target="_blank" rel="noopener" title="Modifier dans Mangas Database" aria-label="Modifier dans Mangas Database">' + IC_DB + '</a><span id="calmsg"></span></div>';
@@ -1978,6 +2023,7 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     };
     edit(); images();
     modal.addEventListener("click", function (ev) {
+      var oc = ev.target.closest("[data-ogcp]"); if (oc) { copierImage(oc.dataset.ogcp, oc); return; }
       var z = ev.target.closest("[data-fiz]"); if (z) { cur.then(function (v) { lightboxSuite(v.slides.concat([v.story]), +z.dataset.fiz); }); return; }
       if (ev.target.closest("[data-fiaut]")) { if (liens.length) { iv = (iv + 1) % liens.length; lienAff(); } return; }
       var cp = ev.target.closest("[data-ficp]"); if (cp) { var tx = $("#filien").textContent; (navigator.clipboard ? navigator.clipboard.writeText(tx) : Promise.reject()).then(function () { cp.classList.add("ok"); setTimeout(function () { cp.classList.remove("ok"); }, 1200); }).catch(function () { alert("Copie impossible"); }); return; }

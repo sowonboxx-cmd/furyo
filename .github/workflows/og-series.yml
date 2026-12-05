@@ -1,0 +1,24 @@
+# Cartes de partage des fiches séries (Will, 05/12/2026) : chaque nuit, crée l'image d'aperçu de lien (1200 × 630)
+# des séries publiées qui n'en ont pas encore (img/og/f/serie-<slug>.jpg), avant le post X avec lien du lendemain.
+name: Cartes de partage des séries
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  cartes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install --no-save playwright@1.47.2 && npx playwright install --with-deps chromium
+      - run: node outils/og-series/generer.js --manquantes
+      - run: |
+          git config user.name "FuryoGang"
+          git config user.email "sowonboxx@gmail.com"
+          git add img/og/f
+          git diff --cached --quiet || (git commit -m "Cartes de partage des nouvelles séries" && git push)
