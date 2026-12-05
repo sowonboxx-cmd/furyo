@@ -84,7 +84,7 @@ ${d.c2 ? `<img class="cov c2" src="${esc(d.c2)}">` : ""}${d.c1 ? `<img class="co
       await p.evaluate(async max => { await document.fonts.ready; const h = document.querySelector("h1"), lg = () => { const r = document.createRange(); r.selectNodeContents(h); return r.getBoundingClientRect().width; };
         let f = 128; while (f > 88 && lg() > max) { f -= 4; h.style.fontSize = f + "px"; }
         // Toujours trop long : le titre passe sur deux lignes, et rétrécit jusqu'à tenir (Will, 05/12/2026).
-        if (lg() > max) { h.style.whiteSpace = "normal"; h.style.width = max + "px"; f = 92; h.style.fontSize = f + "px";
+        if (lg() > max) { h.style.whiteSpace = "normal"; h.style.lineHeight = "1.06"; h.style.width = max + "px"; f = 92; h.style.fontSize = f + "px";
           while (f > 48 && (h.scrollWidth > max || h.getBoundingClientRect().height > f * .95 * 2 + 6)) { f -= 4; h.style.fontSize = f + "px"; } } }, 580);
       await p.screenshot({ path: path.join(SORTIE, "serie-" + slug + ".jpg"), type: "jpeg", quality: 88 });
       console.log("ok", slug);
