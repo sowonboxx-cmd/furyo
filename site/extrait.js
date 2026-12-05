@@ -63,6 +63,7 @@
     '.fx.st .fx-bas{padding:0 70px}',
     // Bas de la story : Instagram y pose le champ « Envoyer un message » (~220 px) ; l'adresse de l'image de fin remonte au-dessus (Will, 05/12/2026).
     '.fx.fx-fin.st .fx-fb{height:600px}',
+    '.fx.fx-fin .fx-grille.fx-seul{display:flex;justify-content:center;left:0;right:0}.fx.fx-fin .fx-grille.fx-seul img{width:440px}.fx.fx-fin.st .fx-grille.fx-seul{left:0;right:0}.fx.fx-fin.st .fx-grille.fx-seul img{width:480px}',
     '.fx.fx-fin.st .fx-grille{left:130px;right:130px}.fx.fx-fin.st.n9 .fx-grille{left:130px;right:130px}.fx.fx-fin.st .fx-grille.fx-deux{left:140px;right:140px}'
   ].join("\n");
   var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
@@ -94,6 +95,8 @@
     var nb = d.nbTomes || (d.story && d.tomes.length >= 9 && d.fin !== "eventail" ? 9 : 5), t = d.tomes.slice(0, nb), corps;
     if (d.fin === "eventail") corps = '<div class="fx-fan">' + fan(t) + "</div>";
     // 2 tomes seulement : côte à côte, même taille, en grand (Will, 26/11/2026).
+    // 1 seul tome : centré, en grand (Will, 05/12/2026 : Gokushou était collé à gauche).
+    else if (t.length === 1) corps = '<div class="fx-grille fx-seul"><img src="' + esc(t[0]) + '" alt=""></div>';
     else if (t.length === 2) corps = '<div class="fx-grille fx-deux">' + t.map(function (u) { return '<img src="' + esc(u) + '" alt="">'; }).join("") + "</div>";
     else corps = '<div class="fx-grille">' + t.map(function (u, i) { return '<img' + (i ? "" : ' class="un"') + ' src="' + esc(u) + '" alt="">'; }).join("") + "</div>";
     var jp = d.jp && String(d.jp).toLowerCase() !== String(d.titre || "").toLowerCase() ? '<span class="fx-jp" lang="ja">' + esc(d.jp) + "</span>" : "";
