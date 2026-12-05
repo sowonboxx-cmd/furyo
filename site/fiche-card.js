@@ -229,9 +229,10 @@
   }
   // Champs de la fiche tirés de /api/serie (statuts, tomes, années, éditeur japonais, lancement en France).
   function depuisSerie(j) {
-    var s = (j && j.serie) || {}, deb = "";
-    (j && j.editions || []).forEach(function (e) { if (e.pays !== "France") return; (e.tomes || []).forEach(function (t) { if (t.date && (!deb || t.date < deb)) deb = t.date; }); });
-    return { scen: s.scen || "", dess: s.dess || "", stJP: s.stJP || "", stFR: s.stFR || "", tomesJP: s.tomesJP || 0, tomesFR: s.tomesFR || 0, y1: s.y1, y2: s.y2, pubJP: s.pubJP || "", frDebut: deb ? +deb.slice(0, 4) : null };
+    // frFin : année du dernier tome français paru (Will, 05/12/2026 : « 2017-2026 » pour Back Street Girls, terminé en France).
+    var s = (j && j.serie) || {}, deb = "", fin = "", auj = new Date().toISOString().slice(0, 10);
+    (j && j.editions || []).forEach(function (e) { if (e.pays !== "France") return; (e.tomes || []).forEach(function (t) { if (!t.date) return; if (!deb || t.date < deb) deb = t.date; if (t.date <= auj && t.date > fin) fin = t.date; }); });
+    return { scen: s.scen || "", dess: s.dess || "", stJP: s.stJP || "", stFR: s.stFR || "", tomesJP: s.tomesJP || 0, tomesFR: s.tomesFR || 0, y1: s.y1, y2: s.y2, pubJP: s.pubJP || "", frDebut: deb ? +deb.slice(0, 4) : null, frFin: fin ? +fin.slice(0, 4) : null };
   }
   function pret() { return Promise.all(['700 40px "FGAntonio"', '500 40px "FGInter"'].map(function (f) { return document.fonts.load(f); })); }
   window.FG_FICHE = { depuisSerie: depuisSerie, lignes: lignes, pret: pret, card: card, polish: polish, preparer: preparer, png: png, SIZE: SIZE, parts: parts };

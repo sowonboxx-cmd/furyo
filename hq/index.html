@@ -1876,7 +1876,7 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
   // tweet avec le lien de la fiche à reposter à la main, programmation Instagram (carrousel + story) et X (post). Images faites ici.
   var FDAT = {}, FIMG = {};
   function libJs(test, src) { return test() ? Promise.resolve() : new Promise(function (ok, ko) { var sc = document.createElement("script"); sc.src = src; sc.onload = ok; sc.onerror = function () { ko(new Error("Un gabarit ne se charge pas")); }; document.head.appendChild(sc); }); }
-  function ficheLib() { return libJs(function () { return window.FG_FICHE; }, "/site/fiche-card.js?v=12").then(function () { return libJs(function () { return window.FG_EXTRAIT; }, "/site/extrait.js?v=18"); }); }
+  function ficheLib() { return libJs(function () { return window.FG_FICHE; }, "/site/fiche-card.js?v=13").then(function () { return libJs(function () { return window.FG_EXTRAIT; }, "/site/extrait.js?v=18"); }); }
   function fParts(v) { return String(v || "").replace(/\s*\([^)]*\)/g, "").split(/\s*[,/&]\s*/).map(function (x) { return x.trim(); }).filter(Boolean); }
   function ficheData(f) {
     if (FDAT[f.id]) return FDAT[f.id];
@@ -1923,7 +1923,9 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     var aut = []; fParts(s.scen).concat(fParts(s.dess)).forEach(function (a) { if (aut.indexOf(a) < 0) aut.push(a); });
     var pFR = fParts(s.pubFR)[0] || "", pJP = fParts(s.pubJP)[0] || "";
     var jpL = d.tomesJP ? d.tomesJP + " tome" + (d.tomesJP > 1 ? "s" : "") + (/termin/i.test(d.stJP) && d.y1 ? " · " + d.y1 + (d.y2 && d.y2 !== d.y1 ? "-" + d.y2 : "") : (d.y1 ? " · depuis " + d.y1 : "")) : "";
-    var frL = pFR ? pFR + (d.frDebut ? " · depuis " + d.frDebut : "") : "";
+    // Édition française terminée : « 2017-2026 » (ou une seule année) au lieu de « depuis 2017 » (Will, 05/12/2026).
+    var frFini = /termin/i.test(d.stFR || "") && d.frDebut && d.frFin;
+    var frL = pFR ? pFR + (frFini ? " · " + d.frDebut + (d.frFin !== d.frDebut ? "-" + d.frFin : "") : d.frDebut ? " · depuis " + d.frDebut : "") : "";
     var adapt = ["film", "drama", "anime", "oav"].map(function (k) { return String(s[k] || "").split(/\s*[;\n]\s*/)[0].replace(/\s*[(<].*$/, "").trim(); }).filter(Boolean);
     var ex = !!(s.extraitFR || s.extraitJP || (f.extrait && f.extrait.pages.length));
     l.push("📖 " + t + (s.jp ? " (" + s.jp + ")" : "") + ", la fiche complète\n" + (aut.length ? "✍️ " + aut.join(", ") + "\n" : "") + (jpL ? "🇯🇵 " + jpL + "\n" : "") + (frL ? "🇫🇷 " + frL + "\n" : "") +
