@@ -401,7 +401,8 @@ const PRIO_L = ["Sortie bientôt", "Coup de cœur", "Prête", "À compléter"];
 // Filtres de la base manga (Will, 19/10/2026) : Hors ligne (ce qu'il reste à faire) · En ligne · Coup de cœur · Tout (toute la base).
 const FILTRES = [
   ["tout", "Tout", () => true],
-  ["horsligne", "Hors ligne", s => !s.publier],
+  // « Hors publication » (Will, 05/12/2026) : tout ce dont la promo réseaux n'est pas faite, sur le site ou non.
+  ["horsligne", "Hors publication", s => !s.promo],
   ["ligne", "En ligne", s => s.publier],
   ["promo", "À promouvoir", s => s.publier && !s.promo],
   ["coeur", HEART.replace("<svg ", '<svg class="hi" ') + "Coup de cœur", s => s.coeur],
@@ -411,7 +412,7 @@ const FILTRES = [
 // « Presque finies » et « À travailler » retirés (Will, 26/11/2026).
 const TRIS = [["ordre", "Priorité de travail"], ["recent", "Récemment ajoutées"], ["az", "A → Z"]];
 // Par défaut : toute la base, triée par N° de fiche puis de A à Z (Will, 26/11/2026).
-let ITEMS = [], F = "tout", Q = "", T = "num";
+let ITEMS = [], F = "horsligne", Q = "", T = "num";
 const slugify = s => String(s || "").replace(/œ/g, "oe").replace(/Œ/g, "OE").replace(/æ/g, "ae").replace(/Æ/g, "AE").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 function toast(t){ const el = document.getElementById("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 1800); }
 
@@ -441,7 +442,7 @@ async function load(){
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { root.innerHTML = `<p class="empty">${esc(j.error || "Impossible de charger.")}</p>`; return; }
   ITEMS = j.items || [];
-  F = "tout"; T = "num"; // En arrivant : « Tout », dans l'ordre de publication des fiches (N° 1, 2, 3…, puis A → Z) (Will, 26/11/2026).
+  F = "horsligne"; T = "num"; // Par défaut (Will, 05/12/2026) : « Hors publication », coups de cœur en tête puis ordre de publication.
   shell(); draw();
   // Liste servie depuis le cache : si elle a plus d'une minute, on la relit tout de suite dans Notion et on la remplace
   // (une série ajoutée directement dans Notion apparaît donc dès l'ouverture, Will 08/10/2026).

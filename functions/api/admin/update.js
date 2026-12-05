@@ -32,6 +32,8 @@ async function maj({ request, env }) {
   if (typeof b.resume === "string") props["Résumé"] = rt(b.resume);
   // N° de fiche choisi par Will (vide = numéro attribué automatiquement).
   if ("num" in b) { const n = Number(b.num); props["N° fiche"] = { number: b.num === "" || b.num === null || !(n > 0) ? null : Math.round(n) }; }
+  // Série programmée (N° de fiche) : le coup de cœur sert à repérer les prochaines à faire, il est retiré (Will, 05/12/2026).
+  if (props["N° fiche"] && props["N° fiche"].number && b.coeur !== true) props["Prochaine à traiter"] = { checkbox: false };
   if (typeof b.resumeImg === "string") props["Résumé image"] = rt(b.resumeImg);
   // Résumé court commun à tous les posts de sortie de tome de la série (écran Validation).
   if (typeof b.resumeSortie === "string") props["Résumé sortie"] = rt(b.resumeSortie.trim());

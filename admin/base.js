@@ -5,7 +5,7 @@
 (function () {
   // Vue Avancement retirée (Will, 26/11/2026) : la Manga Database du site la remplace.
   const VUES = [["liste", "Liste + fiche"], ["vitrine", "Vitrine"], ["tableau", "Tableau"], ["ordre", "Ordre des fiches"], ["calendrier", "Calendrier"]];
-  const LABELS = { horsligne: "Pas sur le site", ligne: "Sur le site", promo: "Promo réseaux à faire", coeur: "Coups de cœur", tout: "Tout" };
+  const LABELS = { horsligne: "Hors publication", ligne: "Sur le site", promo: "Promo réseaux à faire", coeur: "Coups de cœur", tout: "Tout" };
   const M = window.MDB = { vue: "liste", sel: null, open: null, tab: "infos", tx: "resumeImg", lim: 120, mois: null, drag: null };
   try { const v = localStorage.getItem("mdb-vue"); if (v && VUES.some(x => x[0] === v)) M.vue = v; } catch (e) {}
   // Publication des fiches : jours de la semaine (0 = dimanche) et date de départ. Réglables dans la vue Calendrier.
@@ -310,7 +310,8 @@
     const L = ITEMS.filter(s => n ? slugify([s.t, s.fr, s.jp].join(" ")).includes(n) || (s.jp || "").includes(Q) : keep(s));
     const reste = s => s.manque.length;
     if (T === "ordre") L.sort(ordrePub);
-    if (T === "num") L.sort((a, b) => (a.num || 1e9) - (b.num || 1e9) || nomS(a).localeCompare(nomS(b), "fr"));
+    // Ordre de publication : coups de cœur d'abord (les prochaines à préparer), puis les fiches programmées par numéro (Will, 05/12/2026).
+    if (T === "num") L.sort((a, b) => (b.coeur ? 1 : 0) - (a.coeur ? 1 : 0) || (a.num || 1e9) - (b.num || 1e9) || nomS(a).localeCompare(nomS(b), "fr"));
     if (T === "recent") L.sort((a, b) => (b.cree || "").localeCompare(a.cree || "") || a.t.localeCompare(b.t, "fr"));
     if (T === "az") L.sort((a, b) => nomS(a).localeCompare(nomS(b), "fr"));
     if (T === "peu") L.sort((a, b) => reste(a) - reste(b) || a.t.localeCompare(b.t, "fr"));
@@ -566,10 +567,10 @@
     if (d.mdl && s) { imageFiche(s, d.mdl, det, t); return; }
     if ("mnum" in d && s) { if (verrou(s)) return; const v = document.getElementById("mdb-num").value, n = +v || null;
       const autre = n && ITEMS.find(x => x !== s && x.num === n); if (autre) { document.getElementById("mdb-numw").textContent = `Déjà pris par ${nomS(autre)}`; return; }
-      if (await maj(s, { num: v }, t)) { s.num = n; AV = null; toast(n ? `Fiche n°${n} ✓` : "Numéro automatique ✓"); draw(); } return; }
+      if (await maj(s, { num: v }, t)) { s.num = n; if (n) s.coeur = false; AV = null; toast(n ? `Fiche n°${n} ✓` : "Numéro automatique ✓"); draw(); } return; }
     if ("mplus" in d) { M.lim += 120; draw(); return; }
     if (d.mkb) { M.kb[d.mkb] = (M.kb[d.mkb] || 12) + 24; draw(); return; }
-    if (d.mfix) { e.stopPropagation(); const x = byId(d.mfix), max = Math.max(0, ...ITEMS.map(i => i.num || 0)); if (await maj(x, { num: String(max + 1) })) { x.num = max + 1; AV = null; toast(`${nomS(x)} : fiche n°${max + 1} ✓`); draw(); } return; }
+    if (d.mfix) { e.stopPropagation(); const x = byId(d.mfix), max = Math.max(0, ...ITEMS.map(i => i.num || 0)); if (await maj(x, { num: String(max + 1) })) { x.num = max + 1; x.coeur = false; AV = null; toast(`${nomS(x)} : fiche n°${max + 1} ✓`); draw(); } return; }
     if (d.munfix) { e.stopPropagation(); const x = byId(d.munfix); if (await maj(x, { num: "" })) { x.num = null; AV = null; toast("Numéro retiré"); draw(); } return; }
     if (d.mmv) { e.stopPropagation(); const libres = ITEMS.filter(i => i.num && !verrou(i)).sort((a, b) => a.num - b.num), i = libres.findIndex(i => i.id === d.mmv), j = i + Number(d.dir);
       if (i < 0 || j < 0 || j >= libres.length) return; await echanger(libres[i], libres[j]); return; }

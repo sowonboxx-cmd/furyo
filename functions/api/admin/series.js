@@ -74,6 +74,9 @@ async function construire(env, waitUntil) {
       if (sx !== String(leg.x || "").trim()) { leg.x = sx; maj[NOMS.x] = rt(sx); } }
     // En-tête « FICHE N°… » à la place de « Nouvelle fiche » dès que la série a un numéro (Will, 26/11/2026), réenregistré dans Notion.
     { const nf = num(p["N° fiche"]); for (const k of ["ig", "tt", "x"]) { const e = enteteFiche(leg[k], nf); if (e !== leg[k]) { leg[k] = e; maj[NOMS[k]] = rt(e); } } }
+    // Programmée (N° de fiche) = plus en coup de cœur (Will, 05/12/2026) : décochée aussi dans Notion.
+    const programmee = !!num(p["N° fiche"]);
+    if (programmee && check(p["Prochaine à traiter"])) maj["Prochaine à traiter"] = { checkbox: false };
     if (Object.keys(maj).length) aMettreAJour.push([r.id, maj]);
     return {
       // Date de création de la fiche dans Notion, pour le tri « Récemment ajoutées » (Will, 19/10/2026).
@@ -81,7 +84,7 @@ async function construire(env, waitUntil) {
       id, notion: r.url, t, fr: text(p["Titre FR"]), jp: text(p["Titre Original"]), slug: slugSerie(p),
       statut: statut(p), publier: statut(p) === PUBLIC, visible: estVisible(p), date: date(p["Date de publication"]),
       leg,
-      coeur: check(p["Prochaine à traiter"]), promo: check(p["Promo"]), promoLe: date(p["Promo faite le"]), editions: rel(p["Éditions"]).length,
+      coeur: check(p["Prochaine à traiter"]) && !programmee, promo: check(p["Promo"]), promoLe: date(p["Promo faite le"]), editions: rel(p["Éditions"]).length,
       // Pour générer l'image « Nouvelle fiche » depuis le back-office.
       resume: text(p["Résumé"]), resumeImg: text(p["Résumé image"]), num: num(p["N° fiche"]), scen: text(p["Scénariste"]), dess: text(p["Dessinateur"]), genres: list(p["Genre"]), pubFR: list(p["Éditeur Français"]).join(", "),
       sns: reseaux(p, ctx), exFR: extraitFR(p), oblig: oblig.map(([k, ok]) => ({ k, ok })), manque: oblig.filter(o => !o[1]).map(o => o[0]),
