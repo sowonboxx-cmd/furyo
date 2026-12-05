@@ -12,12 +12,13 @@
     '.fx *{box-sizing:border-box}',
     '.fx .fx-top{position:absolute;left:0;right:0;top:0;height:110px;background:#000;display:flex;align-items:center;justify-content:center;z-index:5}',
     '.fx .fx-top img{width:200px;display:block}',
-    '.fx .fx-g,.fx .fx-d{position:absolute;top:50%;transform:translateY(-50%);font:700 34px/1 "FGAntonio";text-transform:uppercase;letter-spacing:.12em}',
+    // Sans transform (rendu iPhone : lettres rognées, Will 05/12/2026) : centrage vertical par top + line-height.
+    '.fx .fx-g,.fx .fx-d{position:absolute;top:0;height:110px;line-height:110px;padding:0 4px;font-family:"FGAntonio";font-weight:700;font-size:34px;text-transform:uppercase;letter-spacing:.12em;white-space:nowrap}',
     '.fx .fx-g{left:56px;color:#F2C14E}.fx .fx-d{right:56px;color:#fff}.fx .fx-d span{color:rgba(255,255,255,.45)}',
     '.fx .fx-bas{position:absolute;left:0;right:0;bottom:0;height:90px;background:#000;display:flex;align-items:center;justify-content:center;z-index:5;font:600 24px "FGInter";color:rgba(255,255,255,.75);letter-spacing:.01em;padding:0 40px;white-space:nowrap}',
     '.fx .fx-bas b{color:#fff;font-weight:700;margin-right:10px}',
     '.fx .fx-prog{position:absolute;left:56px;right:56px;top:126px;display:flex;gap:10px;z-index:5}.fx .fx-prog i{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.22)}.fx .fx-prog i.on{background:#F2C14E}',
-    '.fx .fx-pg{position:absolute;left:50%;transform:translateX(-50%);top:150px;height:1180px;width:830px;object-fit:contain;display:block}',
+    '.fx .fx-pg{position:absolute;left:125px;top:150px;height:1180px;width:830px;object-fit:contain;display:block}',
     '.fx .fx-mz{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;transform:rotate(-4deg) scale(1.15);opacity:.22}',
     '.fx .fx-mz img{width:100%;height:480px;object-fit:cover;filter:grayscale(1) contrast(1.1)}',
     '.fx .fx-vl{position:absolute;inset:0;background:radial-gradient(ellipse 70% 55% at 50% 45%,rgba(0,0,0,.2),rgba(0,0,0,.85) 80%)}',
@@ -57,9 +58,11 @@
     '.fx.st .fx-url{bottom:330px!important}',
     // Story : marge de sécurité sur les côtés (Will, 01/12/2026) : sur les iPhone récents, Instagram zoome la story et coupe
     // ~100 px à gauche et à droite (« EXTRAIT », compteur et crédits rognés). Tout le contenu reste entre 130 et 950 px.
-    '.fx.st .fx-g{left:90px}.fx.st .fx-d{right:90px}.fx.st .fx-prog{left:90px;right:90px}',
-    '.fx.st .fx-pg{width:900px}', // page plus grande (Will, 05/12/2026 : trop petite à 820 px)
-    '.fx.st .fx-bas{padding:0 90px}',
+    '.fx.st .fx-g{left:70px}.fx.st .fx-d{right:70px}.fx.st .fx-prog{left:70px;right:70px}',
+    '.fx.st .fx-pg{width:940px;left:70px}', // page plus grande (Will, 05/12/2026 : trop petite à 820 px)
+    '.fx.st .fx-bas{padding:0 70px}',
+    // Bas de la story : Instagram y pose le champ « Envoyer un message » (~220 px) ; l'adresse de l'image de fin remonte au-dessus (Will, 05/12/2026).
+    '.fx.fx-fin.st .fx-fb{height:600px}',
     '.fx.fx-fin.st .fx-grille{left:130px;right:130px}.fx.fx-fin.st.n9 .fx-grille{left:130px;right:130px}.fx.fx-fin.st .fx-grille.fx-deux{left:140px;right:140px}'
   ].join("\n");
   var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
@@ -124,11 +127,11 @@
       // Story : crédits collés sous la page, quelle que soit sa forme (Will, 26/11/2026).
       var pg = box.querySelector(".fx.st .fx-pg"), cr = box.querySelector(".fx.st .fx-bas");
       if (pg && cr && pg.naturalWidth) {
-        var hh = Math.min(1525, 900 * pg.naturalHeight / pg.naturalWidth);
+        var hh = Math.min(1525, 940 * pg.naturalHeight / pg.naturalWidth);
         cr.style.top = Math.round(280 + hh + 14) + "px"; cr.style.bottom = "auto"; cr.style.height = "auto";
-        // Crédits réduits jusqu'à tenir dans la zone sûre (900 px).
+        // Crédits réduits jusqu'à tenir dans la zone sûre (940 px).
         var lcr = function () { var r = document.createRange(); r.selectNodeContents(cr); return r.getBoundingClientRect().width; }, fc = 24;
-        while (fc > 14 && lcr() > 900) { fc -= 1; cr.style.fontSize = fc + "px"; }
+        while (fc > 14 && lcr() > 940) { fc -= 1; cr.style.fontSize = fc + "px"; }
       }
       var essai = function (n, prev) {
         return htmlToImage.toJpeg(box.firstChild, opts).then(function (u) {
