@@ -1174,8 +1174,8 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     // Stories de prépublication programmées (Will, 23/11/2026) : elles quittent la liste et vont au jour prévu.
     PREP.forEach(function (x) { if (x.story && !x.story.ignore && x.story.quand && jourParis(x.story.quand) === is) out.push({ kind: "prepub", id: x.id, date: is, x: x }); });
     (FPLAN[is] || []).forEach(function (f) { out.push({ kind: "fiche", id: f.id, date: is, f: f }); });
-    // Fiche reprise sur X avec le lien, 24 h après la fiche (Will, 05/12/2026) : post X à la main, avec l'image de partage de la série.
-    Object.keys(FPLAN).forEach(function (k) { (FPLAN[k] || []).forEach(function (f) { var q = ficheXQuand(f, k); if (jourParis(q) === is) out.push({ kind: "fichex", id: f.id, date: is, f: f }); }); });
+    // Fiches de la semaine reprises sur X avec le lien, le dimanche (Will, 05/12/2026) : post X à la main, avec l'image de partage de la série.
+    Object.keys(FPLAN).forEach(function (k) { (FPLAN[k] || []).forEach(function (f) { var q = ficheXQuand(f, k); if (jourParis(q) === is) out.push({ kind: "fichex", id: f.id, date: is, f: f, fj: k }); }); });
     // Ordre chronologique de publication (Will, 23/11/2026) : news publiées ou planifiées à leur heure,
     // sorties programmées sur Instagram à l'heure prévue ; le reste (sans heure) après, dans l'ordre d'avant.
     return out.map(function (it, i) { return [heureTri(it), i, it]; }).sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1]; }).map(function (x) { return x[2]; });
@@ -1187,7 +1187,7 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     if (it.kind === "news") t = /T\d/.test(it.n.t || "") ? it.n.t : "";
     else if (it.kind === "sortie") { var q = IGQ[it.id]; t = q && q.quand ? q.quand : ""; }
     else if (it.kind === "prepub") t = it.x.story.quand;
-    else if (it.kind === "fichex") t = ficheXQuand(it.f, iso(new Date(new Date(it.date + "T12:00:00").getTime() - 864e5)));
+    else if (it.kind === "fichex") t = ficheXQuand(it.f, it.fj);
     else if (it.kind === "fiche") { var fq = IGQ["fiche-" + it.id]; if (fq && fq.quand) t = fq.quand; else return ficheHeure(); }
     else if (it.kind === "ev") { var eq = IGQ[igqIdEv(it)]; if (eq && eq.quand) t = eq.quand; else if (it.e.heure) return String(it.e.heure); } // carrousels hebdo programmés : à leur heure (Will, 04/12/2026)
     if (!t) return "~";
@@ -1274,7 +1274,7 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
           return '<button class="rcard" data-k="fiche" data-id="' + esc(ff.id) + '">' + (fim ? '<span class="cov" style="background-image:url(\'' + esc(fim) + '\')"></span>' : '<span class="cov kjc"><span class="wm">FURYOGANG</span><span class="kj" lang="ja">新作</span></span>') +
             '<span class="ri"><span class="t">' + esc(ff.t) + '</span><span class="m">Fiche ' + ficheNo(ff) + ' · post + story</span></span>' +
             (fq && fq.fait && fq.fait !== "échec" ? '<span class="chk on" title="Publiée">' + CHK_SVG + '</span>' : fq && !fq.ignore ? '<span class="chk pl fi" title="Fiche programmée">' + CHK_SVG + '<b>' + esc(heureCourte(fq.quand)) + '</b></span>' : "") + '</button>'; }
-        if (it.kind === "fichex") { var fx = it.f, xq = ficheXQuand(fx, iso(new Date(new Date(it.date + "T12:00:00").getTime() - 864e5)));
+        if (it.kind === "fichex") { var fx = it.f, xq = ficheXQuand(fx, it.fj);
           return '<button class="rcard" data-k="fichex" data-id="' + esc(fx.id) + '"><span class="cov" style="background-image:url(\'/img/og/f/serie-' + esc(fx.slug) + '.jpg\');background-size:cover;background-position:20% 50%"></span>' +
             '<span class="ri"><span class="t">' + esc(fx.t) + '</span><span class="m">Fiche ' + ficheNo(fx) + ' · post X avec le lien</span></span>' +
             (ficheXFait(fx) ? '<span class="chk on" title="Postée sur X">' + CHK_SVG + '</span>' : '<span class="chk pl fi" title="À poster à la main sur X">' + CHK_SVG + '<b>' + esc(heureCourte(xq)) + '</b></span>') + '</button>'; }
@@ -1326,8 +1326,17 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
       if (k) (FPLAN[k] = FPLAN[k] || []).push(f);
     });
   }
-  // Heure du post X avec lien : 24 h après la publication de la fiche (heure programmée, sinon l'heure par défaut des fiches).
-  function ficheXQuand(f, jour) { var q = IGQ["fiche-" + f.id], base = q && q.quand && !q.ignore ? new Date(q.quand) : new Date(jour + "T" + ficheHeure() + ":00"); return new Date(base.getTime() + 864e5).toISOString(); }
+  // Post X avec lien (Will, 05/12/2026) : le dimanche qui suit la fiche, rendez-vous de la semaine.
+  // 10 h = prépublication de la semaine ; les fiches suivent dans l'ordre de la semaine à 12 h, 14 h, 16 h (puis 18 h, 20 h…).
+  function ficheJour(f, jour) { var q = IGQ["fiche-" + f.id]; return q && q.quand && !q.ignore ? jourParis(q.quand) : jour; }
+  function dimancheApres(j) { var d = new Date(j + "T12:00:00"); d.setDate(d.getDate() + (7 - d.getDay() || 7)); return iso(d); }
+  function ficheXQuand(f, jour) {
+    var fj = ficheJour(f, jour), dim = dimancheApres(fj), l = [];
+    Object.keys(FPLAN).forEach(function (k) { (FPLAN[k] || []).forEach(function (g) { var gj = ficheJour(g, k); if (dimancheApres(gj) === dim) l.push([gj, g.num || 0, g.id]); }); });
+    l.sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1]; });
+    var i = Math.max(0, l.findIndex(function (x) { return x[2] === f.id; })), h = 12 + 2 * i;
+    return new Date(dim + "T" + ("0" + h).slice(-2) + ":00:00").toISOString();
+  }
   function ficheXFait(f) { return !!IGQ["fichex-" + f.id]; }
   function ficheNo(f) { return "n°" + String(f.num).padStart(3, "0"); }
   var MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
@@ -1944,7 +1953,7 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     var id = "fichex-" + f.id;
     var h = '<div class="modal-ov"><div class="modal"><button class="x" id="mx">×</button>';
     h += '<div class="chips">' + (jour ? '<span class="chip">' + esc(igJourLib(jour)) + '</span>' : "") + '<span class="chip">' + LOGO.tw + 'Post X avec le lien</span><span class="chip">' + ficheNo(f) + '</span></div>';
-    h += '<div class="mh"><div><h2>' + esc(f.t) + '</h2><div class="sub">' + esc("Fiche " + ficheNo(f) + " · 24 h après la fiche, à poster à la main") + '</div></div></div>';
+    h += '<div class="mh"><div><h2>' + esc(f.t) + '</h2><div class="sub">' + esc("Fiche " + ficheNo(f) + " · le dimanche, à poster à la main sur X") + '</div></div></div>';
     h += ogSerieHTML(f);
     h += '<div class="mslab">Texte du post <span class="fxv" id="fxv"></span></div><div class="cbox"><button class="cp" data-ficp aria-label="Copier" title="Copier">' + IC_COPY + '</button><p id="filien">…</p><span class="ccount" id="filn"></span></div><div class="macts" style="margin-top:6px"><button class="btn2" data-fiaut>Autre version</button></div>';
     h += '<div class="macts"><button class="btn" data-fxfait>' + (ficheXFait(f) ? "Remettre à faire" : "Marquer comme posté") + '</button><a class="btn2" href="/series/' + esc(f.slug) + '" target="_blank" rel="noopener">' + IC_BOOK + 'Voir la fiche</a><span id="calmsg"></span></div>';
