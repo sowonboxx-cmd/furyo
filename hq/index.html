@@ -1932,7 +1932,7 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
   function ogSerieHTML(f) {
     var u = "/img/og/f/serie-" + f.slug + ".jpg";
     return '<div class="mslab">Image du lien · X</div><a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '?v=1" alt="" style="width:100%;border-radius:12px;display:block;aspect-ratio:1200/630;object-fit:cover;background:#222"></a>' +
-      '<div class="macts" style="margin-top:8px"><a class="btn2" href="' + esc(u) + '" download="' + esc(f.slug) + '-furyogang.jpg">Télécharger</a><button class="btn2" data-ogcp="' + esc(u) + '">Copier l\'image</button></div>';
+      '<div class="macts" style="margin-top:8px"><a class="btn2" href="' + esc(u) + '" download="' + esc(f.slug) + '-furyogang.jpg">Télécharger</a><button class="btn2" data-ogcp="' + esc(u) + '">Copier l\'image</button><button class="btn2" data-lncp="https://furyogang.com/series/' + esc(f.slug) + '">Copier le lien</button></div>';
   }
   function copierImage(u, b) {
     var ok = function () { b.textContent = "Copiée"; setTimeout(function () { b.textContent = "Copier l'image"; }, 1500); };
@@ -1954,6 +1954,7 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     ficheData(f).then(function (D) { liens = ficheLiens(f, D); aff(); }).catch(function () { $("#filien").textContent = "furyogang.com/series/" + f.slug; });
     modal.addEventListener("click", function (ev) {
       var oc = ev.target.closest("[data-ogcp]"); if (oc) { copierImage(oc.dataset.ogcp, oc); return; }
+      var lc = ev.target.closest("[data-lncp]"); if (lc) { navigator.clipboard.writeText(lc.dataset.lncp).then(function () { lc.textContent = "Lien copié"; setTimeout(function () { lc.textContent = "Copier le lien"; }, 1500); }); return; }
       if (ev.target.closest("[data-fiaut]")) { if (liens.length) { iv = (iv + 1) % liens.length; aff(); } return; }
       var cp = ev.target.closest("[data-ficp]"); if (cp) { navigator.clipboard.writeText($("#filien").textContent).then(function () { cp.classList.add("ok"); setTimeout(function () { cp.classList.remove("ok"); }, 1200); }); return; }
       var fa = ev.target.closest("[data-fxfait]"); if (fa) { fa.disabled = true;
@@ -2024,6 +2025,7 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     edit(); images();
     modal.addEventListener("click", function (ev) {
       var oc = ev.target.closest("[data-ogcp]"); if (oc) { copierImage(oc.dataset.ogcp, oc); return; }
+      var lc = ev.target.closest("[data-lncp]"); if (lc) { navigator.clipboard.writeText(lc.dataset.lncp).then(function () { lc.textContent = "Lien copié"; setTimeout(function () { lc.textContent = "Copier le lien"; }, 1500); }); return; }
       var z = ev.target.closest("[data-fiz]"); if (z) { cur.then(function (v) { lightboxSuite(v.slides.concat([v.story]), +z.dataset.fiz); }); return; }
       if (ev.target.closest("[data-fiaut]")) { if (liens.length) { iv = (iv + 1) % liens.length; lienAff(); } return; }
       var cp = ev.target.closest("[data-ficp]"); if (cp) { var tx = $("#filien").textContent; (navigator.clipboard ? navigator.clipboard.writeText(tx) : Promise.reject()).then(function () { cp.classList.add("ok"); setTimeout(function () { cp.classList.remove("ok"); }, 1200); }).catch(function () { alert("Copie impossible"); }); return; }
