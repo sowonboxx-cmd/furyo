@@ -221,6 +221,7 @@ h1{font:700 64px/.92 "FGAntonio";text-transform:uppercase;margin:0 0 6px}
 .calhdr{display:flex;align-items:center;gap:14px;margin-bottom:14px}
 .calhdr h1{margin:0}
 .calhdr .btn{font:700 12.5px "FGInter"}
+.calrf{width:46px;height:46px;border:0;border-radius:50%;background:var(--s1);color:var(--cr);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none;transition:background .15s}.calrf:hover{background:#2c2c34}.calrf svg{width:22px;height:22px}.calrf.on svg{animation:calrf .8s linear infinite}@keyframes calrf{to{transform:rotate(360deg)}}
 .calbar{--calh:54px;display:flex;align-items:center;justify-content:flex-start;gap:12px;margin-bottom:12px;flex-wrap:wrap}
 .calbar-r{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 /* Carte date : « Cette semaine » + la plage + les flèches réunis dans un même bloc, tout à la même hauteur que les contrôles (Will, 20/10/2026). */
@@ -650,7 +651,7 @@ h1{font:700 64px/.92 "FGAntonio";text-transform:uppercase;margin:0 0 6px}
   <section class="sec" id="calendrier">
     <!-- Titre + barre de navigation collés sous l'en-tête quand on fait défiler (Will, 25/11/2026). -->
     <div class="calstick">
-    <div class="calhdr"><h1>Calendrier éditorial</h1></div>
+    <div class="calhdr"><h1>Calendrier éditorial</h1><!-- Bouton « Actualiser » à droite du titre, ordinateur seulement (le titre est masqué sur mobile) (Will, 05/12/2026). --><button class="calrf" id="calrf" type="button" title="Actualiser" aria-label="Actualiser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>
     <div class="projrow" id="projrow"></div>
     <div class="calbar">
       <div class="datecard">
@@ -2149,6 +2150,8 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
   document.addEventListener("visibilitychange", calRetour);
   addEventListener("pageshow", function (e) { if (e.persisted) calRetour(); });
   addEventListener("focus", calRetour);
+  // Actualiser : recharge toute la page (nouvelles données et dernière version du QG).
+  (function () { var b = $("#calrf"); if (b) b.addEventListener("click", function () { b.classList.add("on"); location.reload(); }); })();
   function calAlerte(ok) {
     var m = $("#calmaj"); if (!m) { var cv = $("#calview"); if (!cv) return; m = document.createElement("div"); m.id = "calmaj"; m.style.cssText = "display:none;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#3a1d22;color:#ffb3b3;font:600 13px FGInter,system-ui;align-items:center;gap:12px;flex-wrap:wrap"; cv.parentNode.insertBefore(m, cv); }
     if (ok) { m.style.display = "none"; return; }
