@@ -1274,8 +1274,9 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
           return '<button class="rcard" data-k="fiche" data-id="' + esc(ff.id) + '">' + (fim ? '<span class="cov" style="background-image:url(\'' + esc(fim) + '\')"></span>' : '<span class="cov kjc"><span class="wm">FURYOGANG</span><span class="kj" lang="ja">新作</span></span>') +
             '<span class="ri"><span class="t">' + esc(ff.t) + '</span><span class="m">Fiche ' + ficheNo(ff) + ' · post + story</span></span>' +
             (fq && fq.fait && fq.fait !== "échec" ? '<span class="chk on" title="Publiée">' + CHK_SVG + '</span>' : fq && !fq.ignore ? '<span class="chk pl fi" title="Fiche programmée">' + CHK_SVG + '<b>' + esc(heureCourte(fq.quand)) + '</b></span>' : "") + '</button>'; }
-        if (it.kind === "fichex") { var fx = it.f, xq = ficheXQuand(fx, it.fj);
-          return '<button class="rcard" data-k="fichex" data-id="' + esc(fx.id) + '"><span class="cov" style="background-image:url(\'/img/og/f/serie-' + esc(fx.slug) + '.jpg\');background-size:cover;background-position:20% 50%"></span>' +
+        // Vignette : la couverture du tome 1 comme les fiches de la semaine, sinon la carte de lien (Will, 05/12/2026 : vignettes vides).
+        if (it.kind === "fichex") { var fx = it.f, xq = ficheXQuand(fx, it.fj), xim = fx.cover ? "/api/couv?u=" + encodeURIComponent(fx.cover) + "&w=120" : "/img/og/f/serie-" + fx.slug + ".jpg?v=2";
+          return '<button class="rcard" data-k="fichex" data-id="' + esc(fx.id) + '"><span class="cov" style="background-image:url(\'' + esc(xim) + '\')' + (fx.cover ? "" : ";background-size:cover;background-position:20% 50%") + '"></span>' +
             '<span class="ri"><span class="t">' + esc(fx.t) + '</span><span class="m">Fiche ' + ficheNo(fx) + ' · post X avec le lien</span></span>' +
             (ficheXFait(fx) ? '<span class="chk on" title="Postée sur X">' + CHK_SVG + '</span>' : '<span class="chk pl fi" title="À poster à la main sur X">' + CHK_SVG + '<b>' + esc(heureCourte(xq)) + '</b></span>') + '</button>'; }
         if (it.kind === "prepub") { var px = it.x, pcv = px.visuel || px.cover, pim = pcv ? "/api/couv?u=" + encodeURIComponent(pcv) + "&w=120" : "", pe = ppEtat(px);
@@ -1939,7 +1940,7 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
   }
   // Image de partage de la série (Will, 05/12/2026) : à télécharger ou copier pour le post X avec le lien.
   function ogSerieHTML(f) {
-    var u = "/img/og/f/serie-" + f.slug + ".jpg";
+    var u = "/img/og/f/serie-" + f.slug + ".jpg?v=2";
     return '<div class="mslab">Image du lien · X</div><a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '?v=1" alt="" style="width:100%;border-radius:12px;display:block;aspect-ratio:1200/630;object-fit:cover;background:#222"></a>' +
       '<div class="macts" style="margin-top:8px"><a class="btn2" href="' + esc(u) + '" download="' + esc(f.slug) + '-furyogang.jpg">Télécharger</a><button class="btn2" data-ogcp="' + esc(u) + '">Copier l\'image</button><button class="btn2" data-lncp="https://furyogang.com/series/' + esc(f.slug) + '">Copier le lien</button></div>';
   }
