@@ -57,9 +57,9 @@
     '.fx.st .fx-url{bottom:330px!important}',
     // Story : marge de sécurité sur les côtés (Will, 01/12/2026) : sur les iPhone récents, Instagram zoome la story et coupe
     // ~100 px à gauche et à droite (« EXTRAIT », compteur et crédits rognés). Tout le contenu reste entre 130 et 950 px.
-    '.fx.st .fx-g{left:130px}.fx.st .fx-d{right:130px}.fx.st .fx-prog{left:130px;right:130px}',
-    '.fx.st .fx-pg{width:820px}',
-    '.fx.st .fx-bas{padding:0 130px}',
+    '.fx.st .fx-g{left:90px}.fx.st .fx-d{right:90px}.fx.st .fx-prog{left:90px;right:90px}',
+    '.fx.st .fx-pg{width:900px}', // page plus grande (Will, 05/12/2026 : trop petite à 820 px)
+    '.fx.st .fx-bas{padding:0 90px}',
     '.fx.fx-fin.st .fx-grille{left:130px;right:130px}.fx.fx-fin.st.n9 .fx-grille{left:130px;right:130px}.fx.fx-fin.st .fx-grille.fx-deux{left:140px;right:140px}'
   ].join("\n");
   var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
@@ -124,11 +124,11 @@
       // Story : crédits collés sous la page, quelle que soit sa forme (Will, 26/11/2026).
       var pg = box.querySelector(".fx.st .fx-pg"), cr = box.querySelector(".fx.st .fx-bas");
       if (pg && cr && pg.naturalWidth) {
-        var hh = Math.min(1525, 820 * pg.naturalHeight / pg.naturalWidth);
+        var hh = Math.min(1525, 900 * pg.naturalHeight / pg.naturalWidth);
         cr.style.top = Math.round(280 + hh + 14) + "px"; cr.style.bottom = "auto"; cr.style.height = "auto";
-        // Crédits réduits jusqu'à tenir dans la zone sûre (820 px).
+        // Crédits réduits jusqu'à tenir dans la zone sûre (900 px).
         var lcr = function () { var r = document.createRange(); r.selectNodeContents(cr); return r.getBoundingClientRect().width; }, fc = 24;
-        while (fc > 14 && lcr() > 820) { fc -= 1; cr.style.fontSize = fc + "px"; }
+        while (fc > 14 && lcr() > 900) { fc -= 1; cr.style.fontSize = fc + "px"; }
       }
       var essai = function (n, prev) {
         return htmlToImage.toJpeg(box.firstChild, opts).then(function (u) {
