@@ -79,6 +79,11 @@
       '<div class="fx-prog">' + pr + '</div><img class="fx-pg" src="' + esc(d.pages[i]) + '" alt="">' + bas(d) + "</div>";
   }
   function fan(l) {
+    // 1 à 3 tomes : réglages à part (Will, 06/12/2026 : avec 2 tomes ils se cachaient, avec 3 les côtés étaient minuscules).
+    var img = function (u, x, y, w, rot, z, sombre) { return '<img src="' + esc(u) + '" style="left:' + Math.round(x - w / 2) + "px;top:" + y + "px;width:" + w + "px;height:" + Math.round(w * 1.42) + "px;z-index:" + z + ";transform:rotate(" + rot + "deg)" + (sombre ? ";filter:brightness(.85)" : "") + '">'; };
+    if (l.length === 1) return img(l[0], 540, 0, 380, 0, 10);
+    if (l.length === 2) return img(l[0], 540 - 205, 10, 360, -4, 10) + img(l[1], 540 + 205, 10, 360, 4, 9);
+    if (l.length === 3) return img(l[0], 540, 0, 370, 0, 10) + img(l[1], 540 - 290, 50, 310, -6, 8, 1) + img(l[2], 540 + 290, 50, 310, 6, 8, 1);
     var n = l.length, pos = [], o = { gros: 340, petit: 230, pas: 230, ecart: 40, haut: 80 };
     for (var i = 0; i < n; i++) pos.push(i - (n - 1) / 2);
     var ordre = pos.slice().sort(function (a, b) { return Math.abs(a) - Math.abs(b) || a - b; });
