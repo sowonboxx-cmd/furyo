@@ -1064,7 +1064,9 @@ function sideN() {
 }
 function renderN() {
   setTimeout(sideN, 0);
-  document.getElementById("ftabs").innerHTML = tabsN();
+  // Onglets Toutes / Mon feed / Signets / Catégories masqués (Will, 06/12/2026 : personne ne s'en sert).
+  // Ils réapparaissent seulement quand un filtre est actif (lien de catégorie, ?tab=), pour pouvoir revenir à tout.
+  { const ft = document.getElementById("ftabs"); ft.innerHTML = tabsN(); ft.hidden = !DT.cat && (DT.tab || "toutes") === "toutes"; }
   const feed = document.getElementById("feed"); feed.classList.remove("wait");
   const news = (DT.news || []).slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   const note = (t, cta) => `<div class="box dn"><p>${t}</p>${cta ? '<button type="button" class="dn-go" onclick="window.FG_LOGIN && FG_LOGIN()">Devenir membre</button>' : ""}</div>`;
