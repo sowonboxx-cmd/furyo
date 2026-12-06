@@ -171,7 +171,19 @@
     ".sh-plus{width:18px!important;display:grid!important;place-items:center}.sh-plus .pl{display:block;width:17px;height:17px}.sh-plus[aria-expanded=true] .pl{display:none}" +
     ".sh-nav{justify-content:center!important;padding-left:0!important;gap:clamp(6px,2.1vw,12px)!important}#sh .sh-nav a[aria-current=page]::after{content:''!important;display:block!important;position:absolute!important;left:0!important;right:0!important;bottom:0!important;height:2px!important;border-radius:0!important;background:#BC002D!important}.sh-nav a{font-size:clamp(12.5px,3.45vw,15.5px)!important}" +
     ".sh-in{gap:0 clamp(5px,1.6vw,9px)!important;padding:0 10px 0 12px!important}.sh-search{width:26px!important}.sh-me{width:32px!important;height:32px!important}}" +
-    ".me-srch{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;margin:0 0 14px;border:0;border-radius:22px;background:#2C2C2F;color:#F5F5F7;font:600 14.5px Inter,system-ui,sans-serif;cursor:pointer}.me-srch svg{width:18px;height:18px}";
+    ".me-srch{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;margin:0 0 14px;border:0;border-radius:22px;background:#2C2C2F;color:#F5F5F7;font:600 14.5px Inter,system-ui,sans-serif;cursor:pointer}.me-srch svg{width:18px;height:18px}" +
+    // Téléphone, nouvel en-tête (Will, 06/12/2026) : avatar à gauche, logo FuryoGang au centre, loupe et 3 traits à droite.
+    // Plus de rubriques sous le logo : les 3 traits ouvrent le menu plein écran Lire / Suivre / Vous (site/menu-m.js).
+    ".sh-burger{display:none}" +
+    "@media (max-width:719px){#sh .sh-in{display:flex!important;flex-wrap:nowrap!important;position:relative;align-items:center;min-height:54px;padding:0 10px!important;gap:0 4px!important}" +
+    "#sh .sh-nav,#sh .sh-more,#sh .sh-plus{display:none!important}" +
+    "#sh .sh-me{order:0!important;position:static!important;transform:none!important;width:34px!important;height:34px!important;margin-right:auto}" +
+    "#sh .sh-logo{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;order:1}" +
+    "#sh .sh-logo img{display:block!important;height:22px!important;width:auto!important}#sh .sh-logo img.sh-lr{display:none!important}" +
+    "#sh .sh-adm{order:2!important;margin-left:auto!important}" +
+    "#sh .sh-search{order:3!important;width:38px!important;height:40px!important}" +
+    "#sh .sh-burger{order:4;display:grid;place-items:center;width:38px;height:40px;border:0;background:none;color:#F5F5F7;padding:0;cursor:pointer}" +
+    "#sh .sh-burger svg{width:22px;height:22px}}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
   // Squelettes de chargement (Will, 06/10/2026) : des blocs gris qui pulsent à la place du contenu, puis la page finale.
   // .sk = bloc gris animé ; les images pas encore chargées pulsent aussi, puis apparaissent en fondu.
@@ -212,7 +224,8 @@
   var html = '<header class="sh" id="sh"><div class="sh-in">' +
     '<div class="sh-top"><button class="sh-btn sh-me" id="sh-me" aria-label="Mon compte"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c.8-4.3 4.2-7 8.5-7s7.7 2.7 8.5 7z"/></svg></span></button>' +
     '<a class="sh-logo" href="/" aria-label="FuryoGang, accueil"><img src="/img/logo-furyogang.png" alt="FuryoGang" width="900" height="218"><img class="sh-lr" src="/img/logo-rond.png" alt="" width="276" height="276"></a>' +
-    '<a class="sh-btn sh-search" id="sh-search" href="/series/" aria-label="Rechercher sur le site">' + ICON_S + '</a></div>' +
+    '<a class="sh-btn sh-search" id="sh-search" href="/series/" aria-label="Rechercher sur le site">' + ICON_S + '</a>' +
+    '<button class="sh-burger" id="sh-burger" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>' +
     '<nav class="sh-nav" aria-label="Rubriques">' + a("actu", "/?vue=actus", "Actualités") + a("series", "/series/", "Séries", 0, 0, "sh-m0") + a("ecran", "/films/", "À l'écran", 0, 0, "sh-m0") + a("cal", "/calendrier/", "Calendrier") +
     // « Au Japon » (Will, 12/10/2026) : ordinateur seulement, juste avant Ma collection qui reste à droite, ouvre le Direct du Japon (magazines et séries en ligne).
     a("jp", "/japon/", "Au Japon", 0, 0, "sh-m0") +
@@ -229,6 +242,9 @@ a("col", "/ma-collection/", '<span class="sh-ma">Ma&nbsp;</span>collection', 1) 
     // Le menu reste fermé à l'arrivée sur une page, même si elle en fait partie (Will, 07/10/2026).
     plus.addEventListener("click", function () { more.hidden = !more.hidden; plus.setAttribute("aria-expanded", String(!more.hidden)); if (typeof set === "function") set(); });
   }
+  // Menu plein écran du téléphone : script chargé à la demande (premier toucher sur les 3 traits), puis ouvert.
+  (function () { var b = document.getElementById("sh-burger"); if (!b) return; var go = function () { if (window.FG_MENU) return window.FG_MENU.ouvrir(); var sc = document.createElement("script"); sc.src = "/site/menu-m.js?v=1"; sc.onload = function () { window.FG_MENU.ouvrir(); }; document.head.appendChild(sc); };
+    b.addEventListener("click", go); })();
   var set = function () { var h = document.getElementById("sh"); if (h) document.documentElement.style.setProperty("--sh-h", h.offsetHeight + "px"); };
   set(); addEventListener("resize", set); addEventListener("load", set);
 

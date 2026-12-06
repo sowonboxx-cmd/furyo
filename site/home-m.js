@@ -357,7 +357,7 @@
     if (TAB === "toutes" && news.length) {
       // Dernières fiches juste sous les news ; puis la France, le ruban, et un bloc « Japon » (sorties + prépublications) annoncé par un séparateur (Will, 17/10/2026).
       // Sorties en France, ruban, puis Dernières fiches ; le bloc Mangakas est retiré de l'accueil (Will, 17/10/2026, 14 h 56).
-      root.innerHTML = slider(une.slice(0, SL_N)) + cetteSemaine(news) + grille(reste.slice(0, 4)) +
+      root.innerHTML = slider(une.slice(0, SL_N)) + /* « Cette semaine » retiré (Will, 06/12/2026 : le menu plein écran le remplace) */ grille(reste.slice(0, 4)) +
         (function () { var x = window.FG_GANG ? FG_GANG("mobile") : ""; return x ? '<div class="mh-gang" data-fgm style="padding:0 16px;margin:24px 0">' + x + "</div>" : ""; })() + '<div data-fgpap="mobile"></div>' +
         sortiesFR() + bande() + railFiches() + japon() + railJP() + direct() + lireAussi(reste.slice(4, 8)) + famille() + crows() + avance() + membres();
       slStart();

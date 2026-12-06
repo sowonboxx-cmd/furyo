@@ -524,10 +524,23 @@ body{font-size:16px}
 .mdb-v{margin:12px 0 0;max-width:720px;color:var(--paper-2);font-size:15px;line-height:1.55}
 .base{margin-top:4px}.base .sec-h{justify-content:flex-start;align-items:baseline;gap:12px}.base .fcount{display:inline;margin:0;font-size:13px;color:var(--paper-3)}
 .base .grid{gap:24px 16px}@media (min-width:640px){.base .grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}
+/* Bandeau de la base + fenêtre du bas (Will, 06/12/2026) */
+.disc{display:flex;align-items:center;gap:9px;margin:0 2px 14px;font:14px/1.45 var(--fb,Inter,system-ui,sans-serif);color:#98989D;cursor:pointer}
+.disc svg{width:16px;height:16px;flex:none;color:#5FA8F0}.disc a{color:#5FA8F0;font-weight:600;text-decoration:none}
+@media (max-width:719px){.disc{font-size:13px;align-items:flex-start}.disc svg{margin-top:2px}}
+.dsc{position:fixed;inset:0;z-index:300}.dsc[hidden]{display:none}
+.dsc-v{position:absolute;inset:0;background:rgba(0,0,0,.6);opacity:0;transition:opacity .22s}
+.dsc-p{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:#1C1C1E;border-radius:22px 22px 0 0;padding:10px 22px calc(24px + env(safe-area-inset-bottom,0px));color:#CFCFD4;font:15px/1.5 var(--fb,Inter,system-ui,sans-serif);transform:translateY(100%);transition:transform .25s ease}
+.dsc.on .dsc-v{opacity:1}.dsc.on .dsc-p{transform:none}
+.dsc-g{display:block;width:40px;height:5px;border-radius:3px;background:#48484d;margin:0 auto 18px}
+.dsc-p h3{margin:0;font:700 26px/1.05 Antonio,FGAntonio,sans-serif;text-transform:uppercase;color:#F5F5F7}
+.dsc-p p{margin:12px 0 0}.dsc-p b{color:#F5F5F7}
+.dsc-b{display:block;margin-top:20px;text-align:center;font:700 15px var(--fb,Inter,sans-serif);color:#fff;background:#2E6FD8;padding:14px;border-radius:12px;text-decoration:none}
+.dsc-f{display:block;width:100%;margin-top:8px;padding:10px;border:0;background:none;color:#98989D;font:600 14px var(--fb,Inter,sans-serif);cursor:pointer}
 </style>
 </head>
 <body>
-<script src="/site/header.js?v=98"></script>
+<script src="/site/header.js?v=99"></script>
 <script src="/site/statut.js?v=3"></script>
 <script src="/site/yt.js?v=3"></script>
 <div class="page">
@@ -797,6 +810,25 @@ const tagsHTML = s => s.type || (s.genres || []).length || cxwHTML(s) ? `<div cl
 let DESK = false;
 matchMedia("(min-width:900px)").addEventListener("change", () => { if (DATA && DATA.serie) render(); });
 // Barre d'onglets : Synopsis (téléphone seulement), Infos, Extraits, Adaptations, News.
+// Bandeau court de la base (Will, 06/12/2026) : une ligne sur ordinateur, deux sur téléphone, sans bordure ;
+// au clic, une fenêtre qui monte du bas explique tout, avec le bouton Ma collection.
+const DISC = `<p class="disc" id="disc" role="button" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Les fiches arrivent au fur et à mesure. Toutes les séries sont déjà dans <a href="/ma-collection/">Ma collection</a>.</span></p>`;
+function discOpen(){
+  let bs = document.getElementById("dsc");
+  if (!bs) {
+    document.body.insertAdjacentHTML("beforeend", `<div class="dsc" id="dsc" hidden><div class="dsc-v" data-x></div><div class="dsc-p" role="dialog" aria-modal="true" aria-labelledby="dsc-t"><i class="dsc-g"></i>
+      <h3 id="dsc-t">${DATA_TOTAL() || "Plus de 600"} séries, fiche après fiche</h3>
+      <p>Chaque fiche (résumé, tomes, extraits, adaptations) est préparée à la main : <b>trois nouvelles par semaine</b>, le mardi, le jeudi et le samedi.</p>
+      <p>En attendant, <b>toutes les séries de la base sont déjà dans Ma collection</b> : cherchez-les et ajoutez vos tomes dès maintenant.</p>
+      <a class="dsc-b" href="/ma-collection/">Ouvrir Ma collection</a><button class="dsc-f" type="button" data-x>Fermer</button></div></div>`);
+    bs = document.getElementById("dsc");
+    bs.addEventListener("click", e => { if (e.target.closest("[data-x]")) { bs.classList.remove("on"); setTimeout(() => { bs.hidden = true; }, 220); } });
+  }
+  bs.hidden = false; requestAnimationFrame(() => bs.classList.add("on"));
+}
+const DATA_TOTAL = () => { try { return (window.FG_AV && FG_AV.total) || 0; } catch (e) { return 0; } };
+document.addEventListener("click", e => { const d = e.target.closest("#disc"); if (!d || e.target.closest("a")) return; discOpen(); });
+document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.id === "disc") { e.preventDefault(); discOpen(); } });
 function tabBar(s, eds, ad){
   const nAd = ad.reduce((n, c) => n + (c.mere ? c.cats.reduce((m, k) => m + k.items.length, 0) : c.items.length), 0);
   const T = [
@@ -1085,7 +1117,7 @@ function renderList(items){
   <section class="mdb" id="mdb" hidden></section>
   <div class="tools"><input class="search" id="q" type="search" placeholder="Chercher une série, un auteur" aria-label="Chercher une série ou un auteur" autocomplete="off"><div class="fl" id="fl"></div></div>
   <div class="fp" id="fp" hidden></div>
-  <section class="sec base"><div class="sec-h"><h2 class="fx-h2">Toute la base</h2><small class="fcount" id="fc"></small></div><ul class="grid" id="sl"></ul></section>`;
+  <section class="sec base"><div class="sec-h"><h2 class="fx-h2">Toute la base</h2><small class="fcount" id="fc"></small></div>${DISC}<ul class="grid" id="sl"></ul></section>`;
   // Seules les fiches déjà présentées sur les réseaux entrent dans la base (Will, 26/11/2026) ; les admins voient tout,
   // les autres séries marquées « À présenter ». Les fiches restent ouvertes par leurs liens (recherche, news…).
   const ADMIN = !!LISTE_ADMIN, presentees = items.filter(x => x.fiche);
@@ -1093,7 +1125,7 @@ function renderList(items){
   items.forEach(s => { s.type = s.type === "Manwha" ? "Manhwa" : (s.type || ""); s.dec = s.y1 ? Math.floor(s.y1 / 10) * 10 : null; });
   // Bandeau : avancement de la base (fiches présentées) et 3 dernières fiches (elles tournent au fil des présentations).
   fetch("/api/avancement").then(r => r.json()).catch(() => ({})).then(A0 => {
-    const total = (A0 && A0.total) || 0, n = presentees.length, sem = presentees.filter(x => x.ficheLe && Date.now() - new Date(x.ficheLe + "T12:00:00") < 7 * 864e5).length;
+    const total = (A0 && A0.total) || 0; window.FG_AV = { total }; const n = presentees.length, sem = presentees.filter(x => x.ficheLe && Date.now() - new Date(x.ficheLe + "T12:00:00") < 7 * 864e5).length;
     const A = { total, enLigne: n, semaine: sem, reste: Math.max(0, total - n), pct: total ? Math.round(n / total * 1000) / 10 : 0 };
     const rec = presentees.slice().sort((a, b) => (b.ficheLe || "").localeCompare(a.ficheLe || "") || (b.num || 0) - (a.num || 0)).slice(0, 3).map(x => Object.assign({}, x, { date: x.ficheLe }));
     const box0 = document.getElementById("mdb");
