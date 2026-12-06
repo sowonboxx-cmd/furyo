@@ -22,7 +22,7 @@
     ".fgm-h{display:flex;align-items:baseline;gap:6px;margin:0 2px 8px}.fgm-h b{font:700 20px/1 Antonio,FGAntonio,'Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.01em}" +
     ".fgm-h i{font:900 14px/1 'Noto Sans JP','Hiragino Sans','Yu Gothic',sans-serif;font-style:normal;letter-spacing:.08em}" +
     ".fgm-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}" +
-    ".fgm-c{display:block;text-decoration:none;color:#F5F5F7;min-width:0}" +
+    ".fgm .fgm-c{display:block;text-decoration:none;color:#F5F5F7;min-width:0;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;margin:0!important}" +
     ".fgm-i{position:relative;aspect-ratio:113/150;border-radius:12px;overflow:hidden;background:#141416}" +
     ".fgm-i>img.zf{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}" +
     ".fgm-t{font:700 clamp(12px,3.4vw,16px)/1 Antonio,FGAntonio,'Arial Narrow',sans-serif;text-transform:uppercase;text-align:center;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
