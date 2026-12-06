@@ -1,4 +1,4 @@
-import { slugify } from "../../lib/notion.js";
+import { slugify, couvAkita } from "../../lib/notion.js";
 // GET /api/crows : lit la base Notion « FuryoGang — Séries » (Univers = CROWS X WORST)
 // et renvoie les champs affichés par la chronologie. Mis en cache 5 minutes.
 // Secret requis dans Cloudflare Pages : NOTION_TOKEN (clé d'intégration Notion).
@@ -12,10 +12,10 @@ const CACHE_SECONDS = 300;
 const text = p => {
   if (!p) return "";
   const arr = p.title || p.rich_text;
-  if (arr) return arr.map(t => t.plain_text).join("").trim();
+  if (arr) return couvAkita(arr.map(t => t.plain_text).join("").trim());
   if (p.select) return p.select.name || "";
   if (p.multi_select) return p.multi_select.map(o => o.name).join(", ");
-  if (p.url !== undefined) return p.url || "";
+  if (p.url !== undefined) return couvAkita(p.url || "");
   if (p.number !== undefined) return p.number;
   return "";
 };
