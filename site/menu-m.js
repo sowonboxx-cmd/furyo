@@ -92,7 +92,9 @@
       return h;
     },
     japon: function (D) {
-      var seen = {}, mags = (D.prepub || []).filter(function (x) { if (!x.cover || seen[x.mag]) return false; seen[x.mag] = 1; return true; })
+      // Magazines « seinen » à couverture de gravure (photos de modèles) écartés : on garde les couvertures dessinées.
+      var GRAV = /young magazine|young champion|young jump|young animal|spirits|playboy/i;
+      var seen = {}, mags = (D.prepub || []).filter(function (x) { if (!x.cover || seen[x.mag] || GRAV.test(x.mag || "")) return false; seen[x.mag] = 1; return true; })
         .sort(function (a, b) { return a.date > b.date ? -1 : 1; }).slice(0, 2);
       var h = '<div style="position:absolute;inset:0;background:#18121a"></div>' + jk("連載", "rgba(229,143,168,.18)", "right:-6px;top:-8px;font-size:62px;writing-mode:vertical-rl");
       if (mags[1]) h += '<img class="zcv" src="' + esc(cv(mags[1].cover, 220)) + '" alt="" style="left:4%;top:19%;height:62%;aspect-ratio:7/10;transform:rotate(-7deg)">';
