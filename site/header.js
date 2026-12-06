@@ -243,7 +243,7 @@ a("col", "/ma-collection/", '<span class="sh-ma">Ma&nbsp;</span>collection', 1) 
     plus.addEventListener("click", function () { more.hidden = !more.hidden; plus.setAttribute("aria-expanded", String(!more.hidden)); if (typeof set === "function") set(); });
   }
   // Menu plein écran du téléphone : script chargé à la demande (premier toucher sur les 3 traits), puis ouvert.
-  (function () { var b = document.getElementById("sh-burger"); if (!b) return; var go = function () { if (window.FG_MENU) return window.FG_MENU.ouvrir(); var sc = document.createElement("script"); sc.src = "/site/menu-m.js?v=2"; sc.onload = function () { window.FG_MENU.ouvrir(); }; document.head.appendChild(sc); };
+  (function () { var b = document.getElementById("sh-burger"); if (!b) return; var go = function () { if (window.FG_MENU) return window.FG_MENU.ouvrir(); var sc = document.createElement("script"); sc.src = "/site/menu-m.js?v=3"; sc.onload = function () { window.FG_MENU.ouvrir(); }; document.head.appendChild(sc); };
     b.addEventListener("click", go); })();
   var set = function () { var h = document.getElementById("sh"); if (h) document.documentElement.style.setProperty("--sh-h", h.offsetHeight + "px"); };
   set(); addEventListener("resize", set); addEventListener("load", set);
