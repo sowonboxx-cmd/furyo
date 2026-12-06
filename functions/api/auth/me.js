@@ -12,8 +12,11 @@ export async function onRequestGet({ request, env }) {
   const h = {};
   if (u && u.a && u.m) {
     const page = await lirePage(env.NOTION_TOKEN, u.m).catch(() => null);
-    if (page) {
-      const garde = badgeAdmin(await catalogue(env.NOTION_TOKEN).catch(() => []), idsBadges(page));
+    // Catalogue des badges illisible (Notion lent ou en erreur) : on ne retire rien, on revérifiera au prochain appel
+    // (Will, 06/12/2026 : connexion admin perdue sans raison).
+    const cat = page ? await catalogue(env.NOTION_TOKEN).catch(() => null) : null;
+    if (page && cat && cat.length) {
+      const garde = badgeAdmin(cat, idsBadges(page));
       const c = [];
       if (garde) { if ((await adminExp(request, env)) - Date.now() < ADMIN_BADGE_MS / 2) c.push(await makeCookie(env, ADMIN_BADGE_MS)); admin = true; }
       else { const { a, x, ...reste } = u; c.push("fg_admin=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0", await cookieMembre(reste, env)); admin = false; }
