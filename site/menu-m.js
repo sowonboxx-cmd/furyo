@@ -21,11 +21,11 @@
     ".fgm-b{background:#000;border-radius:16px;padding:10px 10px 12px;margin:0 16px 10px}" +
     ".fgm-h{display:flex;align-items:baseline;gap:6px;margin:0 2px 8px}.fgm-h b{font:700 20px/1 Antonio,FGAntonio,'Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.01em}" +
     ".fgm-h i{font:900 14px/1 'Noto Sans JP','Hiragino Sans','Yu Gothic',sans-serif;font-style:normal;letter-spacing:.08em}" +
-    ".fgm-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}" +
+    ".fgm-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}" +
     ".fgm-c{display:block;text-decoration:none;color:#F5F5F7;min-width:0}" +
     ".fgm-i{position:relative;aspect-ratio:113/150;border-radius:12px;overflow:hidden;background:#141416}" +
     ".fgm-i>img.f{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}" +
-    ".fgm-t{font:700 16px/1 Antonio,FGAntonio,'Arial Narrow',sans-serif;text-transform:uppercase;text-align:center;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+    ".fgm-t{font:700 clamp(13px,3.7vw,16px)/1 Antonio,FGAntonio,'Arial Narrow',sans-serif;text-transform:uppercase;text-align:center;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
     ".fgm .cv{position:absolute;object-fit:cover;box-shadow:0 4px 12px rgba(0,0,0,.65)}" +
     ".fgm .jk{position:absolute;font-family:'Noto Sans JP','Hiragino Sans',sans-serif;font-weight:900;line-height:1;pointer-events:none}" +
     ".fgm .bt{position:absolute;left:0;right:0;bottom:0;padding:18px 4px 8px;background:linear-gradient(transparent,rgba(0,0,0,.85));text-align:center;font:700 11px/1 Antonio,FGAntonio,sans-serif;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}" +
