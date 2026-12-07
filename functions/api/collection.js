@@ -11,7 +11,8 @@ const PREMIUM = "pkwr"; // p n'est plus proposée : fusionnée dans w ; r (Lu) P
 const ID = /^[0-9a-f]{32}$/;
 const uid = u => String(u.m || u.k || u.e || "").replace(/[^\w@.-]/g, "").slice(0, 80);
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
-const vide = () => ({ c: {}, r: {}, p: {}, k: {}, w: {}, h: {}, cp: {} });
+// q = « Je cherche » (site Lovecraft, Will 07/12/2026) : ouvert à tous les membres, sort de la liste dès qu'on possède le tome.
+const vide = () => ({ c: {}, r: {}, p: {}, k: {}, w: {}, q: {}, h: {}, cp: {} });
 
 async function lire(env, me) {
   let l; try { l = { ...vide(), ...JSON.parse((await env.STATS.get("bib:" + uid(me))) || "{}") }; } catch (e) { return vide(); }
@@ -34,7 +35,7 @@ export async function onRequestPost({ env, request }) {
   if (!env.STATS) return json({ ok: false, error: "stockage indisponible" }, 503);
   let b = {}; try { b = await request.json(); } catch (e) {}
   const l = String(b.l || ""), tomes = (Array.isArray(b.tomes) ? b.tomes : []).filter(x => x && ID.test(x.t) && ID.test(x.s)).slice(0, 200).map(x => ({ t: x.t, s: x.s, p: x.p === "F" || x.p === "J" ? x.p : "" }));
-  if (!"cpkwr".includes(l) || l.length !== 1 || !tomes.length) return json({ ok: false, error: "demande invalide" }, 400);
+  if (!"cpkwrq".includes(l) || l.length !== 1 || !tomes.length) return json({ ok: false, error: "demande invalide" }, 400);
   const { complet } = await acces(me, env);
   if (b.on && PREMIUM.includes(l) && !complet) return json({ ok: false, error: "premium" }, 402);
   const lists = await lire(env, me);
@@ -43,7 +44,7 @@ export async function onRequestPost({ env, request }) {
     const nouveaux = tomes.filter(x => !lists[l][x.t]);
     nouveaux.forEach(x => { lists[l][x.t] = x.s; });
     // Un tome qu'on possède n'est plus dans le panier ni la wishlist.
-    if (l === "c") nouveaux.forEach(x => { delete lists.k[x.t]; delete lists.w[x.t]; if (x.p === "F" || x.p === "J") lists.cp[x.t] = x.p; });
+    if (l === "c") nouveaux.forEach(x => { delete lists.k[x.t]; delete lists.w[x.t]; delete lists.q[x.t]; if (x.p === "F" || x.p === "J") lists.cp[x.t] = x.p; });
     // Un tome lu sort de « Envie de lire » (Will, 13/10/2026). Il peut rester dans la Collection : lu et possédé.
     if (l === "r") nouveaux.forEach(x => { delete lists.w[x.t]; });
     if (l === "c") delta = nouveaux.length;

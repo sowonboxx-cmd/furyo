@@ -15,8 +15,14 @@ async function connecter(u, env) {
   } catch (e) { /* la connexion marche même si Notion ne répond pas */ }
   return { cookies: await cookiesConnexion({ m: u.m, k: u.k, s: u.s, n: u.n, p: u.p, e: u.e }, env, { badgeAdmin: parBadge }), parBadge };
 }
-// Retour seulement vers une page du site (jamais une autre adresse).
-const retour = r => (typeof r === "string" && /^\/(?!\/)[^\s]*$/.test(r) ? r : "/").slice(0, 300);
+// Retour seulement vers une page du site, ou vers un site ami de la liste (lovecraft.furyogang.com, Will 07/12/2026).
+import { ORIGINES } from "../../../lib/cors.js";
+const retour = r => {
+  if (typeof r !== "string") return "/";
+  if (/^\/(?!\/)[^\s]*$/.test(r)) return r.slice(0, 300);
+  try { const u = new URL(r); if (ORIGINES.includes(u.origin) && !/\s/.test(r)) return u.href.slice(0, 300); } catch (e) {}
+  return "/";
+};
 
 export async function onRequestGet({ request }) {
   const url = new URL(request.url), nonce = crypto.randomUUID().replace(/-/g, "");
