@@ -1358,7 +1358,7 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
         var info = [x.chapitre ? "Ch. " + x.chapitre : "", x.magazine, x.date ? new Date(x.date + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) : ""].filter(Boolean).join(" · ");
         return '<div class="ppr' + (e === "ig" ? " ign" : "") + '" data-ppid="' + esc(x.id) + '"><span class="ppc"' + (cov ? ' style="background-image:url(\'' + esc(cov) + '\')"' : "") + '></span><span class="ppi"><b>' + esc(x.serie) + (x.avant && x.avant.length ? ' <em>' + esc(x.avant[0]) + '</em>' : "") + '</b><small>' + esc(info) + (e === "ig" ? ' · pas publiée' : e === "pl" ? ' · <span style="color:#F5A04A">programmée ' + esc(ppAff(x.story.quand)) + '</span>' : e === "ok" ? ' · <span style="color:#7BC67E">story partie</span>' : e === "err" ? ' · <span style="color:#FF8A80">échec</span>' : "") + '</small></span>' +
           '<button class="ppk ' + e + '" data-ppck="' + esc(x.id) + '" title="' + (e === "ig" ? "Ignorée — cliquer pour la remettre" : e ? "Story programmée" : "Programmer la story (19 h le jour du chapitre)") + '">' + (e === "ok" || e === "pl" ? "✓" : e === "ig" ? "–" : "") + '</button></div>';
-      }).join("") + (reste > 1 ? '<button class="pptout" data-pptout>Tout programmer (' + reste + ')</button>' : "") +
+      }).join("") + (reste > 1 ? '<button class="pptout" data-pptout>Tout programmer (' + reste + ') · dès ' + ((new Date().getHours() + 1) % 24) + ' h, une par heure</button>' : "") +
         (prog > 1 ? '<button class="pptout" data-ppesp>Espacer d\'une heure les ' + prog + ' programmées</button>' : "") + '</div>';
     }
     return h + '</div>';
