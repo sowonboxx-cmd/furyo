@@ -177,7 +177,7 @@
     ".sh-burger{display:none}" +
     "@media (max-width:719px){#sh .sh-in{display:flex!important;flex-wrap:nowrap!important;position:relative;align-items:center;min-height:54px;padding:0 10px!important;gap:0 4px!important}" +
     "#sh .sh-nav,#sh .sh-more,#sh .sh-plus{display:none!important}" +
-    "#sh .sh-me{order:0!important;position:static!important;transform:none!important;width:34px!important;height:34px!important;margin-right:auto}" +
+    "#sh .sh-me{order:0!important;position:static!important;transform:none!important;width:34px!important;height:34px!important;margin:0!important}" +
     "#sh .sh-logo{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;order:1}" +
     "#sh .sh-logo img{display:block!important;height:22px!important;width:auto!important}#sh .sh-logo img.sh-lr{display:none!important}" +
     "#sh .sh-adm{order:2!important;margin-left:auto!important}" +
