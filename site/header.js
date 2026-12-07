@@ -181,7 +181,8 @@
     "#sh .sh-logo{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;order:1}" +
     "#sh .sh-logo img{display:block!important;height:22px!important;width:auto!important}#sh .sh-logo img.sh-lr{display:none!important}" +
     "#sh .sh-adm{order:2!important;margin-left:auto!important}" +
-    "#sh .sh-search{order:3!important;width:38px!important;height:40px!important}" +
+    "#sh .sh-search{order:3!important;width:38px!important;height:40px!important;margin-left:auto!important}" +
+    "#sh .sh-in:has(.sh-adm:not([hidden])) .sh-search{margin-left:0!important}" +
     "#sh .sh-burger{order:4;display:grid;place-items:center;width:38px;height:40px;border:0;background:none;color:#F5F5F7;padding:0;cursor:pointer}" +
     "#sh .sh-burger svg{width:22px;height:22px}}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
