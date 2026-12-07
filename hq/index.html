@@ -1344,11 +1344,13 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
   var MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
   function ppNum(n) { n = String(n || ""); var m = n.match(/No\.?\s*(\d+(?:\+\d+)?)/i); if (m) return "n°" + m[1]; m = n.match(/(\d{4})年\s*(\d+)月号/); if (m) return MOIS[+m[2] - 1] + " " + m[1]; m = n.match(/n°\s*\d+/i); return m ? m[0] : n; }
   function ppQuand(x) { var j = x.date && x.date > iso(new Date(Date.now() + 864e5)) ? x.date : iso(new Date()), d = new Date(j + "T19:00:00"); if (d < new Date(Date.now() + 5 * 6e4)) { d = new Date(Date.now() + 15 * 6e4); d.setMinutes(Math.ceil(d.getMinutes() / 5) * 5, 0, 0); } return d; }
+  function ppEnAttente(x) { var st = x.story; return !!(st && st.quand && !st.ignore && !st.err && !st.fait); }
   function ppEtat(x) { var st = x.story; if (!st) return ""; if (st.ignore) return "ig"; if (st.fait && st.fait !== "échec") return "ok"; if (st.err) return "err"; return "pl"; }
   function ppAff(d) { return new Date(d).toLocaleString("fr-FR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }
   function blocPrepub() {
     if (!PREP.length) return "";
     var reste = PREP.filter(function (x) { return !x.story; }).length;
+    var prog = PREP.filter(ppEnAttente).length;
     var h = '<div class="ppb' + (PPO ? " open" : "") + '"><button class="ppb-h" data-pptog><span class="kj" lang="ja">連載</span><span class="ppt"><b>Prépublication</b><small>Stories en direct du Japon</small></span><span class="apl-n">' + (reste ? reste + " à programmer" : "tout est prêt") + '</span><i>' + (PPO ? "▾" : "▸") + '</i></button>';
     if (PPO) {
       h += '<div class="ppl">' + PREP.filter(function (x) { return !x.story || x.story.ignore || x.story.err; }).map(function (x) {
@@ -1356,7 +1358,8 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
         var info = [x.chapitre ? "Ch. " + x.chapitre : "", x.magazine, x.date ? new Date(x.date + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) : ""].filter(Boolean).join(" · ");
         return '<div class="ppr' + (e === "ig" ? " ign" : "") + '" data-ppid="' + esc(x.id) + '"><span class="ppc"' + (cov ? ' style="background-image:url(\'' + esc(cov) + '\')"' : "") + '></span><span class="ppi"><b>' + esc(x.serie) + (x.avant && x.avant.length ? ' <em>' + esc(x.avant[0]) + '</em>' : "") + '</b><small>' + esc(info) + (e === "ig" ? ' · pas publiée' : e === "pl" ? ' · <span style="color:#F5A04A">programmée ' + esc(ppAff(x.story.quand)) + '</span>' : e === "ok" ? ' · <span style="color:#7BC67E">story partie</span>' : e === "err" ? ' · <span style="color:#FF8A80">échec</span>' : "") + '</small></span>' +
           '<button class="ppk ' + e + '" data-ppck="' + esc(x.id) + '" title="' + (e === "ig" ? "Ignorée — cliquer pour la remettre" : e ? "Story programmée" : "Programmer la story (19 h le jour du chapitre)") + '">' + (e === "ok" || e === "pl" ? "✓" : e === "ig" ? "–" : "") + '</button></div>';
-      }).join("") + (reste > 1 ? '<button class="pptout" data-pptout>Tout programmer (' + reste + ')</button>' : "") + '</div>';
+      }).join("") + (reste > 1 ? '<button class="pptout" data-pptout>Tout programmer (' + reste + ')</button>' : "") +
+        (prog > 1 ? '<button class="pptout" data-ppesp>Espacer d\'une heure les ' + prog + ' programmées</button>' : "") + '</div>';
     }
     return h + '</div>';
   }
@@ -1381,11 +1384,14 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
       annuler: function () { return ppAnnuler(x).then(function () { calRedessiner(); }); } });
   }
   document.addEventListener("click", function (ev) {
-    var t = ev.target.closest && ev.target.closest("[data-pptog],[data-ppck],[data-pptout],[data-ppid],[data-ppgo],[data-ppdel]"); if (!t) return;
+    var t = ev.target.closest && ev.target.closest("[data-pptog],[data-ppck],[data-pptout],[data-ppesp],[data-ppid],[data-ppgo],[data-ppdel]"); if (!t) return;
     var trouve = function (id) { return PREP.find(function (x) { return x.id === id; }); };
     if (t.dataset.pptog !== undefined) { PPO = !PPO; calRedessiner(); return; }
     if (t.dataset.ppck) { ev.stopPropagation(); var x = trouve(t.dataset.ppck); if (!x || t.classList.contains("busy")) return;
       t.classList.add("busy"); (x.story && !x.story.fait ? ppAnnuler(x) : x.story ? Promise.resolve() : ppProgrammer(x, ppQuand(x))).then(function () { calRedessiner(); }).catch(function (e) { t.classList.remove("busy"); alert(e.message || "Échec"); }); return; }
+    // Espacer (Will, 07/12/2026) : les stories déjà programmées et pas encore parties repassent à la prochaine heure pile, une par heure, dans l'ordre de la liste.
+    if (t.dataset.ppesp !== undefined) { t.disabled = true; t.textContent = "Reprogrammation…"; var le = PREP.filter(ppEnAttente), e0 = new Date(); e0.setMinutes(0, 0, 0); e0.setHours(e0.getHours() + 1);
+      le.reduce(function (p, x, i) { return p.then(function () { return ppProgrammer(x, new Date(e0.getTime() + i * 36e5)); }); }, Promise.resolve()).then(function () { calRedessiner(); }).catch(function (e) { alert(e.message || "Échec"); calRedessiner(); }); return; }
     if (t.dataset.pptout !== undefined) { t.disabled = true; t.textContent = "Programmation…"; var l = PREP.filter(function (x) { return !x.story; });
       // Tout programmer (Will, 07/12/2026) : à partir de la prochaine heure pile, une story par heure, dans l'ordre de la liste (11 h 15 → 12 h, 13 h, 14 h…).
       var h0 = new Date(); h0.setMinutes(0, 0, 0); h0.setHours(h0.getHours() + 1);

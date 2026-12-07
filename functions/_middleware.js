@@ -40,7 +40,7 @@ export async function onRequest({ request, next, env }) {
   // /flashcard/ (carnet de japonais perso) et /lecture/ (chapitres traduits) : privés, admin seulement, jamais indexés (Will, 02/11/2026).
   if (url.pathname.startsWith("/ressources/") || /^\/(flashcard|lecture)(\/|$)/.test(url.pathname) || url.pathname === "/hq" || url.pathname.startsWith("/hq/") || url.pathname === "/studio" || url.pathname.startsWith("/studio/")) {
     if (!(await isAdmin(request, env).catch(() => false))) return new Response("Introuvable", { status: 404, headers: { "x-robots-tag": "noindex" } });
-    const r = await next(); const o = new Response(r.body, r); o.headers.set("x-robots-tag", "noindex, nofollow"); o.headers.set("cache-control", "private, max-age=3600"); return o;
+    const r = await next(); const o = new Response(r.body, r); o.headers.set("x-robots-tag", "noindex, nofollow"); o.headers.set("cache-control", "private, no-cache"); return o;
   }
   const res = await next();
   if (request.method !== "GET" || url.pathname.startsWith("/api/") || !(res.headers.get("content-type") || "").includes("text/html")) return res;
