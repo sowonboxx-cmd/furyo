@@ -1387,7 +1387,9 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     if (t.dataset.ppck) { ev.stopPropagation(); var x = trouve(t.dataset.ppck); if (!x || t.classList.contains("busy")) return;
       t.classList.add("busy"); (x.story && !x.story.fait ? ppAnnuler(x) : x.story ? Promise.resolve() : ppProgrammer(x, ppQuand(x))).then(function () { calRedessiner(); }).catch(function (e) { t.classList.remove("busy"); alert(e.message || "Échec"); }); return; }
     if (t.dataset.pptout !== undefined) { t.disabled = true; t.textContent = "Programmation…"; var l = PREP.filter(function (x) { return !x.story; });
-      l.reduce(function (p, x) { return p.then(function () { return ppProgrammer(x, ppQuand(x)); }); }, Promise.resolve()).then(function () { calRedessiner(); }).catch(function (e) { alert(e.message || "Échec"); calRedessiner(); }); return; }
+      // Tout programmer (Will, 07/12/2026) : à partir de la prochaine heure pile, une story par heure, dans l'ordre de la liste (11 h 15 → 12 h, 13 h, 14 h…).
+      var h0 = new Date(); h0.setMinutes(0, 0, 0); h0.setHours(h0.getHours() + 1);
+      l.reduce(function (p, x, i) { return p.then(function () { return ppProgrammer(x, new Date(h0.getTime() + i * 36e5)); }); }, Promise.resolve()).then(function () { calRedessiner(); }).catch(function (e) { alert(e.message || "Échec"); calRedessiner(); }); return; }
     if (t.dataset.ppgo) { var y = trouve(t.dataset.ppgo); if (!y) return; var d = ($("#ppd") || {}).value, hm = ($("#pph") || {}).value || "19:00", q = new Date(d + "T" + hm + ":00");
       if (q < new Date(Date.now() - 6e4)) { alert("Cette heure est déjà passée"); return; } t.disabled = true; t.textContent = "Préparation…";
       ppProgrammer(y, q).then(function () { closeModal(); calRedessiner(); }).catch(function (e) { t.disabled = false; t.textContent = "Programmer la story"; alert(e.message || "Échec"); }); return; }
