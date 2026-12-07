@@ -325,7 +325,11 @@ function resume(d, l){
 async function home(){
   document.title = "Ma collection manga · FuryoGang";
   const ids = Object.keys(seriesDe(TAB));
-  await Promise.all(ids.map(detail));
+  // Lenteur (Will, 07/12/2026) : les compteurs viennent de la requête groupée (/api/biblio?ids=, faite au chargement).
+  // On ne relit une série une par une que si elle manque à cet index, au lieu de toutes les recharger à chaque affichage.
+  if (window.FG_LOT) await window.FG_LOT;
+  const manque = ids.filter(id => !DET[id + ":v"]);
+  if (manque.length) await Promise.all(manque.map(detail));
   drawHome();
 }
 function card(s, l){
@@ -626,11 +630,12 @@ async function route(){
   // Les détails des séries de la collection, pour les « 7/9 tomes ».
   // Une seule requête pour toutes les séries de la collection (lue dans l'index, sans Notion) : Will, 07/10/2026.
   const ids = [...new Set(Object.values(L).flatMap(x => Object.values(x)))];
-  for (let i = 0; i < ids.length; i += 150) {
+  const lot = window.FG_LOT = (async () => { for (let i = 0; i < ids.length; i += 150) {
     const j = await fetch("/api/biblio?ids=" + ids.slice(i, i + 150).join(",")).then(r => r.json()).catch(() => ({}));
     for (const [id, d] of Object.entries(j.details || {})) if (!DET[id + ":v"]) DET[id + ":v"] = d;
-  }
-  route();
+  } })();
+  // Page d'une série : on l'affiche tout de suite, sans attendre les compteurs de toute la collection (Will, 07/12/2026).
+  if (slugAdr()) route(); else { await lot; route(); }
 })();
 </script>
 </body>
