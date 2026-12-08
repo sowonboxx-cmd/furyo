@@ -43,6 +43,9 @@ export async function onRequest({ request, next, env }) {
     const r = await next(); const o = new Response(r.body, r); o.headers.set("x-robots-tag", "noindex, nofollow"); o.headers.set("cache-control", "private, no-cache"); return o;
   }
   const res = await next();
+  // Image pas encore en ligne (déploiement en cours) : le 404 ne doit jamais être gardé 30 jours par le navigateur,
+  // sinon l'image reste « cassée » chez Will même une fois en ligne (Will, 08/12/2026).
+  if (res.status === 404 && /^\/(img|couvertures|fonts)\//.test(url.pathname)) { const o = new Response(res.body, res); o.headers.set("cache-control", "no-store"); return o; }
   if (request.method !== "GET" || url.pathname.startsWith("/api/") || !(res.headers.get("content-type") || "").includes("text/html")) return res;
   try { return await seo(res, url); } catch (e) { return res; }
 }
