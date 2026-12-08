@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=7">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vos questions à Ryū Itō (King of Ants) · FuryoGang</title>
+<meta name="description" content="Première interview FuryoGang en janvier : Ryū Itō, l'autrice de King of Ants. Les membres posent leurs questions, les 100 premiers inscrits sont prioritaires.">
+<meta property="og:title" content="Vos questions à Ryū Itō (King of Ants)">
+<meta property="og:description" content="Première interview FuryoGang en janvier. Réservé aux membres : les 100 premiers inscrits sont prioritaires.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@700;900&display=swap">
+<style>
+/* Formulaire de questions pour l'interview de Ryū Itō (Will, 08/12/2026). Réservé aux membres ; 100 premiers prioritaires. */
+:root{--ink:#232326;--card:#000;--c2:#141416;--red:#BC002D;--gold:#F2B33D;--mut:rgba(255,255,255,.6);--line:rgba(255,255,255,.1)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--ink);color:#fff;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1000px;margin:0 auto;padding:22px 16px 80px}
+.hero{background:var(--card);border-radius:26px;padding:48px 48px 44px;position:relative;overflow:hidden;display:grid;grid-template-columns:1fr 230px;gap:36px;align-items:center}
+.hero .kj{position:absolute;left:-10px;bottom:-70px;font:900 260px/1 "Noto Sans JP",sans-serif;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.06);pointer-events:none;white-space:nowrap}
+.kick{display:inline-flex;align-items:center;gap:8px;color:var(--gold);font:800 12.5px Inter;letter-spacing:.14em;text-transform:uppercase}
+h1{position:relative;font:700 76px/.95 Antonio,sans-serif;text-transform:uppercase;margin:18px 0 16px}
+h1 em{font-style:normal;color:var(--red)}
+.hero p{position:relative;font-size:17px;line-height:1.55;color:rgba(255,255,255,.82);margin:0}
+.hero p b{color:#fff}
+.cv{position:relative;width:230px;aspect-ratio:7/10;border-radius:8px;overflow:hidden;background:#1a1a1c;box-shadow:0 20px 50px rgba(0,0,0,.6);transform:rotate(3deg)}
+.cv img{width:100%;height:100%;object-fit:cover;display:block}
+.box{background:var(--card);border-radius:22px;padding:28px 30px;margin-top:16px}
+.box h2{font:700 28px/1 Antonio,sans-serif;text-transform:uppercase;margin:0 0 16px}
+.regles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.regles li{background:var(--c2);border-radius:16px;padding:18px;font-size:14.5px;line-height:1.45;color:rgba(255,255,255,.8)}
+.regles b{display:block;color:#fff;font-size:15.5px;margin:10px 0 4px}
+.regles svg{width:26px;height:26px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:50px;padding:0 24px;border-radius:26px;border:0;font:800 15px Inter;cursor:pointer;text-decoration:none}
+.b1{background:#fff;color:#000}.b2{background:var(--red);color:#fff}.btn[disabled]{opacity:.5;cursor:default}
+.statut{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px;font-size:14.5px;color:var(--mut)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:6px 12px;font:800 12px Inter;letter-spacing:.06em;text-transform:uppercase}
+.pill.p{background:var(--gold);color:#000}.pill.m{background:#2c2c30;color:#fff}
+textarea{width:100%;min-height:120px;resize:vertical;background:var(--c2);color:#fff;border:1.5px solid var(--line);border-radius:16px;padding:16px;font:500 16px/1.5 Inter}
+textarea:focus{outline:none;border-color:var(--gold)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.cpt{font-size:13px;color:var(--mut)}
+.msg{font-size:14px;margin-top:10px;min-height:20px}.msg.err{color:#ff6b81}.msg.ok{color:#7BC67E}
+.q{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.5}
+.q p{margin:0;flex:1}.q small{display:block;color:var(--mut);font-size:12.5px;margin-top:4px}
+.q button{flex:none;background:none;border:1.5px solid var(--line);color:var(--mut);border-radius:14px;height:32px;padding:0 12px;font:700 12.5px Inter;cursor:pointer}
+.vide{color:var(--mut);font-size:14.5px;margin:0}
+.adm{box-shadow:inset 0 0 0 1.5px rgba(242,179,61,.4)}
+@media (max-width:760px){
+  .hero{grid-template-columns:1fr;padding:32px 22px 30px;gap:24px}
+  .cv{width:150px;justify-self:center;order:-1}
+  h1{font-size:50px}
+  .regles{grid-template-columns:1fr}
+  .box{padding:22px 18px}
+}
+</style>
+</head>
+<body>
+<script src="/site/header.js?v=106"></script>
+<main>
+  <section class="hero"><span class="kj" aria-hidden="true">蟻の王</span>
+    <div>
+      <span class="kick">Interview FuryoGang · janvier 2027</span>
+      <h1>Vos questions à <em>Ryū Itō</em></h1>
+      <p>Pour notre première interview, <b>Ryū Itō</b>, l'autrice de <b>King of Ants</b> (蟻の王), répond aux questions du gang. Les membres FuryoGang posent leurs questions, je choisis les meilleures, et votre pseudo apparaît dans l'interview.</p>
+    </div>
+    <div class="cv"><img id="cv" alt="King of Ants" hidden></div>
+  </section>
+
+  <section class="box"><h2>Les règles</h2>
+    <ul class="regles">
+      <li><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg><b>Réservé aux membres</b>Il faut un compte FuryoGang (gratuit) pour poser une question. Sans compte, pas de question.</li>
+      <li><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z"/></svg><b>100 premiers prioritaires</b>Les membres n° 1 à 100 passent en premier dans la sélection. Ensuite viennent tous les autres membres.</li>
+      <li><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><b>3 questions maximum</b>Sur King of Ants, son parcours ou son amour des muscles. Une sélection est traduite et envoyée à l'autrice.</li>
+    </ul>
+  </section>
+
+  <section class="box" id="zone"><h2>Ta question</h2><div id="corps"><p class="vide">Chargement…</p></div></section>
+  <section class="box adm" id="admin" hidden><h2>Toutes les questions <span id="nb"></span></h2><div id="liste"></div></section>
+</main>
+<script>
+(function () {
+  var ID = "ryu-ito", $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var jour = function (d) { try { return new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }); } catch (e) { return ""; } };
+  // Couverture : dernier tome japonais de King of Ants, depuis la base.
+  fetch("/api/biblio?id=3ebb5e1a634f8079911bcefa148156ec").then(function (r) { return r.json(); }).then(function (j) {
+    var eds = (j.editions || []).filter(function (e) { return e.tomes && e.tomes.length; }), jp = eds.filter(function (e) { return /jap|jp/i.test(e.pays || ""); })[0] || eds[0];
+    var t = jp ? jp.tomes.filter(function (x) { return x.cover; }).pop() : null;
+    if (t) { var im = $("#cv"); im.src = t.cover; im.hidden = false; }
+  }).catch(function () {});
+  var D = null;
+  function charger() { return fetch("/api/interview?id=" + ID, { credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (j) { D = j; rendre(); }); }
+  function rendre() {
+    var c = $("#corps");
+    if (!D || D.error) { c.innerHTML = '<p class="vide">' + esc((D && D.error) || "Indisponible pour le moment.") + "</p>"; return; }
+    if (!D.interview.ouvert) { c.innerHTML = '<p class="vide">Les questions sont fermées. Merci à tous ! L\'interview arrive en ' + esc(D.interview.sortie) + ".</p>"; }
+    else if (!D.connecte) {
+      c.innerHTML = '<p class="vide" style="margin-bottom:18px">Connecte-toi avec ton compte FuryoGang pour poser ta question. Pas encore membre ? L\'inscription est gratuite, et les 100 premiers inscrits sont prioritaires.</p>' +
+        '<button class="btn b1" id="cx"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.7v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3a7.2 7.2 0 0 1-10.7-3.8h-4v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6h-4a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1A7.2 7.2 0 0 1 12 4.8z"/></svg>Se connecter avec Google</button>';
+      $("#cx").onclick = function () { location.href = "/api/auth/google?r=" + encodeURIComponent(location.pathname + "#zone"); };
+    } else {
+      var m = D.moi || {}, mes = D.mes || [], reste = D.max - mes.length;
+      var h = '<div class="statut"><span>' + esc(m.pseudo || "Membre") + (m.num ? " · membre n° " + String(m.num).padStart(3, "0") : "") + "</span>" +
+        (m.prioritaire ? '<span class="pill p">Prioritaire · 100 premiers</span>' : '<span class="pill m">Membre</span>') + "</div>";
+      if (reste > 0) h += '<textarea id="tx" maxlength="400" placeholder="Ta question pour Ryū Itō (en français, je la traduis en japonais)"></textarea><div class="row"><span class="cpt" id="cpt">0 / 400 · encore ' + reste + " question" + (reste > 1 ? "s" : "") + '</span><button class="btn b2" id="ok" disabled>Envoyer ma question</button></div><div class="msg" id="msg"></div>';
+      else h += '<p class="vide">Tu as posé tes ' + D.max + " questions. Retire-en une pour en poser une autre.</p>";
+      if (mes.length) h += '<div style="margin-top:18px">' + mes.map(function (q) { return '<div class="q"><p>' + esc(q.texte) + "<small>Envoyée le " + jour(q.le) + '</small></p><button data-del="' + esc(q.cle) + '">Retirer</button></div>'; }).join("") + "</div>";
+      c.innerHTML = h;
+      var tx = $("#tx"), ok = $("#ok");
+      if (tx) {
+        tx.oninput = function () { var n = tx.value.trim().length; $("#cpt").textContent = tx.value.length + " / 400 · encore " + reste + " question" + (reste > 1 ? "s" : ""); ok.disabled = n < 10; };
+        ok.onclick = function () {
+          ok.disabled = true; $("#msg").className = "msg"; $("#msg").textContent = "Envoi…";
+          fetch("/api/interview", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: ID, texte: tx.value }) })
+            .then(function (r) { return r.json(); }).then(function (j) { if (j.error) throw new Error(j.error); return charger().then(function () { var mm = $("#msg"); if (mm) { mm.className = "msg ok"; mm.textContent = "Question envoyée, merci !"; } }); })
+            .catch(function (e) { $("#msg").className = "msg err"; $("#msg").textContent = e.message || "Erreur, réessaie."; ok.disabled = false; });
+        };
+      }
+    }
+    c.querySelectorAll("[data-del]").forEach(function (b) { b.onclick = function () { suppr(b.dataset.del); }; });
+    var a = $("#admin");
+    if (D.tout) {
+      a.hidden = false; $("#nb").textContent = "(" + D.tout.length + ")";
+      $("#liste").innerHTML = D.tout.length ? D.tout.map(function (q) { return '<div class="q"><p>' + esc(q.texte) + "<small>" + (q.prio ? '<span class="pill p" style="padding:2px 8px;margin-right:6px">Prio</span>' : "") + esc(q.pseudo || "?") + (q.num ? " · n° " + String(q.num).padStart(3, "0") : "") + " · " + jour(q.le) + '</small></p><button data-del="' + esc(q.cle) + '">Supprimer</button></div>'; }).join("") : '<p class="vide">Aucune question pour l\'instant.</p>';
+      $("#liste").querySelectorAll("[data-del]").forEach(function (b) { b.onclick = function () { suppr(b.dataset.del); }; });
+    }
+  }
+  function suppr(cle) {
+    if (!confirm("Retirer cette question ?")) return;
+    fetch("/api/interview?id=" + ID + "&q=" + encodeURIComponent(cle), { method: "DELETE", credentials: "same-origin" }).then(function () { return charger(); });
+  }
+  charger().catch(function () { D = null; rendre(); });
+})();
+</script>
+</body>
+</html>
