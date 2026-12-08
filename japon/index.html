@@ -214,17 +214,17 @@ Promise.all([get("/api/prepub"), get("/api/biblio"), get("/api/calendrier")]).th
   const seen = new Set(), latest = [];
   P.slice().sort((a, z) => z.date.localeCompare(a.date)).forEach(x => { const n = nom(x); if (seen.has(n) || x.status !== "Paru") return; seen.add(n); latest.push(x); });
   const groups = Object.keys(MAG).map(m => [m, latest.filter(x => x.mag === m)]).filter(([, l]) => l.length);
-  const scard = x => { const s = ser(x), img = s.cover || x.cover;
+  const scard = x => { const s = ser(x), img = x.vis || s.cover || x.cover; // visuel choisi (page couleur…) d'abord (Will, 08/12/2026)
     const rd = x.read ? `<a class="rd" href="${esc(x.read)}" target="_blank" rel="noopener">Lire en ligne${ARR}</a>` : '<span class="rd off">Magazine papier</span>';
     return `<article class="sc">${lien(x, `<img src="${esc(cv(img, 300))}" alt="" loading="lazy">`)}<div>${lien(x, `<h4>${esc(nom(x))}</h4>`, "t")}<p lang="ja">${esc(x.jp)}</p><div class="sm"><b>${chap(x) || "Nouveau chapitre"}</b><span>${dm(x.date)}</span></div>${badges(x.hl)}${rd}</div></article>`; };
-  document.getElementById("acc").innerHTML = groups.map(([m, l]) => `<details><summary><div class="mini">${l.slice(0, 5).map(x => `<img src="${esc(cv(ser(x).cover || x.cover, 120))}" alt="">`).join("")}</div><div class="sm1"><small lang="ja">${esc(MAG[m][0])}</small><b>${esc(m)}</b><em>${l.length} série${l.length > 1 ? "s" : ""} · ${esc(MAG[m][2])}</em></div>${CHEV}</summary><div class="sc-g">${l.map(scard).join("")}</div></details>`).join("");
+  document.getElementById("acc").innerHTML = groups.map(([m, l]) => `<details><summary><div class="mini">${l.slice(0, 5).map(x => `<img src="${esc(cv(x.vis || ser(x).cover || x.cover, 120))}" alt="">`).join("")}</div><div class="sm1"><small lang="ja">${esc(MAG[m][0])}</small><b>${esc(m)}</b><em>${l.length} série${l.length > 1 ? "s" : ""} · ${esc(MAG[m][2])}</em></div>${CHEV}</summary><div class="sc-g">${l.map(scard).join("")}</div></details>`).join("");
 
   // Lecture en ligne : une carte par série, le dernier chapitre paru et le prochain annoncé.
   const wn = [...new Set(O.map(nom))];
   const wcards = wn.map(n => {
     const l = O.filter(x => nom(x) === n), paru = l.filter(x => x.status === "Paru").sort((a, z) => z.date.localeCompare(a.date))[0];
     const next = l.filter(x => x.status === "À paraître" && x.date >= today).sort((a, z) => a.date.localeCompare(z.date))[0];
-    const x = paru || next; if (!x) return ""; const s = ser(x), img = s.cover || x.cover, plat = x.mag.replace(/\s*\(en ligne\)/, "");
+    const x = paru || next; if (!x) return ""; const s = ser(x), img = x.vis || s.cover || x.cover, plat = x.mag.replace(/\s*\(en ligne\)/, "");
     const rd = x.read || x.link ? `<a class="rd" href="${esc(x.read || x.link)}" target="_blank" rel="noopener">Lire sur ${esc(plat)}${ARR}</a>` : "";
     return { d: x.date, h: `<article class="sc">${lien(x, `<img src="${esc(cv(img, 300))}" alt="" loading="lazy">`)}<div>${lien(x, `<h4>${esc(n)}</h4>`, "t")}<p lang="ja">${esc((x.jp || "").split(" ")[0])}</p>
       <div class="sm"><b>${paru ? chap(paru) || "Nouveau chapitre" : "Bientôt"}</b><span>${paru ? dm(paru.date) : ""}</span></div>
