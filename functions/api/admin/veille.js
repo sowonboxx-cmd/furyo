@@ -204,7 +204,7 @@ async function construire(request, env) {
       id: nid(r.id), notion: r.url, cat: "prepub", label: CATS.prepub, base: "prepub", type: "Prépublication",
       titre: text(p["Entrée"]), prop: text(p["Entrée"]), date: date(p["Date de sortie"]), cree: (r.created_time || "").slice(0, 10), creeT: r.created_time || "",
       texte: text(p["Annonce du magazine"]), tweet: text(p["Tweet"]), src: text(p["Lien du numéro"]), relais: text(p["Page de la série"]),
-      image: text(p["Couverture du numéro"]), serie: series[rel(p["Série"])[0]] || null, news: false,
+      image: (p["Visuel story"] && p["Visuel story"].url) || text(p["Couverture du numéro"]), serie: series[rel(p["Série"])[0]] || null, news: false,
       prepub: { mag: text(p["Magazine"]), num: text(p["Numéro"]), statut: text(p["Statut"]), ch: num(p["Chapitre"]), hl: list(p["Mise en avant"]), jp: text(p["Titre au sommaire"]), lire: text(p["Lecture en ligne"]) },
     });
   }
@@ -260,7 +260,7 @@ async function traiter(request, env) {
     // « Mettre à jour + créer une news » (Will, 05/10/2026) : une ligne News « À valider » dans la Veille, reprise du chapitre.
     if (b.news && b.statut === "Validé") {
       const pg = await (await fetch(`https://api.notion.com/v1/pages/${b.id}`, { headers: { Authorization: `Bearer ${env.NOTION_TOKEN}`, "Notion-Version": "2022-06-28" } })).json();
-      const q = pg.properties || {}, src = text(q["Lien du numéro"]) || text(q["Page de la série"]) || text(q["Lecture en ligne"]), img = text(q["Couverture du numéro"]), d = date(q["Date de sortie"]);
+      const q = pg.properties || {}, src = text(q["Lien du numéro"]) || text(q["Page de la série"]) || text(q["Lecture en ligne"]), img = (q["Visuel story"] && q["Visuel story"].url) || text(q["Couverture du numéro"]), d = date(q["Date de sortie"]);
       const serie = rel(q["Série"]), texte = typeof b.texte === "string" ? b.texte.trim() : text(q["Annonce du magazine"]);
       const props = {
         "Proposition": { title: [{ type: "text", text: { content: text(q["Entrée"]).slice(0, 1900) || "Prépublication" } }] },
