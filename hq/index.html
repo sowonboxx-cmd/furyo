@@ -1857,7 +1857,9 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     var q = ev.target.closest("[data-igq]"); if (q) { st[q.dataset.igq] = !st[q.dataset.igq]; igUI(box, o); return; }
     if (ev.target.closest("[data-igskip]")) { o.ignorer().then(function (item) { o.item = item; igUI(box, o); }).catch(function (e) { alert(e.message || "Échec"); }); return; }
     if (ev.target.closest("[data-igrefaire]")) { if (!confirm("Effacer cet envoi pour le reprogrammer ? Pensez à décocher X s'il est déjà parti sur X.")) return;
-      igq({ id: o.id, del: true, force: true }).then(function () { o.item = null; if (IGQ[o.id]) delete IGQ[o.id]; st.x = false; igUI(box, o); try { calRedessiner(); } catch (x) {} }).catch(function (e) { alert(e.message || "Échec"); }); return; }
+      // Fiche : ses stories suivantes (pages d'extrait, -s2 à -s10) repartent aussi (Will, 08/12/2026).
+      var sui = []; for (var k = 2; k <= 10; k++) sui.push(igq({ id: o.id + "-s" + k, del: true, force: true }).catch(function () {}));
+      Promise.all(sui).then(function () { return igq({ id: o.id, del: true, force: true }); }).then(function () { o.item = null; if (IGQ[o.id]) delete IGQ[o.id]; st.x = false; igUI(box, o); try { calRedessiner(); } catch (x) {} }).catch(function (e) { alert(e.message || "Échec"); }); return; }
     if (ev.target.closest("[data-igannul]")) { o.annuler().then(function () { o.item = null; igUI(box, o); }).catch(function (e) { alert(e.message || "Échec"); }); return; }
     var go = ev.target.closest("[data-iggo]"); if (!go) return;
     if (o.aPost && !st.post && !st.story && !st.x) { alert("Choisis le post, la story ou les deux"); return; }
