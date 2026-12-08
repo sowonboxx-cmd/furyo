@@ -2010,7 +2010,7 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     h += '<div class="mslab">Légendes</div>' + tabsHTML(modalCap);
     // Image du lien X et tweet avec le lien : seulement le dimanche (post « X avec le lien »), retirés de la fiche de la semaine (Will, 05/12/2026).
     h += '<div class="mslab">Programmer · Instagram (carrousel + story) et X (post)</div><div class="igbox" id="fiig"></div>';
-    h += '<div class="macts"><a class="btn2" href="/series/' + esc(f.slug) + '" target="_blank" rel="noopener">' + IC_BOOK + 'Voir la fiche</a><a class="btn2 dbb" href="/admin/#mangas/' + esc(f.id) + '" target="_blank" rel="noopener" title="Modifier dans Mangas Database" aria-label="Modifier dans Mangas Database">' + IC_DB + '</a><span id="calmsg"></span></div>';
+    h += '<div class="macts"><button type="button" class="btn2" data-fistdl>Télécharger les stories</button><a class="btn2" href="/series/' + esc(f.slug) + '" target="_blank" rel="noopener">' + IC_BOOK + 'Voir la fiche</a><a class="btn2 dbb" href="/admin/#mangas/' + esc(f.id) + '" target="_blank" rel="noopener" title="Modifier dans Mangas Database" aria-label="Modifier dans Mangas Database">' + IC_DB + '</a><span id="calmsg"></span></div>';
     h += "</div></div>"; host.innerHTML = h; host.dataset.k = "fiche"; host.dataset.id = f.id;
     var modal = host.querySelector(".modal"), liens = [], iv = 0, cur = null;
     var lienAff = function () { if (!$("#filien")) return; var t = liens[iv] || ""; $("#filien").textContent = t; $("#filn").innerHTML = compteX(t, "tw"); $("#fxv").textContent = liens.length ? (iv + 1) + " / " + liens.length : ""; };
@@ -2057,6 +2057,30 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
       if (box._o) igUI(box, o);
     };
     edit(); images();
+    // Stories à poster à la main (Will, 08/12/2026) : présentation + pages d'extrait, en JPEG, dans l'ordre.
+    // Une fenêtre les montre toutes (appui long pour enregistrer sur téléphone) avec « Tout télécharger ».
+    modal.addEventListener("click", function (ev) {
+      var bt = ev.target.closest && ev.target.closest("[data-fistdl]"); if (!bt) return;
+      ev.stopPropagation(); if (!cur) return; bt.disabled = true; var t0 = bt.textContent; bt.textContent = "Préparation des stories…";
+      cur.then(function (v) { return ficheStories(f).then(function (l) { return [v.story].concat(l); }); })
+        .then(function (l) { return Promise.all(l.map(function (u) { return fetch(u).then(function (r) { return r.blob(); }).then(enJpeg).then(function (b) { return URL.createObjectURL(b); }); })); })
+        .then(function (us) {
+          var nom = function (i) { return (f.slug || "fiche") + "-story-" + (i + 1) + ".jpg"; };
+          var ov = document.createElement("div");
+          ov.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.9);overflow:auto;padding:20px 16px 40px;display:flex;flex-direction:column;align-items:center;gap:14px";
+          ov.innerHTML = '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn2" data-stall>Tout télécharger (' + us.length + ')</button><button type="button" class="btn2" data-stx>Fermer</button></div>' +
+            '<p style="margin:0;color:#bbb;font-size:13px;text-align:center">Dans l\'ordre de publication. Sur téléphone : appui long sur une image pour l\'enregistrer.</p>' +
+            '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;width:100%;max-width:900px">' +
+            us.map(function (u, i) { return '<a href="' + u + '" download="' + nom(i) + '" style="display:block;position:relative"><img src="' + u + '" style="width:100%;border-radius:8px;display:block"><b style="position:absolute;left:6px;top:6px;background:#000;color:#fff;border-radius:10px;padding:2px 8px;font-size:12px">' + (i + 1) + '</b></a>'; }).join("") + '</div>';
+          document.body.appendChild(ov);
+          ov.addEventListener("click", function (e) {
+            if (e.target.closest("[data-stx]") || e.target === ov) { ov.remove(); us.forEach(function (u) { URL.revokeObjectURL(u); }); return; }
+            if (e.target.closest("[data-stall]")) { us.forEach(function (u, i) { setTimeout(function () { var a = document.createElement("a"); a.href = u; a.download = nom(i); document.body.appendChild(a); a.click(); a.remove(); }, i * 400); }); }
+          });
+        })
+        .catch(function (e) { alert((e && e.message) || "Stories impossibles à préparer"); })
+        .then(function () { bt.disabled = false; bt.textContent = t0; });
+    });
     modal.addEventListener("click", function (ev) {
       var oc = ev.target.closest("[data-ogcp]"); if (oc) { copierImage(oc.dataset.ogcp, oc); return; }
       var lc = ev.target.closest("[data-lncp]"); if (lc) { navigator.clipboard.writeText(lc.dataset.lncp).then(function () { lc.textContent = "Lien copié"; setTimeout(function () { lc.textContent = "Copier le lien"; }, 1500); }); return; }
