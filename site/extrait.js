@@ -147,8 +147,41 @@
           return new Promise(function (ok) { setTimeout(ok, 150); }).then(function () { return essai(n + 1, u); });
         });
       };
-      return essai(1, null);
+      var g = box.querySelector(".fx-g"), dd = box.querySelector(".fx-d"), st = !!box.querySelector(".fx.st");
+      var hd = g || dd ? { g: g ? g.textContent : "", d1: dd && dd.firstChild ? dd.firstChild.textContent : "", d2: dd && dd.querySelector("span") ? dd.querySelector("span").textContent : "", st: st } : null;
+      return essai(1, null).then(function (u) { return hd ? entete(u, hd, h) : u; });
     }).finally(function () { box.remove(); });
+  }
+  // En-tête « EXTRAIT » et « 1 / n » redessinés au canevas (Will, 08/12/2026) : rendu par Safari, le texte du bandeau
+  // du haut sortait rogné sur les stories (« …AIT », « 2 »). Le logo central reste celui du rendu HTML.
+  var POL = null;
+  function police() {
+    if (POL) return POL;
+    var f = "700 34px FGAntonio";
+    POL = (document.fonts && document.fonts.check && document.fonts.check(f) ? Promise.resolve() :
+      (window.FontFace ? new FontFace("FGAntonio", "url(/fonts/Antonio.ttf)", { weight: "100 700" }).load().then(function (ff) { document.fonts.add(ff); }) : Promise.resolve())
+    ).catch(function () {});
+    return POL;
+  }
+  function entete(u, hd, h) {
+    return police().then(function () { return new Promise(function (ok) {
+      var im = new Image(); im.onload = function () {
+        try {
+          var c = document.createElement("canvas"); c.width = 1080; c.height = h; var x = c.getContext("2d");
+          x.drawImage(im, 0, 0, 1080, h);
+          var y0 = hd.st ? 128 : 0, bh = 110, m = hd.st ? 74 : 60, cy = y0 + bh / 2;
+          x.fillStyle = "#000"; x.fillRect(0, y0, 420, bh); x.fillRect(660, y0, 420, bh);
+          x.font = "700 34px FGAntonio, sans-serif"; x.textBaseline = "middle";
+          var esp = 34 * .12, larg = function (t) { var w = 0; for (var i = 0; i < t.length; i++) w += x.measureText(t[i]).width + esp; return w; };
+          var ecr = function (t, px, col) { x.fillStyle = col; for (var i = 0; i < t.length; i++) { x.fillText(t[i], px, cy); px += x.measureText(t[i]).width + esp; } return px; };
+          ecr(String(hd.g).toUpperCase(), m, "#F2C14E");
+          var t1 = String(hd.d1 || ""), t2 = String(hd.d2 || ""), px = 1080 - m - larg(t1 + t2) + esp;
+          px = ecr(t1, px, "#fff"); ecr(t2, px, "rgba(255,255,255,.45)");
+          ok(c.toDataURL("image/jpeg", .92));
+        } catch (e) { ok(u); }
+      };
+      im.onerror = function () { ok(u); }; im.src = u;
+    }); });
   }
   function slides(d, prog) {
     if (!d || !d.pages || !d.pages.length) return Promise.resolve([]);

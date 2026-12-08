@@ -1649,7 +1649,18 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     var l = new Date(d); l.setDate(l.getDate() - ((l.getDay() + 6) % 7) - (news ? 7 : 0));
     return { jour: iso(d), du: iso(l) };
   }
-  function envoyerData(u) { return fetch(u).then(function (r) { return r.blob(); }).then(function (b) { return fetch("/api/admin/image", { method: "POST", credentials: "same-origin", headers: { "content-type": "image/jpeg" }, body: b }); }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "Envoi de l'image impossible"); return j.url; }); }); }
+  // Instagram n'accepte que le JPEG (Will, 08/12/2026 : la story de présentation de la fiche, rendue en PNG, n'était pas partie) :
+  // toute image non JPEG est convertie avant l'envoi.
+  function enJpeg(b) {
+    if (/jpe?g/i.test(b.type || "")) return Promise.resolve(b);
+    return new Promise(function (ok) {
+      var u = URL.createObjectURL(b), im = new Image();
+      im.onload = function () { try { var c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; var x = c.getContext("2d"); x.fillStyle = "#000"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0);
+        c.toBlob(function (j) { URL.revokeObjectURL(u); ok(j || b); }, "image/jpeg", .92); } catch (e) { URL.revokeObjectURL(u); ok(b); } };
+      im.onerror = function () { URL.revokeObjectURL(u); ok(b); }; im.src = u;
+    });
+  }
+  function envoyerData(u) { return fetch(u).then(function (r) { return r.blob(); }).then(enJpeg).then(function (b) { return fetch("/api/admin/image", { method: "POST", credentials: "same-origin", headers: { "content-type": "image/jpeg" }, body: b }); }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "Envoi de l'image impossible"); return j.url; }); }); }
   function hebdoOuvrir(e, jour) {
     var box = $("#hebdo"); if (!box) return;
     var k = e.type === "qn-sem" ? "news" : e.type === "sorties-sem" ? "sorties" : "prepub", w = hebdoDu(e, jour), id = "hebdo-" + k + "-" + w.du, evId = e.id;
@@ -1884,7 +1895,7 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
   // tweet avec le lien de la fiche à reposter à la main, programmation Instagram (carrousel + story) et X (post). Images faites ici.
   var FDAT = {}, FIMG = {};
   function libJs(test, src) { return test() ? Promise.resolve() : new Promise(function (ok, ko) { var sc = document.createElement("script"); sc.src = src; sc.onload = ok; sc.onerror = function () { ko(new Error("Un gabarit ne se charge pas")); }; document.head.appendChild(sc); }); }
-  function ficheLib() { return libJs(function () { return window.FG_FICHE; }, "/site/fiche-card.js?v=13").then(function () { return libJs(function () { return window.FG_EXTRAIT; }, "/site/extrait.js?v=19"); }); }
+  function ficheLib() { return libJs(function () { return window.FG_FICHE; }, "/site/fiche-card.js?v=13").then(function () { return libJs(function () { return window.FG_EXTRAIT; }, "/site/extrait.js?v=20"); }); }
   function fParts(v) { return String(v || "").replace(/\s*\([^)]*\)/g, "").split(/\s*[,/&]\s*/).map(function (x) { return x.trim(); }).filter(Boolean); }
   function ficheData(f) {
     if (FDAT[f.id]) return FDAT[f.id];
