@@ -13,9 +13,11 @@ const jour = d => d.toLocaleDateString("sv", { timeZone: "Europe/Paris" });
 
 export async function onRequestGet({ request, env }) {
   if (!(await isAdmin(request, env))) return json({ error: "connexion requise" }, 401);
-  const debut = jour(new Date()), fin = jour(new Date(Date.now() + 7 * 864e5));
+  // Les chapitres déjà sortis restent dans la liste tant que leur story est programmée ou partie (Will, 09/12/2026 :
+  // les stories des chapitres du 7-8 décembre programmées pour le 9 avaient disparu du calendrier le jour même).
+  const debut = jour(new Date()), avant = jour(new Date(Date.now() - 14 * 864e5)), fin = jour(new Date(Date.now() + 7 * 864e5));
   const rows = await queryAll(env.NOTION_TOKEN, { ...PREPUB, body: { filter: { and: [
-    { property: "Date de sortie", date: { on_or_after: debut } }, { property: "Date de sortie", date: { on_or_before: fin } },
+    { property: "Date de sortie", date: { on_or_after: avant } }, { property: "Date de sortie", date: { on_or_before: fin } },
     { or: [{ property: "Statut", select: { equals: "Paru" } }, { property: "Statut", select: { equals: "À paraître" } }] },
     { property: "Écarté", checkbox: { equals: false } }] }, sorts: [{ property: "Date de sortie", direction: "ascending" }] } }).catch(() => []);
   const sIds = [...new Set(rows.map(r => rel(r.properties["Série"])[0]).filter(Boolean))];
@@ -51,5 +53,5 @@ export async function onRequestGet({ request, env }) {
       visuel: (p["Visuel story"] && p["Visuel story"].url) || "", sousTitre: text(p["Sous-titre story"]),
       story: story ? { quand: story.quand, fait: story.fait || "", err: story.err || "", ignore: !!story.ignore } : null };
   }));
-  return json({ items });
+  return json({ items: items.filter(it => (it.date || "") >= debut || (it.story && !it.story.ignore)) });
 }
