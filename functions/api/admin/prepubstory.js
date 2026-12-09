@@ -11,8 +11,30 @@ const TOMES = { dataSource: "bb621014-699d-4209-b488-18f5e53dd3df", database: "8
 const nid = id => String(id || "").replace(/-/g, "");
 const jour = d => d.toLocaleDateString("sv", { timeZone: "Europe/Paris" });
 
-export async function onRequestGet({ request, env }) {
+// Chargement rapide (Will, 09/12/2026 : le calendrier mettait longtemps à montrer les chapitres) : la partie Notion
+// (chapitres, séries, couvertures, une dizaine d'appels) est gardée en cache et renvoyée tout de suite, puis refaite
+// en arrière-plan si elle a plus de 2 minutes ; l'état des stories (file igq, dans le KV) est toujours lu en direct.
+// La Validation efface ce cache quand un chapitre change (veille.js).
+const CLE_PPS = "https://furyogang.com/cache/admin/prepubstory-v1";
+const FRAIS = 120;
+
+export async function onRequestGet({ request, env, waitUntil }) {
   if (!(await isAdmin(request, env))) return json({ error: "connexion requise" }, 401);
+  const debut = jour(new Date()), k = new Request(CLE_PPS);
+  let data = null;
+  if (!new URL(request.url).searchParams.has("refresh")) {
+    const hit = await caches.default.match(k).catch(() => null);
+    if (hit) { const d = await hit.json().catch(() => null); if (d && d.debut === debut && Array.isArray(d.items)) { data = d; if ((Date.now() - d.t) / 1000 > FRAIS) waitUntil(construire(env, k).catch(() => {})); } }
+  }
+  if (!data) data = await construire(env, k);
+  const items = await Promise.all(data.items.map(async it => {
+    const story = env.STATS ? await env.STATS.get("igq:" + it.id, "json") : null;
+    return { ...it, story: story ? { quand: story.quand, fait: story.fait || "", err: story.err || "", ignore: !!story.ignore } : null };
+  }));
+  return json({ items: items.filter(it => (it.date || "") >= debut || (it.story && !it.story.ignore)) });
+}
+
+async function construire(env, k) {
   // Les chapitres déjà sortis restent dans la liste tant que leur story est programmée ou partie (Will, 09/12/2026 :
   // les stories des chapitres du 7-8 décembre programmées pour le 9 avaient disparu du calendrier le jour même).
   const debut = jour(new Date()), avant = jour(new Date(Date.now() - 14 * 864e5)), fin = jour(new Date(Date.now() + 7 * 864e5));
@@ -46,12 +68,13 @@ export async function onRequestGet({ request, env }) {
   }
   const items = await Promise.all(rows.map(async r => {
     const p = r.properties, sid = rel(p["Série"])[0], s = series[sid] || {};
-    const id = nid(r.id), story = env.STATS ? await env.STATS.get("igq:" + id, "json") : null;
+    const id = nid(r.id);
     return { id, serie: s.t || text(p["Titre au sommaire"]) || text(p["Entrée"]).split(" · ")[0], slug: s.slug || "", magazine: text(p["Magazine"]), numero: text(p["Numéro"]),
       chapitre: num(p["Chapitre"]), date: date(p["Date de sortie"]), statut: text(p["Statut"]), avant: list(p["Mise en avant"]), cover: s.cover || "", tome: s.tome,
       // Will, 23/11/2026 : page couleur / couverture du prochain tome à la place du dernier tome, et une ligne d'info sous le titre.
-      visuel: (p["Visuel story"] && p["Visuel story"].url) || "", sousTitre: text(p["Sous-titre story"]),
-      story: story ? { quand: story.quand, fait: story.fait || "", err: story.err || "", ignore: !!story.ignore } : null };
+      visuel: (p["Visuel story"] && p["Visuel story"].url) || "", sousTitre: text(p["Sous-titre story"]) };
   }));
-  return json({ items: items.filter(it => (it.date || "") >= debut || (it.story && !it.story.ignore)) });
+  const data = { debut, t: Date.now(), items };
+  await caches.default.put(k, new Response(JSON.stringify(data), { headers: { "content-type": "application/json", "cache-control": "public, max-age=86400" } }));
+  return data;
 }

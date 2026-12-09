@@ -6,6 +6,7 @@
 import { text, date, num, rel, list, queryAll, slugSerie } from "../../../lib/notion.js";
 import { handle } from "../../../lib/mentions.js";
 import { json, isAdmin } from "../../../lib/admin.js";
+const CLE_PPS = "https://furyogang.com/cache/admin/prepubstory-v1"; // cache de /api/admin/prepubstory (même clé)
 import { CATEGORIES, categorie, categoriesDe, pays } from "../../../lib/categories.js";
 import { proposerCouvertures } from "../../../lib/couvprops.js";
 import { publierNewsIG } from "../../../lib/meta.js";
@@ -66,6 +67,7 @@ async function construire(request, env) {
     for (let i = 0; i < auto.length; i += 3) await Promise.allSettled(auto.slice(i, i + 3).map(r =>
       fetch(`https://api.notion.com/v1/pages/${r.id}`, { method: "PATCH", headers: H, body: JSON.stringify({ properties: { "Validé": { checkbox: true } } }) })));
     await caches.default.delete(new Request(new URL("/api/prepub", request.url).toString())).catch(() => {});
+    await caches.default.delete(new Request(CLE_PPS)).catch(() => {});
   }
   const pRows = pRows0.filter(r => !routine(r));
   // Propositions « Couverture dévoilée » désactivées (Will, 19/10/2026) : on ne met plus les couvertures seules dans
@@ -257,6 +259,7 @@ async function traiter(request, env) {
     });
     if (!r.ok) return json({ error: "Notion a refusé : " + (await r.text()).slice(0, 300) }, 400);
     await caches.default.delete(new Request(new URL("/api/prepub", request.url).toString()));
+    await caches.default.delete(new Request(CLE_PPS)).catch(() => {}); // liste des stories de prépublication du calendrier
     // « Mettre à jour + créer une news » (Will, 05/10/2026) : une ligne News « À valider » dans la Veille, reprise du chapitre.
     if (b.news && b.statut === "Validé") {
       const pg = await (await fetch(`https://api.notion.com/v1/pages/${b.id}`, { headers: { Authorization: `Bearer ${env.NOTION_TOKEN}`, "Notion-Version": "2022-06-28" } })).json();
