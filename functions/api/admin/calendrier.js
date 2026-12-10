@@ -10,7 +10,7 @@
 // Un événement peut porter : imp (important), tirage (texte), visuels (liste d'URL), textes {ig,tw,tiktok}.
 import { json, isAdmin } from "../../../lib/admin.js";
 const CLE = "hq:calendrier";
-const SEED_V = 17; // bump → rejoue la migration des rendez-vous de départ (garde les ajouts de Will)
+const SEED_V = 18; // bump → rejoue la migration des rendez-vous de départ (garde les ajouts de Will)
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 // Textes prêts à publier pour le concours figurine (validés avec Will, 18/10).
@@ -42,7 +42,7 @@ const DEPART = {
     { id: "ev-qn-sem", titre: "News de la semaine", type: "qn-sem", repeat: "lun", note: "Chaque lundi : le carrousel des news de la semaine d'avant (Instagram + X) et sa story. Tout est prêt dans l'aperçu : relire, corriger si besoin, programmer." },
     { id: "ev-prepub-sem", titre: "Prépublication de la semaine", type: "prepub-sem", repeat: "dim", heure: "10:00", note: "Chaque dimanche matin : le carrousel des chapitres de la semaine dans les magazines japonais (Instagram + X) et sa story. Tout est prêt dans l'aperçu : relire, programmer." },
     { id: "ev-sorties-sem", titre: "Sorties de la semaine", type: "sorties-sem", repeat: "sam", note: "Chaque samedi : le carrousel des sorties manga de la semaine, Japon et France (Instagram + X) et sa story. Tout est prêt dans l'aperçu : relire, programmer." },
-    { id: "ev-qn-mois", titre: "Récap du mois", type: "qn-mois", repeat: "mois", jour: 10, lien: "/studio/mois/", note: "Le 10 de chaque mois : récap des sorties du mois précédent (France + Japon). Choisis la cover en avant et exporte le carrousel directement dans le studio (lien ci-dessous). Visuel noir ou crème." },
+    { id: "ev-qn-mois", titre: "Sorties du mois", type: "qn-mois", repeat: "mois", jour: 10, heure: "12:00", note: "Le 10 de chaque mois : le carrousel des sorties manga du mois précédent, Japon et France (Instagram + X, 20 images au plus) et sa story. Tout est prêt dans l'aperçu : relire, programmer." },
     { id: "ev-cxw", titre: "Vidéo Crows×Worst", type: "video", date: "2026-10-20", imp: true, note: "Finir la version 25-30 s (téléphone, bordures) et la publier." },
     // Annonce de la Manga Database (Will, 26/11/2026) : post (Instagram + X) et 3 stories, programmés depuis l'événement.
     {
@@ -124,6 +124,8 @@ function migrer(d) {
   const rh = parId.get("ev-qn-sem"), seedRh = DEPART.events.find(e => e.id === "ev-qn-sem");
   if (rh && seedRh && /quoi de neuf/i.test(rh.titre || "")) { rh.titre = seedRh.titre; rh.note = seedRh.note; if (!rh.lien) rh.lien = seedRh.lien; }
   // Carrousels hebdo générés dans le calendrier (Will, 25/11/2026) : plus de studio, nouveau titre et nouvelle note.
+  // Sorties du mois préparées dans le calendrier, comme les carrousels hebdo (Will, 10/12/2026 : plus de studio).
+  { const ex = parId.get("ev-qn-mois"), sd = DEPART.events.find(e => e.id === "ev-qn-mois"); if (ex && sd && ex.lien) { ex.titre = sd.titre; ex.note = sd.note; ex.lien = null; if (!ex.heure) ex.heure = sd.heure; } }
   for (const id of ["ev-qn-sem", "ev-prepub-sem"]) { const ex = parId.get(id), sd = DEPART.events.find(e => e.id === id); if (ex && sd) { ex.titre = sd.titre; ex.note = sd.note; ex.lien = null; if (id === "ev-prepub-sem") ex.heure = "10:00"; } } // prépublication de la semaine à 10 h le dimanche (Will, 05/12/2026)
   // Types : ajoute les manquants + met à jour les noms (cosmétique, aucune donnée de Will).
   const typById = new Map(d.types.map(t => [t.id, t]));

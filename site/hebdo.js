@@ -245,13 +245,13 @@
   var EV_POST = { gros: 280, petit: 186, pas: 196, ecart: 40, haut: 70 }, EV_STORY = { gros: 430, petit: 284, pas: 284, ecart: 50, haut: 129 };
   var drap = function (pays, w) { w = w || 46; return '<i class="flag ' + (pays === "France" ? "ffr" : "fjp") + '" style="width:' + w + "px;height:" + Math.round(w * 2 / 3) + 'px;border-radius:3px"></i>'; };
   function slidesSorties(D) {
-    var S = [], per = periode(D.du, D.au), nm = melange(MOS, hash(D.du) + 11), tout = melePays(D);
+    var S = [], per = D.per || periode(D.du, D.au), nm = melange(MOS, hash(D.du) + 11), tout = melePays(D);
     // Couverture : éventail (une sortie France au centre si possible), sommaire drapeau + série + tome.
     if (tout.length) {
       var c0 = tout[0], autres = tout.slice(1, 5), rang = null;
       var fan = eventail([c0].concat(autres), function (y) { return y.cover; }, EV_POST);
       var lst = tout.slice(0, 5); // 5 lignes au sommaire, puis « + N autres sorties » (Will, 25/11/2026)
-      S.push('<div class="hb">' + mos(D.fond || "r", 0, nm) + HD + teteCouv(per, "Les sorties de la semaine", 100, D.pastille, D.fond) +
+      S.push('<div class="hb">' + mos(D.fond || "r", 0, nm) + HD + teteCouv(per, D.titre || "Les sorties de la semaine", 100, D.pastille, D.fond) +
         '<div style="position:absolute;left:0;right:0;top:400px;height:420px;z-index:3">' + fan + '</div>' +
         '<div style="position:absolute;left:70px;right:70px;top:850px;z-index:3;display:flex;flex-direction:column;gap:12px">' + lst.map(function (x) { return '<div style="display:flex;align-items:center;gap:20px;background:rgba(18,18,20,.78);border-radius:14px;padding:13px 20px">' + drap(x.pays) + '<b style="flex:1;min-width:0;font:700 46px/1 FGAntonio;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(titreS(x)) + '</b><span style="background:#C8102E;color:#fff;font:700 32px/1 FGAntonio;padding:7px 10px 9px;border-radius:7px">' + nn(x.n) + "</span></div>"; }).join("") +
         (tout.length > 5 ? '<div style="text-align:center;font:700 38px FGAntonio;text-transform:uppercase;letter-spacing:.06em;color:' + (D.fond === "y" ? "#121214" : "#F2C14E") + ';padding-top:2px">+ ' + (tout.length - 5) + " autres sorties</div>" : "") + "</div></div>");
@@ -262,8 +262,10 @@
     [["jp", "fjp", "Japon", "#BC002D"], ["fr", "ffr", "France", "#1f4fd1"]].forEach(function (P) {
       var Lt = D[P[0]], fr = P[0] === "fr";
       // Deux images au plus par pays (Will, 25/11/2026) : 6 sur la 1re, 6 sur la « suite » (sans les dates, les couvertures remontent).
-      for (var p0 = 0; p0 < Math.min(Lt.length, 12); p0 += 6) {
-        var L = Lt.slice(p0, p0 + 6), reste = p0 ? Lt.length - 12 : 0;
+      // Sorties du mois (Will, 10/12/2026) : plus de pages par pays, dans la limite des 20 images (D.maxPays).
+      var maxP = D.maxPays ? D.maxPays[P[0]] : 12;
+      for (var p0 = 0; p0 < Math.min(Lt.length, maxP); p0 += 6) {
+        var L = Lt.slice(p0, p0 + 6), reste = p0 && p0 + 6 >= maxP ? Lt.length - maxP : 0;
         var h = '<div class="hb">' + mos("n", 11 + p0, L.map(function (x) { return x.cover; }).concat(nm.slice(0, 6))) + HD;
         if (p0) {
           h += '<div style="position:absolute;left:60px;right:60px;top:172px;z-index:3;display:flex;align-items:center;gap:20px"><i class="flag ' + P[1] + '" style="width:60px;height:40px"></i><div class="t" style="font-size:64px">' + P[2] + '<span style="color:#bdb9b1"> · la suite</span></div></div><div style="position:absolute;left:60px;right:60px;top:262px;height:4px;background:' + P[3] + ';z-index:3"></div>';
@@ -290,15 +292,42 @@
     return S;
   }
   function storySorties(D) {
+    var per0 = D.per || periode(D.du, D.au), tit = D.titreStory || 'Les sorties<br><span style="color:#E5483A">de la semaine</span>';
     var tout = melePays(D), autres = tout.slice(1, 5), rang = null;
     var fan = eventail([tout[0]].concat(autres), function (y) { return y.cover; }, EV_STORY);
     var noms = tout.slice(0, 5).map(function (x) { return esc(titreS(x)); }), l1 = noms.slice(0, 3).join(" · "), l2 = noms.slice(3).join(" · ");
     return '<div class="hb st">' + mos("n", 9, melange(MOS, hash(D.du) + 5), 70) +
-      '<div style="position:absolute;left:0;right:0;top:190px;z-index:3"><div style="text-align:center"><span style="display:inline-block;background:#F2C14E;color:#121214;font:700 40px/1 FGAntonio;letter-spacing:.12em;padding:12px 22px 14px;border-radius:10px;text-transform:uppercase">' + periode(D.du, D.au) + '</span></div>' +
-      '<div class="t" style="margin-top:26px;font-size:150px;line-height:.92;text-align:center;text-shadow:0 6px 30px rgba(40,0,8,.6)">Les sorties<br><span style="color:#E5483A">de la semaine</span></div></div>' +
+      '<div style="position:absolute;left:0;right:0;top:190px;z-index:3"><div style="text-align:center"><span style="display:inline-block;background:#F2C14E;color:#121214;font:700 40px/1 FGAntonio;letter-spacing:.12em;padding:12px 22px 14px;border-radius:10px;text-transform:uppercase">' + per0 + '</span></div>' +
+      '<div class="t" style="margin-top:26px;font-size:150px;line-height:.92;text-align:center;text-shadow:0 6px 30px rgba(40,0,8,.6)">' + tit + '</div></div>' +
       '<div style="position:absolute;left:0;right:0;top:640px;height:600px;z-index:3">' + fan + "</div>" +
       '<div style="position:absolute;left:40px;right:40px;top:1310px;text-align:center;z-index:3;font:700 46px FGAntonio;text-transform:uppercase;letter-spacing:.04em">' + l1 + (l2 ? "<br>" + l2 : "") + "</div>" +
-      '<div class="bas"><img src="/img/social/logo-blanc.png"><div class="l1">Tout le détail dans notre dernier post et sur</div><div class="l2">furyogang.com/calendrier</div></div></div>';
+      '<div class="bas"><img src="/img/social/logo-blanc.png"><div class="l1">Tout le détail dans notre dernier post et sur</div><div class="l2">' + (D.lien || "furyogang.com/calendrier") + '</div></div></div>';
+  }
+  // ——— Sorties du mois (Will, 10/12/2026) : comme les sorties de la semaine, sur tout un mois, préparées dans le calendrier
+  // éditorial (plus de studio). Couverture + pages Japon + pages France, 20 images au plus (limite d'Instagram et de X).
+  function moisDonnees(m) {
+    var du = m + "-01", d = new Date(du + "T12:00:00Z"); d.setUTCMonth(d.getUTCMonth() + 1); d.setUTCDate(0);
+    var au = d.toISOString().slice(0, 10), nom = MOIS[+m.slice(5, 7) - 1], Nom = nom.charAt(0).toUpperCase() + nom.slice(1);
+    return base().then(function (b) {
+      var cal = b.cal.filter(function (x) { return x.cover && x.date >= du && x.date <= au; }).sort(function (a, z) { return a.date < z.date ? -1 : a.date > z.date ? 1 : 0; });
+      var jp = cal.filter(function (x) { return x.pays === "Japon"; }), fr = cal.filter(function (x) { return x.pays === "France"; });
+      // Pages par pays : 19 places après la couverture, partagées selon le nombre de sorties (6 par page).
+      var pj = Math.ceil(jp.length / 6), pf = Math.ceil(fr.length / 6);
+      while (pj + pf > 19) { if (pj >= pf) pj--; else pf--; }
+      var de = /^[aeiouyh]/i.test(nom) ? "d'" : "de ";
+      return { du: du, au: au, m: m, jp: jp, fr: fr, proch: [], pastille: true, maxPays: { jp: pj * 6, fr: pf * 6 },
+        per: Nom + " " + m.slice(0, 4), nom: nom, titre: "Les sorties " + de + nom, titreStory: 'Les sorties<br><span style="color:#E5483A">' + de + nom + "</span>",
+        lien: "furyogang.com/recap/mois/" + m };
+    });
+  }
+  function legendeMois(D) {
+    var l = function (x) { return "▪️ " + titreS(x) + " " + nn(x.n) + " (" + jm(x.date) + ")"; }, n = D.jp.length + D.fr.length, de = D.titre.replace(/^Les sorties /, "");
+    return { ig: "📚 LES SORTIES MANGA " + de.toUpperCase() + " " + D.m.slice(0, 4) + "\n\n" + n + " sortie" + (n > 1 ? "s" : "") + " ce mois-ci" +
+        (D.jp.length ? "\n\n🇯🇵 Japon (" + D.jp.length + ")\n" + D.jp.map(l).join("\n") : "") + (D.fr.length ? "\n\n🇫🇷 France (" + D.fr.length + ")\n" + D.fr.map(l).join("\n") : "") +
+        "\n\n✅ Coche celles que t'as déjà : le récap complet est sur furyogang.com (lien en bio)\n\n#manga #mangafr #FuryoGang",
+      x: (function () { var t = "Les sorties manga " + de + " " + D.m.slice(0, 4) + " : " + n + " sortie" + (n > 1 ? "s" : "") + "\n🇯🇵 " + D.jp.length + " au Japon · 🇫🇷 " + D.fr.length + " en France\n";
+        D.fr.concat(D.jp).forEach(function (x) { var li = "\n" + (x.pays === "France" ? "🇫🇷 " : "🇯🇵 ") + titreS(x) + " " + nn(x.n); if ([...(t + li)].length + 8 <= 280) t += li; }); return t; })(),
+      liens: "Le récap " + de + " complet, à cocher pour ta collection 👇\nfuryogang.com/recap/mois/" + D.m };
   }
   function legendeSorties(D) {
     var per = periode(D.du, D.au), l = function (x) { return "▪️ " + titreS(x) + " " + nn(x.n) + " (" + jm(x.date) + ")"; };
@@ -393,6 +422,7 @@
     lundi: function (j) { var d = new Date(j + "T12:00:00Z"); return dec(j, -((d.getUTCDay() + 6) % 7)); },
     news: function (du, reg, avance) { return newsDonnees(du, reg).then(function (D) { var h = slidesNews(D); return tout(h, storyNews(D), avance).then(function (r) { r.infos = D; r.legende = legendeNews(D); return r; }); }); },
     prepub: function (du, avance) { return prepubDonnees(du).then(function (D) { var h = slidesPrepub(D); return tout(h, storyPrepub(D), avance).then(function (r) { r.infos = D; r.legende = legendePrepub(D); return r; }); }); },
+    mois: function (m, avance) { return moisDonnees(m).then(function (D) { var h = slidesSorties(D); return tout(h, storySorties(D), avance).then(function (r) { r.infos = D; r.legende = legendeMois(D); return r; }); }); },
     sorties: function (du, avance) { return sortiesDonnees(du).then(function (D) { var h = slidesSorties(D); return tout(h, storySorties(D), avance).then(function (r) { r.infos = D; r.legende = legendeSorties(D); return r; }); }); },
     couvNews: function (D, avance) { var h = slidesNews(D); return tout(h.slice(0, 1), storyNews(D), avance).then(function (r) { r.infos = D; return r; }); },
     rendreSorties: function (D, avance) { var h = slidesSorties(D); if (D.seulCouv) h = h.slice(0, 1); return tout(h, storySorties(D), avance).then(function (r) { r.infos = D; r.legende = legendeSorties(D); return r; }); },
