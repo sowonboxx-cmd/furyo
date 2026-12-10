@@ -309,7 +309,8 @@
     var du = m + "-01", d = new Date(du + "T12:00:00Z"); d.setUTCMonth(d.getUTCMonth() + 1); d.setUTCDate(0);
     var au = d.toISOString().slice(0, 10), nom = MOIS[+m.slice(5, 7) - 1], Nom = nom.charAt(0).toUpperCase() + nom.slice(1);
     return base().then(function (b) {
-      var cal = b.cal.filter(function (x) { return x.cover && x.date >= du && x.date <= au; }).sort(function (a, z) { return a.date < z.date ? -1 : a.date > z.date ? 1 : 0; });
+      // Sans Lovecraft (Will, 10/12/2026) : il a son propre site, pas dans les sorties du mois.
+      var cal = b.cal.filter(function (x) { return x.cover && x.date >= du && x.date <= au && !/lovecraft/i.test((x.series || "") + " " + (x.fr || "")); }).sort(function (a, z) { return a.date < z.date ? -1 : a.date > z.date ? 1 : 0; });
       var jp = cal.filter(function (x) { return x.pays === "Japon"; }), fr = cal.filter(function (x) { return x.pays === "France"; });
       // Pages par pays : 19 places après la couverture, partagées selon le nombre de sorties (6 par page).
       var pj = Math.ceil(jp.length / 6), pf = Math.ceil(fr.length / 6);
