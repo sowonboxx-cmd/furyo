@@ -30,7 +30,7 @@ export async function onRequestGet({ env, request, waitUntil }) {
       filter: { property: "Validé", checkbox: { equals: true } },
       sorts: [{ property: "Date de sortie", direction: "descending" }],
       page_size: 60,
-    } });
+    }, max: 60 });
     const items = rows.slice(0, 60).map(r => {
       const p = r.properties || {};
       return {
