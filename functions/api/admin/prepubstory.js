@@ -31,7 +31,10 @@ export async function onRequestGet({ request, env, waitUntil }) {
     const story = env.STATS ? await env.STATS.get("igq:" + it.id, "json") : null;
     return { ...it, story: story ? { quand: story.quand, fait: story.fait || "", err: story.err || "", ignore: !!story.ignore } : null };
   }));
-  return json({ items: items.filter(it => (it.date || "") >= debut || (it.story && !it.story.ignore)) });
+  // Les chapitres sortis ces 3 derniers jours et pas encore programmés restent proposés (Will, 12/12/2026 : le Goraku du 11
+  // avait disparu le lendemain, il voulait encore le publier). Au-delà, seulement ceux dont la story existe.
+  const recent = jour(new Date(Date.now() - 3 * 864e5));
+  return json({ items: items.filter(it => (it.date || "") >= recent || (it.story && !it.story.ignore)) });
 }
 
 async function construire(env, k) {
