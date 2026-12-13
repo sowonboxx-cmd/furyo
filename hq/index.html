@@ -1686,9 +1686,9 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
       var vide = k === "news" ? !r.infos.news.length : k === "sorties" || k === "mois" ? !r.infos.jp.length && !r.infos.fr.length : !r.infos.mags.length;
       modalCap = { tw: r.legende.x, ig: r.legende.ig, tk: "" };
       // Libellés précis (Will, 13/12/2026) : « Post Instagram », « Story Instagram », « Post X ».
-      var h = '<div class="mslab">Post Instagram · ' + esc(per) + ' · ' + r.slides.length + ' image' + (r.slides.length > 1 ? "s" : "") + ' · puis la story Instagram (cadre jaune)</div>';
+      var h = '<div class="mslab">Post Instagram · ' + esc(per) + ' · ' + r.slides.length + ' image' + (r.slides.length > 1 ? "s" : "") + '</div>';
       if (vide) h += '<div class="note">Rien pour cette semaine pour l\'instant' + (k === "prepub" ? " (les chapitres arrivent au fil de la semaine)" : k === "sorties" || k === "mois" ? " : pas de sortie, rien à programmer" : "") + '.</div>';
-      h += '<div class="hbstrip">' + r.slides.map(function (u, i) { return '<img src="' + u + '" data-hbz="' + i + '" alt="Image ' + (i + 1) + '">'; }).join("") + (r.story ? '<img src="' + r.story + '" data-hbst alt="Story Instagram" title="Story Instagram" style="outline:3px solid #F2C14E;outline-offset:-3px">' : "") + '</div>';
+      h += '<div class="hbstrip">' + r.slides.map(function (u, i) { return '<img src="' + u + '" data-hbz="' + i + '" alt="Image ' + (i + 1) + '">'; }).join("") + '</div>' + (r.story ? '<div class="mslab">Story Instagram</div><div class="hbstrip"><img src="' + r.story + '" data-hbst alt="Story Instagram"></div>' : "");
       // Format X plein écran (Will, 13/12/2026) : images à part pour le post X, Instagram garde le 1080 × 1440.
       if (r.slidesX) h += '<div class="mslab">Post X · plein écran · ' + r.slidesX.length + ' image' + (r.slidesX.length > 1 ? "s" : "") + '</div><div class="hbstrip">' + r.slidesX.map(function (u, i) { return '<img src="' + u + '" data-hbzx="' + i + '" alt="Image X ' + (i + 1) + '">'; }).join("") + '</div>';
       if (k === "news" && r.infos.news.length) {
@@ -1703,7 +1703,7 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
       if (vide) return;
       var titre = (k === "news" ? "News de la semaine · " : k === "sorties" ? "Sorties de la semaine · " : k === "mois" ? "Sorties du mois · " : "Prépublication · ") + per;
       var ig = box.querySelector("#hbig");
-      var o = { id: id, jourJ: w.jour, heure: k === "news" || k === "mois" ? "12:00" : k === "sorties" ? "11:00" : "10:00", aPost: true, aX: true, item: null,
+      var o = { id: id, jourJ: w.jour, heure: k === "news" || k === "mois" ? "12:00" : k === "sorties" ? "11:00" : "10:00", aPost: true, aX: true, item: null, sansApercu: true,
         imgs: Promise.resolve({ post: { _url: r.slides[0] }, story: { _url: r.story } }),
         programmer: function (quand, p, st, x) {
           var urls = [], su = "", ux = [];
@@ -1833,7 +1833,7 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     var it = o.item, fait = it && it.fait && it.fait !== "échec";
     var tabs = o.aPost ? '<div class="igtb"><button data-igtab="post" aria-pressed="' + (st.tab === "post") + '">Post</button><button data-igtab="story" aria-pressed="' + (st.tab === "story") + '">Story</button></div>' : "";
     var car = '<div class="igcar' + (o.aPost ? "" : " un") + '">' + (o.aPost ? '<div class="igsl" data-sl="post"><img data-igz="post" alt=""><span>Post</span></div>' : "") + '<div class="igsl" data-sl="story"><img data-igz="story" alt=""><span>Story</span></div></div>';
-    var h = tabs + car;
+    var h = o.sansApercu ? "" : tabs + car; // carrousels hebdo : l'aperçu est déjà au-dessus (Will, 13/12/2026)
     if (fait) h += '<div class="igok">Parti sur Instagram ✓' + (it.lien ? ' · <a href="' + esc(it.lien) + '" target="_blank" rel="noopener">voir le post ↗</a>' : "") + (it.xLien ? ' · <a href="' + esc(it.xLien) + '" target="_blank" rel="noopener">voir sur X ↗</a>' : "") + '</div>' + (it.xErr ? '<div class="igerr">X : ' + esc(it.xErr) + '</div>' : "") + (it.err ? '<div class="igerr">' + esc(it.err) + '</div>' : "");
     // Parti d'après Instagram, mais absent du compte (ex. accès Meta bloqué) : on peut le refaire (Will, 29/11/2026). X ne repart que si on le recoche.
     if (fait) h += '<button class="igskip" data-igrefaire>Pas arrivé sur Instagram ? Reprogrammer</button>';
