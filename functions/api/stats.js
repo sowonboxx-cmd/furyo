@@ -5,6 +5,26 @@
 // Stockage : namespace KV lié au projet Pages sous le nom STATS. Sans lui, tout renvoie 0 sans erreur.
 import { membre } from "../../lib/auth.js";
 import { activite } from "../../lib/communaute.js";
+import { isAdmin } from "../../lib/admin.js";
+
+const ROBOT = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|meta-external|embedly|whatsapp|telegram|discord|skype|curl|wget|python|node-fetch|axios|go-http|java\/|okhttp|scrapy|phantom|puppeteer|playwright|selenium|chrome-lighthouse|gtmetrix|pingdom|uptime|monitor|ahrefs|semrush|mj12|dotbot|petal|bytespider|gptbot|claude|anthropic|perplexity|ccbot|amazonbot|applebot|bingpreview|yandex|baidu|duckduck/i;
+async function vueValide(request, env, id) {
+  const h = request.headers, ua = h.get("user-agent") || "";
+  if (!ua || ua.length < 20 || ROBOT.test(ua)) return false;
+  const cf = request.cf || {};
+  if (cf.botManagement && cf.botManagement.verifiedBot) return false;
+  const site = h.get("sec-fetch-site"), org = h.get("origin") || "";
+  if (site && site !== "same-origin") return false;
+  if (!site && !/^https:\/\/(www\.)?furyogang\.com$|\.pages\.dev$/.test(org)) return false;
+  if (await isAdmin(request, env).catch(() => false)) return false;
+  const ip = h.get("cf-connecting-ip") || "";
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip + "|" + ua + "|" + id));
+  const k = new Request("https://furyogang.com/cache/vue/" + [...new Uint8Array(buf)].slice(0, 12).map(b => b.toString(16).padStart(2, "0")).join(""));
+  const c = caches.default;
+  if (await c.match(k)) return false;
+  await c.put(k, new Response("1", { headers: { "cache-control": "max-age=86400" } }));
+  return true;
+}
 const ID = /^[a-z0-9-]{1,80}$/;
 const uid = u => String(u.m || u.k || u.e || "").replace(/[^\w@.-]/g, "").slice(0, 80);
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -53,6 +73,10 @@ export async function onRequestPost({ env, request }) {
   }
   if (act !== "view") return json({ ok: false, error: "action inconnue" }, 400);
   if (!env.STATS) return json({ ok: true, stored: false, v: 0 });
+  // Vues filtrées (Will, 13/12/2026) : robots, appels hors du site, admins et doublons ne comptent pas.
+  // Une vue au plus par personne (IP + navigateur) et par news toutes les 24 h, via le cache Cloudflare (gratuit, pas d'écriture KV).
+  const cur = +(await env.STATS.get(`v:${id}`)) || 0;
+  if (!(await vueValide(request, env, id))) return json({ ok: true, stored: true, v: cur, ignore: true });
   const v = (+(await env.STATS.get(`v:${id}`)) || 0) + 1;
   await env.STATS.put(`v:${id}`, String(v));
   return json({ ok: true, stored: true, v });
