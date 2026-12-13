@@ -42,6 +42,8 @@
     '.hb .pdate{display:inline-block;background:#F2C14E;color:#121214;font:700 44px/1 FGAntonio;letter-spacing:.12em;padding:12px 24px 14px;border-radius:12px;text-transform:uppercase}.hb .pdate.k{background:#121214;color:#F2C14E}' +
     '.hb .mz.pile .g2{position:absolute;inset:0;opacity:.34;mix-blend-mode:multiply}.hb .mz.pile .g2 img{position:absolute;object-fit:cover;filter:grayscale(1) contrast(1.25);border:6px solid #fff;box-shadow:0 18px 40px rgba(0,0,0,.6)}' +
     '.hb .mz.n{background:#0c0c0e}.hb .mz.n .g{opacity:.2}' +
+    // Format X plein écran (Will, 13/12/2026) : 1080 × 2092, en-tête rouge sans bande noire, logo blanc, bas sans texte.
+    '.hb.x{height:2092px}.hb.x .hd{height:150px;background:transparent}.hb.x .hd img{height:84px;filter:drop-shadow(0 4px 14px rgba(60,0,10,.45))}.hb.x .mz .g{left:-300px;width:1700px}' +
     '.hb .mz.n .v{position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 50% 50%,rgba(12,12,14,.35),rgba(12,12,14,.85) 80%),linear-gradient(180deg,rgba(12,12,14,.7),transparent 25%,transparent 70%,rgba(12,12,14,.9))}' +
     '.hb.st .mz .g{left:-300px;width:1700px}.hb.st .mz.n .g{opacity:.22}' +
     '.hb.st .mz.r .v{background:radial-gradient(ellipse 60% 40% at 50% 40%,rgba(150,0,30,.45),transparent 75%),linear-gradient(180deg,transparent 60%,rgba(90,0,18,.9))}' +
@@ -82,7 +84,7 @@
 
   // Bandeau du bas : pages de manga noir et blanc, 不良ギャング, appel vers le site, persos de Niceguy.
   var BW = ["/img/news/boryoku-banzai/ch1-1.jpg", "/img/news/boryoku-banzai/ch1-2.jpg", "/img/news/boryoku-banzai/ch1-3.jpg"];
-  var basSite = function (l1, url, perso, haut) { haut = haut || 380; return '<div style="position:absolute;left:0;right:0;bottom:0;height:' + haut + 'px;z-index:4;background:#0c0c0e"><div style="position:absolute;inset:0;overflow:hidden"><div style="position:absolute;inset:-40px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;transform:rotate(-4deg)">' + BW.concat(BW).map(function (u) { return '<img src="' + u + '" style="display:block;width:100%;height:230px;object-fit:cover;filter:grayscale(1) contrast(1.1)">'; }).join("") + '</div></div>' +
+  var basSite = function (l1, url, perso, haut) { haut = haut || 380; return '<div style="position:absolute;left:0;right:0;bottom:0;height:' + haut + 'px;z-index:4;background:#0c0c0e"><div style="position:absolute;inset:0;overflow:hidden"><div style="position:absolute;inset:-40px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;transform:rotate(-4deg)">' + BW.concat(BW, BW).map(function (u) { return '<img src="' + u + '" style="display:block;width:100%;height:230px;object-fit:cover;filter:grayscale(1) contrast(1.1)">'; }).join("") + '</div></div>' +
     '<div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,12,14,.92) 30%,rgba(12,12,14,.55))"></div><div style="position:absolute;left:0;right:0;top:0;height:8px;background:#F2C14E"></div>' +
     '<div style="position:absolute;left:60px;top:72px;z-index:3"><div style="font:900 36px FGNotoJP;color:#fff;letter-spacing:.2em">不良ギャング</div><div class="t" style="font-size:88px;margin-top:14px;line-height:1">' + l1 + '<br><span style="color:#F2C14E">' + url + '</span></div></div>' +
     (perso ? '<img src="' + perso + '" style="position:absolute;right:24px;bottom:-12px;height:370px;z-index:3">' : "") + '</div>'; };
@@ -128,7 +130,7 @@
 
   // ——— Données communes ———
   var BASE = null, SLUG = {};
-  function base() { if (!BASE) BASE = Promise.all([get("/api/series").catch(function () { return { items: [] }; }), get("/api/calendrier").catch(function () { return { items: [] }; })]).then(function (r) {
+  function base() { if (!BASE) BASE = Promise.all([get("/api/series").catch(function () { return { items: [] }; }), get("/api/calendrier?tout=1").catch(function () { return { items: [] }; })]).then(function (r) {
     var se = r[0].items || r[0] || []; se.forEach(function (x) { if (x.slug) SLUG[x.id] = x; }); MOS = se.map(function (s) { return s.cover; }).filter(Boolean); return { series: se, cal: r[1].items || [] }; }); return BASE; }
   function melange(l, graine) { l = l.slice(); var s = graine; for (var i = l.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; var j = Math.floor(s / 233280 * (i + 1)); var t = l[i]; l[i] = l[j]; l[j] = t; } return l; }
 
@@ -219,9 +221,10 @@
       var cal = b.cal.filter(function (x) { return x.cover; }).sort(function (a, z) { return a.date < z.date ? -1 : a.date > z.date ? 1 : 0; });
       var dans = function (x, a, z) { return x.date >= a && x.date <= z; };
       var jp = cal.filter(function (x) { return x.pays === "Japon" && dans(x, du, au); }), fr = cal.filter(function (x) { return x.pays === "France" && dans(x, du, au); });
-      var vu = {}, proch = cal.filter(function (x) { return dans(x, dec(du, 7), dec(du, 13)); }).filter(function (x) { var k = x.seriesId || x.series; if (vu[k]) return false; vu[k] = 1; return true; });
-      proch = proch.filter(function (x) { return x.pays === "France"; }).concat(proch.filter(function (x) { return x.pays !== "France"; })).slice(0, 4).sort(function (a, z) { return a.date < z.date ? -1 : 1; });
-      return { du: du, au: au, jp: jp, fr: fr, proch: proch, pastille: true };
+      var vu = {}, prochX, proch = cal.filter(function (x) { return dans(x, dec(du, 7), dec(du, 13)); }).filter(function (x) { var k = x.seriesId || x.series; if (vu[k]) return false; vu[k] = 1; return true; });
+      proch = proch.filter(function (x) { return x.pays === "France"; }).concat(proch.filter(function (x) { return x.pays !== "France"; }));
+      prochX = proch.slice(0, 6).sort(function (a, z) { return a.date < z.date ? -1 : 1; }); proch = proch.slice(0, 4).sort(function (a, z) { return a.date < z.date ? -1 : 1; });
+      return { du: du, au: au, jp: jp, fr: fr, proch: proch, prochX: prochX, pastille: true };
     });
   }
   // France et Japon alternés (couverture, story) : les deux pays visibles même quand l'un a beaucoup de sorties.
@@ -408,15 +411,53 @@
       x: "Prépublication · " + per + "\n\n" + D.nch + " chapitres cette semaine dans les magazines japonais : " + D.mags.map(function (g) { return g.m; }).join(", ") + "." };
   }
 
+  // ——— Sorties de la semaine au format X plein écran (Will, 13/12/2026, validé sur maquettes) ———
+  // Fond rouge partout, logo sur le rouge, 9 couvertures par pays et par image, sommaire groupé par série (« T.17 à 21 »),
+  // semaine prochaine jusqu'à 6 sorties, bandeau noir et blanc « Tout est sur furyogang.com » prolongé jusqu'en bas.
+  function slidesSortiesX(D) {
+    var S = [], per = periode(D.du, D.au), nm = melange(MOS, hash(D.du) + 11), all0 = melePays(D), all = [], gi = {};
+    all0.forEach(function (x) { var k = x.pays + "|" + titreS(x); if (gi[k] != null) { all[gi[k]].nmax = x.n; all[gi[k]].nb++; } else { gi[k] = all.length; all.push(Object.assign({}, x, { nb: 1 })); } });
+    var tomes = function (x) { return x.nb > 1 ? "T." + String(x.n).padStart(2, "0") + " à " + x.nmax : nn(x.n); };
+    var fond = function (d, l) { return mos("r", d, l, 120); };
+    if (all.length) {
+      var fan = eventail([all[0]].concat(all.slice(1, 5)), function (y) { return y.cover; }, { gros: 380, petit: 250, pas: 250, ecart: 50, haut: 95 });
+      var lst = all.slice(0, 8);
+      S.push('<div class="hb x">' + fond(0, nm) + HD + teteCouv(per, "Les sorties de la semaine", 100, true) + '<div style="position:absolute;left:0;right:0;top:395px;text-align:center;z-index:3;font:700 40px FGAntonio;letter-spacing:.06em;text-transform:uppercase;color:#F2C14E">' + all0.length + ' tomes cette semaine</div>' +
+        '<div style="position:absolute;left:0;right:0;top:480px;height:600px;z-index:3">' + fan + '</div>' +
+        '<div style="position:absolute;left:70px;right:70px;top:1110px;z-index:3;display:flex;flex-direction:column;gap:14px">' + lst.map(function (x) { return '<div style="display:flex;align-items:center;gap:20px;background:rgba(18,18,20,.8);border-radius:14px;padding:15px 22px">' + drap(x.pays) + '<b style="flex:1;min-width:0;font:700 48px/1 FGAntonio;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(titreS(x)) + '</b><span style="background:#C8102E;color:#fff;font:700 34px/1 FGAntonio;padding:7px 10px 9px;border-radius:7px">' + tomes(x) + "</span></div>"; }).join("") +
+        (all.length > 8 ? '<div style="text-align:center;font:700 40px FGAntonio;text-transform:uppercase;letter-spacing:.06em;color:#F2C14E;padding-top:4px">+ ' + (all.length - 8) + " autres sorties</div>" : "") + "</div></div>");
+    }
+    var item = function (x, w) { return '<div class="so" style="width:' + w + 'px"><span class="tn">' + nn(x.n) + "</span>" + cvH(x.cover, w, Math.round(w * 1.42), "border-width:7px") + "<b>" + esc(titreS(x)) + '</b><span class="d">' + jm(x.date) + "</span></div>"; };
+    [["jp", "fjp", "Japon", "#F2EFE9"], ["fr", "ffr", "France", "#F2EFE9"]].forEach(function (P) {
+      var Lt = D[P[0]];
+      for (var p0 = 0; p0 < Math.min(Lt.length, 18); p0 += 9) {
+        var L = Lt.slice(p0, p0 + 9), n = L.length, cols = n === 1 ? 1 : n === 2 || n === 4 ? 2 : 3, rows = Math.ceil(n / cols), w = n === 1 ? 560 : n === 2 ? 440 : n === 4 ? 420 : n > 6 ? 272 : 310;
+        var hc = rows * (Math.round(w * 1.42) + 100) + (rows - 1) * 44, top = Math.max(370, Math.round(370 + (1860 - 370 - hc) / 2));
+        var h = '<div class="hb x">' + fond(11 + p0, L.map(function (x) { return x.cover; }).concat(nm.slice(0, 6))) + HD +
+          '<div style="position:absolute;left:60px;right:60px;top:180px;z-index:3;display:flex;align-items:center;gap:26px"><i class="flag ' + P[1] + '"></i><div class="t" style="font-size:108px;text-shadow:0 6px 30px rgba(60,0,10,.6)">' + P[2] + (p0 ? '<span style="font-size:60px;opacity:.75"> · la suite</span>' : "") + '</div><div style="margin-left:auto;font:700 40px FGAntonio;letter-spacing:.06em;text-transform:uppercase">' + per + '</div></div><div style="position:absolute;left:60px;right:60px;top:322px;height:4px;background:' + P[3] + ';z-index:3"></div>' +
+          '<div style="position:absolute;left:40px;right:40px;top:' + top + 'px;display:grid;grid-template-columns:repeat(' + cols + ',' + w + 'px);justify-content:center;gap:44px 46px;z-index:3">' + L.map(function (x) { return n <= 2 ? item(x, w).replace("<b>", '<b style="font-size:' + (n === 1 ? 64 : 52) + 'px">').replace('<span class="d">', '<span class="d" style="font-size:34px">') : item(x, w); }).join("") + "</div>";
+        S.push(h + "</div>");
+      }
+    });
+    if ((D.prochX || D.proch).length) {
+      var P8 = (D.prochX || D.proch).slice(0, 6), pw = P8.length > 3 ? 260 : 320;
+      S.push('<div class="hb x">' + fond(19, P8.map(function (x) { return x.cover; }).concat(nm.slice(10, 16))) + HD +
+        '<div style="position:absolute;left:60px;right:60px;top:190px;z-index:3;text-align:center"><span class="pdate">Du ' + jj(dec(D.du, 7)) + " au " + jj(dec(D.du, 13)) + " " + MOIS[+dec(D.du, 13).slice(5, 7) - 1] + '</span><div class="t" style="font-size:116px;margin-top:24px;white-space:nowrap;text-shadow:0 6px 30px rgba(60,0,10,.6)">La semaine prochaine.</div></div>' +
+        '<div style="position:absolute;left:40px;right:40px;top:470px;display:grid;grid-template-columns:repeat(3,' + pw + 'px);justify-content:center;gap:40px 40px;z-index:3">' + P8.map(function (x) { return '<div class="so" style="width:' + pw + 'px;text-align:center"><span class="tn" style="font-size:34px">' + nn(x.n) + "</span>" + cvH(x.cover, pw, Math.round(pw * 1.42), "border-width:6px") + '<b style="font-size:34px;white-space:normal">' + drap(x.pays, 34) + " " + esc(titreS(x)) + '</b><span class="d" style="font-size:26px">' + jm(x.date) + "</span></div>"; }).join("") + "</div>" +
+        (P8.length <= 3 ? '<div style="position:absolute;left:0;right:0;top:1130px;text-align:center;font:900 170px/1 FGNotoJP;color:rgba(255,255,255,.09);letter-spacing:.15em;z-index:2">来週発売</div>' : '') + basSite("Tout est sur", "furyogang.com", "/img/story/persos/12.png", 580).replace("bottom:-12px;height:370px", "bottom:188px;height:370px") + "</div>");
+    }
+    return S;
+  }
   // ——— API publique ———
   // Polices : la police japonaise est réduite aux caractères réellement affichés (titres japonais, kanji de décor).
-  function tout(htmls, story, avance) {
+  function tout(htmls, story, avance, htmlsX) {
     var res = [], i = 0, vus = {}, kanji = "";
-    (htmls.join("") + story).replace(/<[^>]*>/g, "").replace(/[\u3000-\u9fff\uff00-\uffef]/g, function (c) { if (!vus[c]) { vus[c] = 1; kanji += c; } return c; });
+    (htmls.join("") + story + (htmlsX || []).join("")).replace(/<[^>]*>/g, "").replace(/[\u3000-\u9fff\uff00-\uffef]/g, function (c) { if (!vus[c]) { vus[c] = 1; kanji += c; } return c; });
     if (!polices || polices.k !== kanji) { polices = fontCSS(kanji || "不良"); polices.k = kanji; }
     var pol = polices;
     return htmls.reduce(function (p, h) { return p.then(function () { if (avance) avance(++i, htmls.length + 1); return rendre(h, 1440, pol).then(function (u) { res.push(u); }); }); }, Promise.resolve())
-      .then(function () { if (avance) avance(htmls.length + 1, htmls.length + 1); return rendre(story, 1920, pol); }).then(function (s) { return { slides: res, story: s }; });
+      .then(function () { if (avance) avance(htmls.length + 1, htmls.length + 1); return rendre(story, 1920, pol); }).then(function (s) {
+        var resX = []; return (htmlsX || []).reduce(function (p, h) { return p.then(function () { return rendre(h, 2092, pol).then(function (u) { resX.push(u); }); }); }, Promise.resolve()).then(function () { return { slides: res, story: s, slidesX: resX.length ? resX : null }; }); });
   }
   window.FG_HEBDO = {
     v: 1, dec: dec,
@@ -424,7 +465,7 @@
     news: function (du, reg, avance) { return newsDonnees(du, reg).then(function (D) { var h = slidesNews(D); return tout(h, storyNews(D), avance).then(function (r) { r.infos = D; r.legende = legendeNews(D); return r; }); }); },
     prepub: function (du, avance) { return prepubDonnees(du).then(function (D) { var h = slidesPrepub(D); return tout(h, storyPrepub(D), avance).then(function (r) { r.infos = D; r.legende = legendePrepub(D); return r; }); }); },
     mois: function (m, avance) { return moisDonnees(m).then(function (D) { var h = slidesSorties(D); return tout(h, storySorties(D), avance).then(function (r) { r.infos = D; r.legende = legendeMois(D); return r; }); }); },
-    sorties: function (du, avance) { return sortiesDonnees(du).then(function (D) { var h = slidesSorties(D); return tout(h, storySorties(D), avance).then(function (r) { r.infos = D; r.legende = legendeSorties(D); return r; }); }); },
+    sorties: function (du, avance) { return sortiesDonnees(du).then(function (D) { var h = slidesSorties(D); return tout(h, storySorties(D), avance, slidesSortiesX(D)).then(function (r) { r.infos = D; r.legende = legendeSorties(D); return r; }); }); },
     couvNews: function (D, avance) { var h = slidesNews(D); return tout(h.slice(0, 1), storyNews(D), avance).then(function (r) { r.infos = D; return r; }); },
     rendreSorties: function (D, avance) { var h = slidesSorties(D); if (D.seulCouv) h = h.slice(0, 1); return tout(h, storySorties(D), avance).then(function (r) { r.infos = D; r.legende = legendeSorties(D); return r; }); },
     _css: function () { return CSSX; }, _pref: function (h) { return pref(h); },
