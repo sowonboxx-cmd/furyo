@@ -38,7 +38,9 @@ h1 em{font-style:normal;color:var(--red)}
 .statut{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px;font-size:14.5px;color:var(--mut)}
 .pill{display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:6px 12px;font:800 12px Inter;letter-spacing:.06em;text-transform:uppercase}
 .pill.p{background:var(--gold);color:#000}.pill.m{background:#2c2c30;color:#fff}
-textarea{width:100%;min-height:120px;resize:vertical;background:var(--c2);color:#fff;border:1.5px solid var(--line);border-radius:16px;padding:16px;font:500 16px/1.5 Inter}
+.ch{display:block;margin-bottom:16px}.ch .num{display:block;font:800 12.5px Inter;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}.ch .num i{font-style:normal;color:var(--mut);letter-spacing:.04em;text-transform:none;font-weight:600}.ch .cpt{display:block;text-align:right;margin-top:6px}
+.exp{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.exp button{height:38px;font-size:13.5px;padding:0 16px}
+textarea{width:100%;min-height:96px;resize:vertical;background:var(--c2);color:#fff;border:1.5px solid var(--line);border-radius:16px;padding:16px;font:500 16px/1.5 Inter}
 textarea:focus{outline:none;border-color:var(--gold)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
 .cpt{font-size:13px;color:var(--mut)}
@@ -73,12 +75,12 @@ textarea:focus{outline:none;border-color:var(--gold)}
     <ul class="regles">
       <li><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg><b>Réservé aux membres</b>Il faut un compte FuryoGang (gratuit) pour poser une question. Sans compte, pas de question.</li>
       <li><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z"/></svg><b>100 premiers prioritaires</b>Les membres n° 1 à 100 passent en premier dans la sélection. Ensuite viennent tous les autres membres.</li>
-      <li><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><b>3 questions maximum</b>Sur King of Ants, son parcours ou son amour des muscles. Une sélection est traduite et envoyée à l'autrice.</li>
+      <li><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><b>3 questions par membre</b>Une par champ. Les questions proches sont regroupées, puis une sélection est traduite et envoyée à Ryū Itō.</li>
     </ul>
   </section>
 
-  <section class="box" id="zone"><h2>Ta question</h2><div id="corps"><p class="vide">Chargement…</p></div></section>
-  <section class="box adm" id="admin" hidden><h2>Toutes les questions <span id="nb"></span></h2><div id="liste"></div></section>
+  <section class="box" id="zone"><h2>Tes 3 questions</h2><div id="corps"><p class="vide">Chargement…</p></div></section>
+  <section class="box adm" id="admin" hidden><h2>Toutes les questions <span id="nb"></span></h2><div class="exp"><button class="btn b1" id="cp">Copier tout (texte)</button><button class="btn b1" id="csv">Télécharger en CSV</button><span class="cpt" id="cpm"></span></div><div id="liste"></div></section>
 </main>
 <script>
 (function () {
@@ -105,20 +107,20 @@ textarea:focus{outline:none;border-color:var(--gold)}
       var m = D.moi || {}, mes = D.mes || [], reste = D.max - mes.length;
       var h = '<div class="statut"><span>' + esc(m.pseudo || "Membre") + (m.num ? " · membre n° " + String(m.num).padStart(3, "0") : "") + "</span>" +
         (m.prioritaire ? '<span class="pill p">Prioritaire · 100 premiers</span>' : '<span class="pill m">Membre</span>') + "</div>";
-      if (reste > 0) h += '<textarea id="tx" maxlength="400" placeholder="Ta question pour Ryū Itō (en français, je la traduis en japonais)"></textarea><div class="row"><span class="cpt" id="cpt">0 / 400 · encore ' + reste + " question" + (reste > 1 ? "s" : "") + '</span><button class="btn b2" id="ok" disabled>Envoyer ma question</button></div><div class="msg" id="msg"></div>';
-      else h += '<p class="vide">Tu as posé tes ' + D.max + " questions. Retire-en une pour en poser une autre.</p>";
-      if (mes.length) h += '<div style="margin-top:18px">' + mes.map(function (q) { return '<div class="q"><p>' + esc(q.texte) + "<small>Envoyée le " + jour(q.le) + '</small></p><button data-del="' + esc(q.cle) + '">Retirer</button></div>'; }).join("") + "</div>";
+      var champ = function (n) { var t = (mes[n] && mes[n].texte) || ""; return '<label class="ch"><span class="num">Question ' + (n + 1) + (n ? ' <i>facultative</i>' : '') + '</span><textarea data-n="' + n + '" maxlength="400" placeholder="' + ["Ta première question pour Ryū Itō", "Une deuxième question ?", "Et une troisième ?"][n] + '">' + esc(t) + '</textarea><span class="cpt" data-c="' + n + '">' + t.length + ' / 400</span></label>'; };
+      h += '<p class="vide" style="margin-bottom:16px">Jusqu\'à 3 questions, une par champ, en français : je les traduis en japonais. Tu peux revenir les modifier tant que les questions sont ouvertes.</p>' + champ(0) + champ(1) + champ(2) +
+        '<div class="row"><span class="cpt">' + (mes.length ? mes.length + " question" + (mes.length > 1 ? "s" : "") + " enregistrée" + (mes.length > 1 ? "s" : "") : "Rien d'envoyé pour l'instant") + '</span><button class="btn b2" id="ok">' + (mes.length ? "Mettre à jour mes questions" : "Envoyer mes questions") + '</button></div><div class="msg" id="msg"></div>';
       c.innerHTML = h;
-      var tx = $("#tx"), ok = $("#ok");
-      if (tx) {
-        tx.oninput = function () { var n = tx.value.trim().length; $("#cpt").textContent = tx.value.length + " / 400 · encore " + reste + " question" + (reste > 1 ? "s" : ""); ok.disabled = n < 10; };
-        ok.onclick = function () {
-          ok.disabled = true; $("#msg").className = "msg"; $("#msg").textContent = "Envoi…";
-          fetch("/api/interview", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: ID, texte: tx.value }) })
-            .then(function (r) { return r.json(); }).then(function (j) { if (j.error) throw new Error(j.error); return charger().then(function () { var mm = $("#msg"); if (mm) { mm.className = "msg ok"; mm.textContent = "Question envoyée, merci !"; } }); })
-            .catch(function (e) { $("#msg").className = "msg err"; $("#msg").textContent = e.message || "Erreur, réessaie."; ok.disabled = false; });
-        };
-      }
+      var tas = c.querySelectorAll("textarea"), ok = $("#ok");
+      tas.forEach(function (t) { t.oninput = function () { c.querySelector('[data-c="' + t.dataset.n + '"]').textContent = t.value.length + " / 400"; }; });
+      ok.onclick = function () {
+        var textes = [].map.call(tas, function (t) { return t.value; });
+        if (!textes.some(function (t) { return t.trim().length >= 10; })) { $("#msg").className = "msg err"; $("#msg").textContent = "Écris au moins une question (10 caractères minimum)."; return; }
+        ok.disabled = true; $("#msg").className = "msg"; $("#msg").textContent = "Envoi…";
+        fetch("/api/interview", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: ID, textes: textes }) })
+          .then(function (r) { return r.json(); }).then(function (j) { if (j.error) throw new Error(j.error); return charger().then(function () { var mm = $("#msg"); if (mm) { mm.className = "msg ok"; mm.textContent = "Questions enregistrées, merci !"; } }); })
+          .catch(function (e) { $("#msg").className = "msg err"; $("#msg").textContent = e.message || "Erreur, réessaie."; ok.disabled = false; });
+      };
     }
     c.querySelectorAll("[data-del]").forEach(function (b) { b.onclick = function () { suppr(b.dataset.del); }; });
     var a = $("#admin");
@@ -126,6 +128,17 @@ textarea:focus{outline:none;border-color:var(--gold)}
       a.hidden = false; $("#nb").textContent = "(" + D.tout.length + ")";
       $("#liste").innerHTML = D.tout.length ? D.tout.map(function (q) { return '<div class="q"><p>' + esc(q.texte) + "<small>" + (q.prio ? '<span class="pill p" style="padding:2px 8px;margin-right:6px">Prio</span>' : "") + esc(q.pseudo || "?") + (q.num ? " · n° " + String(q.num).padStart(3, "0") : "") + " · " + jour(q.le) + '</small></p><button data-del="' + esc(q.cle) + '">Supprimer</button></div>'; }).join("") : '<p class="vide">Aucune question pour l\'instant.</p>';
       $("#liste").querySelectorAll("[data-del]").forEach(function (b) { b.onclick = function () { suppr(b.dataset.del); }; });
+      var lignes = D.tout.map(function (q) { return { pseudo: q.pseudo || "?", num: q.num ? String(q.num).padStart(3, "0") : "", prio: q.prio ? "oui" : "non", texte: q.texte, le: (q.le || "").slice(0, 10) }; });
+      $("#cp").onclick = function () {
+        var par = {}; lignes.forEach(function (l) { var k = l.pseudo + (l.num ? " (n° " + l.num + ")" : "") + (l.prio === "oui" ? " · prioritaire" : ""); (par[k] = par[k] || []).push(l.texte); });
+        var txt = Object.keys(par).map(function (k) { return k + "\n" + par[k].map(function (t, i) { return "  " + (i + 1) + ". " + t; }).join("\n"); }).join("\n\n");
+        navigator.clipboard.writeText(txt).then(function () { $("#cpm").textContent = "Copié : " + lignes.length + " questions"; });
+      };
+      $("#csv").onclick = function () {
+        var q = function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; };
+        var csv = "\ufeffPseudo;N° membre;Prioritaire;Question;Date\n" + lignes.map(function (l) { return [l.pseudo, l.num, l.prio, l.texte, l.le].map(q).join(";"); }).join("\n");
+        var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "questions-ryu-ito.csv"; a.click();
+      };
     }
   }
   function suppr(cle) {

@@ -4,6 +4,7 @@
 // sont prioritaires ; Will en choisit quelques-unes et cite le pseudo de leur auteur dans l'interview.
 //   GET  ?id=ryu-ito            → { interview, connecte, moi, mes, total }  (+ tout: [...] pour l'admin)
 //   POST { id, texte }          → ajoute une question (membre connecté)
+//   POST { id, textes: [q1,q2,q3] } → formulaire à 3 champs : remplace toutes les questions du membre (champs vides ignorés)
 //   DELETE ?id=ryu-ito&q=<clé>  → retire une de ses questions (ou n'importe laquelle pour l'admin)
 import { membre } from "../../lib/auth.js";
 import { json, isAdmin } from "../../lib/admin.js";
@@ -39,6 +40,7 @@ export async function onRequestGet({ request, env }) {
 
 export async function onRequestPost({ request, env }) {
   const b = await request.json().catch(() => ({})), it = INTERVIEWS[b.id];
+  if (it && Array.isArray(b.textes)) return enregistrer(request, env, it, b.textes);
   if (!it) return json({ error: "interview inconnue" }, 404);
   if (!it.ouvert) return json({ error: "Les questions sont fermées pour cette interview." }, 400);
   const u = await membre(request, env);
@@ -63,4 +65,25 @@ export async function onRequestDelete({ request, env }) {
   if (!adm && !(u && u.m === q.m)) return json({ error: "non autorisé" }, 403);
   await env.STATS.delete(k);
   return json({ ok: true });
+}
+
+// Formulaire à 3 champs (Will, 13/12/2026) : chaque envoi remplace les questions du membre.
+async function enregistrer(request, env, it, textes) {
+  if (!it.ouvert) return json({ error: "Les questions sont fermées pour cette interview." }, 400);
+  const u = await membre(request, env);
+  if (!u || !u.m) return json({ error: "Connectez-vous avec votre compte FuryoGang pour poser vos questions." }, 401);
+  const qs = textes.slice(0, MAX).map(t => String(t || "").replace(/\s+/g, " ").trim()).filter(Boolean);
+  for (const t of qs) {
+    if (t.length < 10) return json({ error: "Une question est trop courte (10 caractères minimum)." }, 400);
+    if (t.length > 400) return json({ error: "400 caractères au plus par question." }, 400);
+  }
+  const miennes = (await liste(env, it.id)).filter(q => q.m === u.m);
+  await Promise.all(miennes.map(q => env.STATS.delete(pref(it.id) + q.cle)));
+  const base = Date.now(), out = [];
+  for (let i = 0; i < qs.length; i++) {
+    const le = new Date(base + i).toISOString(), cle = le.replace(/[^0-9]/g, "") + "-" + String(u.m).slice(0, 12);
+    await env.STATS.put(pref(it.id) + cle, JSON.stringify({ m: u.m, pseudo: u.n || "", slug: u.s || "", num: u.k || null, prio: prio(u) ? 1 : 0, texte: qs[i], le, n: i + 1 }));
+    out.push({ cle, texte: qs[i], le });
+  }
+  return json({ ok: true, questions: out });
 }
