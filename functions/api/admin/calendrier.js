@@ -10,7 +10,7 @@
 // Un événement peut porter : imp (important), tirage (texte), visuels (liste d'URL), textes {ig,tw,tiktok}.
 import { json, isAdmin } from "../../../lib/admin.js";
 const CLE = "hq:calendrier";
-const SEED_V = 18; // bump → rejoue la migration des rendez-vous de départ (garde les ajouts de Will)
+const SEED_V = 19; // bump → rejoue la migration des rendez-vous de départ (garde les ajouts de Will)
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 // Textes prêts à publier pour le concours figurine (validés avec Will, 18/10).
@@ -41,6 +41,8 @@ const DEPART = {
   events: [
     { id: "ev-qn-sem", titre: "News de la semaine", type: "qn-sem", repeat: "lun", note: "Chaque lundi : le carrousel des news de la semaine d'avant (Instagram + X) et sa story. Tout est prêt dans l'aperçu : relire, corriger si besoin, programmer." },
     { id: "ev-prepub-sem", titre: "Prépublication de la semaine", type: "prepub-sem", repeat: "dim", heure: "10:00", note: "Chaque dimanche matin : le carrousel des chapitres de la semaine dans les magazines japonais (Instagram + X) et sa story. Tout est prêt dans l'aperçu : relire, programmer." },
+    // Rattrapage exceptionnel (Will, 13/12/2026) : sorties de la semaine reprogrammées le dimanche avec les Hanma Baki oubliés, post X plein écran.
+    { id: "ev-ratt-sorties-1213", titre: "Sorties de la semaine · rattrapage", type: "sorties-sem", date: "2026-12-13", heure: "12:00", note: "Exceptionnel : les sorties du 7 au 13 décembre reprogrammées avec les Hanma Baki oubliés (format X plein écran). Régler l'heure, ne cocher que X si Instagram a déjà eu le carrousel samedi." },
     { id: "ev-sorties-sem", titre: "Sorties de la semaine", type: "sorties-sem", repeat: "sam", note: "Chaque samedi : le carrousel des sorties manga de la semaine, Japon et France (Instagram + X) et sa story. Tout est prêt dans l'aperçu : relire, programmer." },
     { id: "ev-qn-mois", titre: "Sorties du mois", type: "qn-mois", repeat: "mois", jour: 10, heure: "12:00", note: "Le 10 de chaque mois : le carrousel des sorties manga du mois précédent, Japon et France (Instagram + X, 20 images au plus) et sa story. Tout est prêt dans l'aperçu : relire, programmer." },
     { id: "ev-cxw", titre: "Vidéo Crows×Worst", type: "video", date: "2026-10-20", imp: true, note: "Finir la version 25-30 s (téléphone, bordures) et la publier." },

@@ -65,13 +65,19 @@
     '.fx.fx-fin.st .fx-fb{height:600px}',
     '.fx.fx-fin .fx-grille.fx-seul{display:flex;justify-content:center;left:0;right:0}.fx.fx-fin .fx-grille.fx-seul img{width:440px}.fx.fx-fin.st .fx-grille.fx-seul{left:0;right:0}.fx.fx-fin.st .fx-grille.fx-seul img{width:480px}',
     '.fx.fx-fin.st .fx-grille{left:130px;right:130px}.fx.fx-fin.st.n9 .fx-grille{left:130px;right:130px}.fx.fx-fin.st .fx-grille.fx-deux{left:140px;right:140px}'
+    // Format X plein écran 1080 × 2092 (Will, 13/12/2026) : pages en grand, crédits sous la page sur le noir, fin remontée, 8 tomes + « +N ».
+    ,'.fx.x{height:2092px}',
+    '.fx.x .fx-pg{top:285px;left:40px;width:1000px;height:1540px}',
+    '.fx.x .fx-bas{top:1845px;bottom:auto;height:auto;padding:0 40px}',
+    '.fx.fx-fin.x .fx-tt{top:200px}.fx.fx-fin.x.n9 .fx-tt{top:170px}.fx.fx-fin.x .fx-grille,.fx.fx-fin.x.n9 .fx-grille{top:450px;left:90px;right:90px}.fx.fx-fin.x .fx-fb{height:560px}',
+    '.fx-plus{position:relative}.fx-plus img{width:100%;aspect-ratio:7/10;object-fit:cover;border:6px solid #F2EFE9;display:block;filter:grayscale(1) brightness(.3)}.fx-plus b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 80px/1 "FGAntonio";color:#fff}'
   ].join("\n");
   var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   var LOGO = '<img src="/img/social/logo-blanc.png" alt="">';
   function top(g, d) { return '<div class="fx-top">' + (g || "") + LOGO + (d || "") + "</div>"; }
   function bas(d) { return '<div class="fx-bas"><b>' + esc(d.titre) + "</b>" + esc(d.credit || "") + "</div>"; }
-  var cl = function (d) { return d.story ? "fx st" : "fx"; };
+  var cl = function (d) { return d.story ? "fx st" + (d.x ? " x" : "") : "fx"; };
   function page(d, i) {
     var n = d.pages.length, pr = "";
     for (var k = 0; k < n; k++) pr += '<i class="' + (k <= i ? "on" : "") + '"></i>';
@@ -103,6 +109,7 @@
     // 1 seul tome : centré, en grand (Will, 05/12/2026 : Gokushou était collé à gauche).
     else if (t.length === 1) corps = '<div class="fx-grille fx-seul"><img src="' + esc(t[0]) + '" alt=""></div>';
     else if (t.length === 2) corps = '<div class="fx-grille fx-deux">' + t.map(function (u) { return '<img src="' + esc(u) + '" alt="">'; }).join("") + "</div>";
+    else if (d.x && d.tomes.length > 9 && nb === 9) corps = '<div class="fx-grille">' + d.tomes.slice(0, 8).map(function (u, i) { return '<img' + (i ? "" : ' class="un"') + ' src="' + esc(u) + '" alt="">'; }).join("") + '<div class="fx-plus"><img src="' + esc(d.tomes[d.tomes.length - 1]) + '" alt=""><b>+' + ((d.nbTomesTot || d.tomes.length) - 8) + "</b></div></div>";
     else corps = '<div class="fx-grille">' + t.map(function (u, i) { return '<img' + (i ? "" : ' class="un"') + ' src="' + esc(u) + '" alt="">'; }).join("") + "</div>";
     var jp = d.jp && String(d.jp).toLowerCase() !== String(d.titre || "").toLowerCase() ? '<span class="fx-jp" lang="ja">' + esc(d.jp) + "</span>" : "";
     return '<div class="' + cl(d) + ' fx-fin' + (nb === 9 ? " n9" : t.length === 2 ? " n2" : "") + '"><div class="fx-mz">' + mz + '</div><div class="fx-vl"></div>' + (d.story ? '<div class="fx-top"></div>' : top()) +
@@ -135,8 +142,8 @@
       // Story : crédits collés sous la page, quelle que soit sa forme (Will, 26/11/2026).
       var pg = box.querySelector(".fx.st .fx-pg"), cr = box.querySelector(".fx.st .fx-bas");
       if (pg && cr && pg.naturalWidth) {
-        var hh = Math.min(1525, 940 * pg.naturalHeight / pg.naturalWidth);
-        cr.style.top = Math.round(280 + hh + 14) + "px"; cr.style.bottom = "auto"; cr.style.height = "auto";
+        var X = !!box.querySelector(".fx.x"), hh = X ? Math.min(1540, 1000 * pg.naturalHeight / pg.naturalWidth) : Math.min(1525, 940 * pg.naturalHeight / pg.naturalWidth);
+        cr.style.top = Math.round((X ? 285 : 280) + hh + (X ? 18 : 14)) + "px"; cr.style.bottom = "auto"; cr.style.height = "auto";
         // Crédits réduits jusqu'à tenir dans la zone sûre (940 px).
         var lcr = function () { var r = document.createRange(); r.selectNodeContents(cr); return r.getBoundingClientRect().width; }, fc = 24;
         while (fc > 14 && lcr() > 940) { fc -= 1; cr.style.fontSize = fc + "px"; }
@@ -193,7 +200,7 @@
     var out = [];
     return lib.then(function () { return polices; }).then(function (fcss) {
       tmp.remove();
-      return html.reduce(function (p, h, i) { return p.then(function () { if (prog) prog(i + 1, html.length); return rendre(h, fcss, d.story ? 1920 : 1440).then(function (u) { out.push(u); }); }); }, Promise.resolve());
+      return html.reduce(function (p, h, i) { return p.then(function () { if (prog) prog(i + 1, html.length); return rendre(h, fcss, d.x ? 2092 : d.story ? 1920 : 1440).then(function (u) { out.push(u); }); }); }, Promise.resolve());
     }).then(function () { return out; });
   }
   window.FG_EXTRAIT = { slides: slides, page: page, fin: fin };

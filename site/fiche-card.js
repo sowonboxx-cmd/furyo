@@ -51,8 +51,22 @@
     '.fgc .fgc-bas img{display:none;width:420px;margin:0 auto 26px}.fgc.story .fgc-bas img{display:block}',
     '.fgc .fgc-bas small{display:block;font:600 26px "FGInter";color:rgba(255,255,255,.6)}',
     '.fgc .fgc-bas b{display:block;white-space:nowrap;margin:10px auto 0;max-width:1000px;font:700 44px/1 "FGAntonio";text-transform:uppercase;letter-spacing:.06em;color:#fff}.fgc .fgc-bas b em{font-style:normal;color:#F2C14E}'
+    // Format X plein écran 1080 × 2092 (Will, 13/12/2026) : fiche en grand, rangée des tomes (8 + « +N » au-delà de 9), bas noir sans texte.
+    ,'.fgc.x{height:2092px}',
+    '.fgc .fgc-tx{display:none}.fgc.x .fgc-tx{display:block;flex:none;margin-top:30px}.fgc.x .fgc-tx h3{display:inline-block;margin:0 0 18px;background:var(--pil);color:var(--pilt);font-size:36px;letter-spacing:.08em;padding:12px 20px 13px;border-radius:12px;line-height:1}',
+    '.fgc.x .fgc-tx>div{display:grid;grid-template-columns:repeat(9,1fr);gap:10px}.fgc.x .fgc-tx span{position:relative;display:block}.fgc.x .fgc-tx img{display:block;width:100%;aspect-ratio:7/10;object-fit:cover;border:4px solid #fff;box-shadow:0 6px 14px rgba(0,0,0,.18)}',
+    '.fgc.x .fgc-plus img{filter:grayscale(1) brightness(.35)}.fgc.x .fgc-plus strong{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 52px/1 "FGAntonio";color:#fff}',
+    '.fgc.x .fgc-tx em{position:absolute;right:4px;bottom:4px;background:#BC002D;color:#fff;font:700 22px/1 "FGAntonio";font-style:normal;padding:4px 7px 5px;border-radius:4px}',
+    '.fgc.x .fgc-top{padding:34px 64px}.fgc.x .fgc-top img{width:240px}',
+    '.fgc.x .fgc-main{padding:50px 64px 400px}',
+    '.fgc.x .fgc-cover{width:420px;height:588px}',
+    '.fgc.x .fgc-t{font-size:104px}',
+    '.fgc.x .fgc-row{font-size:33px}.fgc.x .fgc-jp{font-size:33px}',
+    '.fgc.x .fgc-res{margin-top:44px;padding:28px 32px 32px}.fgc.x .fgc-res h3{font-size:36px}.fgc.x .fgc-res p{font-size:44px;max-height:calc(44px * 1.42 * 6 + 2px)}',
+    '.fgc.x .fgc-chif{margin-top:26px}.fgc.x .fgc-chif b{font-size:56px}.fgc.x .fgc-chif i{font-size:26px}.fgc.x .fgc-chif>div{padding:20px 24px}',
+    '.fgc.x .fgc-bas{height:370px;padding-top:40px}.fgc.x .fgc-bas small{font-size:30px}.fgc.x .fgc-bas b{font-size:54px;margin-top:14px}'
   ].join("\n");
-  var SIZE = { post: [1080, 1440], story: [1080, 1920] };
+  var SIZE = { post: [1080, 1440], story: [1080, 1920], x: [1080, 2092] };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var parts = function (s) { return String(s || "").split(/\s*[,&/]\s*|\s+et\s+/).map(function (x) { return x.trim(); }).filter(Boolean); };
   var pad = function (d) { return String(d.n).padStart(Math.max(3, String(d.tot).length), "0"); };
@@ -105,7 +119,11 @@
     if (jpFini && d.tomesJP) c.push(["ja", d.tomesJP + (d.tomesJP > 1 ? " tomes" : " tome"), "Terminé" + (d.y1 ? " · " + d.y1 + (d.y2 && d.y2 !== d.y1 ? "-" + d.y2 : "") : "")]);
     if (frFini && d.tomesFR) c.push(["fr", d.tomesFR + (d.tomesFR > 1 ? " tomes" : " tome"), "Terminé" + (pub ? " · " + pub : "")]);
     else if (pub) c.push(["fr", pub, d.frDebut ? "Lancement · " + d.frDebut : "Édition française"]);
-    return c.length ? '<div class="fgc-chif">' + c.map(function (x) { return '<div><i class="fgc-dr fgc-' + x[0] + '"></i><span><b>' + esc(x[1]) + "</b><i>" + esc(x[2]) + "</i></span></div>"; }).join("") + "</div>" : "";
+    // Rangée des tomes (format X) : jusqu'à 9 tous visibles ; au-delà, les 8 premiers puis une case « +N ».
+    var TX = d.tomesX || [], nt = TX.length, vis = nt > 9 ? TX.slice(0, 8) : TX;
+    var strip = nt ? '<div class="fgc-tx"><h3 class="fgc-A">Les ' + nt + ' tomes</h3><div>' + vis.map(function (u, i) { return '<span><img src="' + esc(couv(u)) + '"><em>' + (i + 1) + '</em></span>'; }).join("") +
+      (nt > 9 ? '<span class="fgc-plus"><img src="' + esc(couv(TX[nt - 1])) + '"><strong>+' + (nt - 8) + '</strong></span>' : "") + "</div></div>" : "";
+    return (c.length ? '<div class="fgc-chif">' + c.map(function (x) { return '<div><i class="fgc-dr fgc-' + x[0] + '"></i><span><b>' + esc(x[1]) + "</b><i>" + esc(x[2]) + "</i></span></div>"; }).join("") + "</div>" : "") + strip;
   }
   // Types avec leur macron (Will, 25/11/2026) : Shōnen, Shōjo.
   var TYPES = { shonen: "Shōnen", shounen: "Shōnen", shojo: "Shōjo", shoujo: "Shōjo", seinen: "Seinen", josei: "Josei", kodomo: "Kodomo" };

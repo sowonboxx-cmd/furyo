@@ -393,6 +393,20 @@
     });
     return S;
   }
+  // Prépublication au format X plein écran (Will, 13/12/2026) : mêmes blocs sur fond rouge jusqu'en haut, logo sur le rouge,
+  // plus de magazines par image (pages remplies jusqu'à 1880 px), bas rouge sans texte.
+  function slidesPrepubX(D) {
+    var S = [], P = [], per = periode(D.du, D.au), cur = [], dispo = 0, LARG = 736;
+    var place = function (i) { return i === 0 ? 1880 - 410 - 60 : 1880 - 377 - 60; };
+    D.mags.forEach(function (g) { var h = hautMag(g, LARG); if (cur.length && (dispo - h - 22 < 0 || cur.length >= 6)) { P.push(cur); cur = []; } if (!cur.length) dispo = place(P.length); cur.push(g); dispo -= h + 22; });
+    if (cur.length) P.push(cur);
+    P.forEach(function (gs, i) {
+      var tt = i ? '<div class="lab"><i></i><span>Prépublication</span><b>連載</b><i></i></div><div class="t" style="margin-top:22px;font-size:100px;text-align:center;text-shadow:0 6px 30px rgba(60,0,10,.6)">La suite</div>' : tetePrepub(per);
+      S.push('<div class="hb x">' + pile(i, 2092) + HD + '<div style="position:absolute;left:60px;right:60px;top:186px;z-index:3">' + tt + '<div style="display:flex;flex-direction:column;gap:22px;margin-top:' + (i ? 40 : 46) + 'px">' +
+        gs.map(function (g) { return blocMag(g); }).join("") + "</div>" + (i === P.length - 1 ? '<div style="margin-top:30px">' + LEGENDE_PP + "</div>" : "") + "</div></div>");
+    });
+    return S;
+  }
   // Story : le même design que le post (Will, 25/11/2026) : pastille + titre toujours en haut, mêmes blocs, même taille ; ce qui ne tient pas est annoncé.
   function storyPrepub(D) {
     // Au moins 4 magazines (s'il y en a 4) : échelle réduite jusqu'à ce que 4 tiennent ; bas de la story descendu.
@@ -463,7 +477,7 @@
     v: 1, dec: dec,
     lundi: function (j) { var d = new Date(j + "T12:00:00Z"); return dec(j, -((d.getUTCDay() + 6) % 7)); },
     news: function (du, reg, avance) { return newsDonnees(du, reg).then(function (D) { var h = slidesNews(D); return tout(h, storyNews(D), avance).then(function (r) { r.infos = D; r.legende = legendeNews(D); return r; }); }); },
-    prepub: function (du, avance) { return prepubDonnees(du).then(function (D) { var h = slidesPrepub(D); return tout(h, storyPrepub(D), avance).then(function (r) { r.infos = D; r.legende = legendePrepub(D); return r; }); }); },
+    prepub: function (du, avance) { return prepubDonnees(du).then(function (D) { var h = slidesPrepub(D); return tout(h, storyPrepub(D), avance, slidesPrepubX(D)).then(function (r) { r.infos = D; r.legende = legendePrepub(D); return r; }); }); },
     mois: function (m, avance) { return moisDonnees(m).then(function (D) { var h = slidesSorties(D); return tout(h, storySorties(D), avance).then(function (r) { r.infos = D; r.legende = legendeMois(D); return r; }); }); },
     sorties: function (du, avance) { return sortiesDonnees(du).then(function (D) { var h = slidesSorties(D); return tout(h, storySorties(D), avance, slidesSortiesX(D)).then(function (r) { r.infos = D; r.legende = legendeSorties(D); return r; }); }); },
     couvNews: function (D, avance) { var h = slidesNews(D); return tout(h.slice(0, 1), storyNews(D), avance).then(function (r) { r.infos = D; return r; }); },
