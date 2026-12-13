@@ -1685,11 +1685,12 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
       var per = k === "mois" ? r.infos.per : r.infos.du.slice(8) * 1 + " – " + r.infos.au.slice(8) * 1 + " " + MA[+r.infos.au.slice(5, 7) - 1];
       var vide = k === "news" ? !r.infos.news.length : k === "sorties" || k === "mois" ? !r.infos.jp.length && !r.infos.fr.length : !r.infos.mags.length;
       modalCap = { tw: r.legende.x, ig: r.legende.ig, tk: "" };
-      var h = '<div class="mslab">Aperçu · ' + esc(per) + ' · ' + r.slides.length + ' image' + (r.slides.length > 1 ? "s" : "") + ' + story</div>';
+      // Libellés précis (Will, 13/12/2026) : « Post Instagram », « Story Instagram », « Post X ».
+      var h = '<div class="mslab">Post Instagram · ' + esc(per) + ' · ' + r.slides.length + ' image' + (r.slides.length > 1 ? "s" : "") + ' · puis la story Instagram (cadre jaune)</div>';
       if (vide) h += '<div class="note">Rien pour cette semaine pour l\'instant' + (k === "prepub" ? " (les chapitres arrivent au fil de la semaine)" : k === "sorties" || k === "mois" ? " : pas de sortie, rien à programmer" : "") + '.</div>';
-      h += '<div class="hbstrip">' + r.slides.map(function (u, i) { return '<img src="' + u + '" data-hbz="' + i + '" alt="Image ' + (i + 1) + '">'; }).join("") + '</div>';
+      h += '<div class="hbstrip">' + r.slides.map(function (u, i) { return '<img src="' + u + '" data-hbz="' + i + '" alt="Image ' + (i + 1) + '">'; }).join("") + (r.story ? '<img src="' + r.story + '" data-hbst alt="Story Instagram" title="Story Instagram" style="outline:3px solid #F2C14E;outline-offset:-3px">' : "") + '</div>';
       // Format X plein écran (Will, 13/12/2026) : images à part pour le post X, Instagram garde le 1080 × 1440.
-      if (r.slidesX) h += '<div class="mslab">Post X · format plein écran · ' + r.slidesX.length + ' image' + (r.slidesX.length > 1 ? "s" : "") + '</div><div class="hbstrip">' + r.slidesX.map(function (u, i) { return '<img src="' + u + '" data-hbzx="' + i + '" alt="Image X ' + (i + 1) + '">'; }).join("") + '</div>';
+      if (r.slidesX) h += '<div class="mslab">Post X · plein écran · ' + r.slidesX.length + ' image' + (r.slidesX.length > 1 ? "s" : "") + '</div><div class="hbstrip">' + r.slidesX.map(function (u, i) { return '<img src="' + u + '" data-hbzx="' + i + '" alt="Image X ' + (i + 1) + '">'; }).join("") + '</div>';
       if (k === "news" && r.infos.news.length) {
         var reg = r.reg || {};
         h += '<details class="hbed"><summary>Corriger les textes</summary><p class="hbaide">Une news = un seul passage surligné en jaune (copiez quelques mots du texte). « Au centre » : la couverture en grand sur la 1re image.</p>' + r.infos.news.map(function (n) {
@@ -1717,6 +1718,7 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     };
     box.onclick = function (ev) {
       var z = ev.target.closest("[data-hbz]"); if (z) { HEBDO[id].then(function (r) { lightboxSuite(r.slides, +z.dataset.hbz); }); return; }
+      var zs = ev.target.closest("[data-hbst]"); if (zs) { HEBDO[id].then(function (r) { lightboxSuite([r.story], 0); }); return; }
       var zx = ev.target.closest("[data-hbzx]"); if (zx) { HEBDO[id].then(function (r) { lightboxSuite(r.slidesX, +zx.dataset.hbzx); }); return; }
       var cp = ev.target.closest("[data-hbcp]"); if (cp) { var tx = cp.parentNode.querySelector("p").textContent; (navigator.clipboard ? navigator.clipboard.writeText(tx) : Promise.reject()).then(function () { cp.classList.add("ok"); setTimeout(function () { cp.classList.remove("ok"); }, 1200); }).catch(function () { alert("Copie impossible"); }); return; }
       var rem = ev.target.closest("[data-hbrem]"), maj = ev.target.closest("[data-hbmaj]"); if (!rem && !maj) return;
