@@ -105,6 +105,7 @@ Le titre reste le titre officiel (japonais romanisé, ou le titre français s'il
 | **BDGest — sorties manga** | https://www.bdgest.com/sorties_manga | **Calendrier des sorties manga FR** (parus récemment et à paraître), groupé par jour : éditeur, titre, n° de tome. Mois par mois avec `?DL=MM%2FAAAA` (ex. `?DL=11%2F2026`). Sert de **deuxième référence après le planning Manga News** pour repérer les sorties des séries suivies et les nouveautés qui pourraient intéresser Will. Ajouté à la demande de Will le 09/10/2026. Données uniquement, pas les images. | OK (lu le 09/10) |
 | **BDthèque** | https://www.bedetheque.com | **Couvertures VF quand l'éditeur ne les a plus** (séries anciennes, éditeurs disparus : Tokebi, Kabuto, Akuma, Paquet…). Exception validée par Will le 09/10/2026 ; méthode dans couvertures-officielles.md. Aussi utile pour vérifier le nombre de tomes parus d'une édition FR. | OK (pages et images) |
 | BubbleBD / PlaneteBD | https://www.bubblebd.com · https://www.planetebd.com | Secours si BDthèque n'a pas une couverture VF | OK |
+| Librairie Compagnie / Ludum / Mollat | https://www.librairie-compagnie.fr · https://www.ludum.fr · https://www.mollat.com | **Couvertures VF à paraître** que l'éditeur n'a pas encore mises en ligne (ex. Rappa T.03, Kazé). Chercher par ISBN. Ajouté par Will le 14/12/2026. Ces sites bloquent souvent la lecture automatique : si Claude n'y accède pas, le signaler à Will. | OK |
 | Manga Sanctuary | https://www.manga-sanctuary.com | Fins de séries et nouvelles séries du mois, fiches séries | OK |
 | Nautiljon | https://www.nautiljon.com | Actus, annonces de licences, fiches séries et tomes | OK |
 | Éditeurs FR | voir couvertures-officielles.md | Couvertures, fiches tomes, dates | selon l'éditeur |
@@ -156,4 +157,4 @@ Exemple : Hell Dogs, lancement annoncé par Iizuka Keita le 4 avril 2020 (https:
 
 ## Sources exclues
 
-Scantrad, sites pirates, comptes fans : jamais utilisés, jamais cités. Manga News, Amazon, Fnac et autres libraires : jamais pour les images (BDthèque, BubbleBD et PlaneteBD sont l'exception de secours pour les couvertures VF introuvables chez l'éditeur, validée par Will le 09/10/2026).
+Scantrad, sites pirates, comptes fans : jamais utilisés, jamais cités. Manga News, Amazon, Fnac et autres libraires : jamais pour les images (BDthèque, BubbleBD et PlaneteBD sont l'exception de secours pour les couvertures VF introuvables chez l'éditeur, validée par Will le 09/10/2026 ; Librairie Compagnie, Ludum et Mollat ajoutés le 14/12/2026 pour les VF à paraître).
