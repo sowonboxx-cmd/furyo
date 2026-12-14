@@ -25,7 +25,7 @@ if (!globalThis.__fgNotionRetry) {
 
 const OFFICIEL = "furyogang.com";
 const A_REDIRIGER = new Set(["furyo.pages.dev", "www.furyogang.com"]);
-const PRIVE = /^\/(admin|studio|profil|membres-fiche|hq|flashcard|lecture)(\/|$)/;
+const PRIVE = /^\/(admin|studio|profil|membres-fiche|hq|flashcard|lecture|ashita)(\/|$)/;
 
 export async function onRequest({ request, next, env }) {
   const url = new URL(request.url);

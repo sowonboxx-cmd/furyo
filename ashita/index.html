@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="referrer" content="no-referrer">
+<title>Accès privé · FuryoGang</title>
+<style>
+/* Page privée pour Ashita (Will, 14/12/2026) : contenu chiffré, ouvert seulement avec le code. Jamais référencée, liée nulle part. */
+@font-face{font-family:A;src:url(/fonts/Antonio.ttf)}@font-face{font-family:I;src:url(/fonts/Inter.ttf)}
+html,body{margin:0;background:#121214;color:#F2EFE9;font-family:I,system-ui,sans-serif}
+#porte{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+.box{width:100%;max-width:400px;text-align:center}
+.box img{height:34px;width:auto;margin:0 auto 34px;display:block}
+.box h1{font:700 40px/1 A,sans-serif;text-transform:uppercase;margin:0 0 10px}
+.box p{color:#B3AEA5;font-size:15px;line-height:1.5;margin:0 0 26px}
+.box form{display:flex;flex-direction:column;gap:12px}
+.box input{height:54px;border-radius:14px;border:1.5px solid #2C2C33;background:#1E1E23;color:#F2EFE9;font:600 18px I;text-align:center;letter-spacing:.12em;text-transform:uppercase}
+.box input:focus{outline:none;border-color:#F2C14E}
+.box button{height:54px;border:0;border-radius:27px;background:#F2EFE9;color:#121214;font:800 16px I;cursor:pointer}
+.box button[disabled]{opacity:.6}
+.err{color:#ff7a8f;font-size:14px;min-height:20px;margin-top:4px}
+.box small{display:block;margin-top:30px;color:#6f6b64;font-size:12.5px;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="porte"><div class="box">
+<img src="/img/social/logo-blanc.png" alt="FuryoGang">
+<h1>Accès privé</h1>
+<p>Cette page est confidentielle. Entrez le code qui vous a été transmis.</p>
+<form id="f"><input id="c" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code d’accès" aria-label="Code d’accès"><button id="b">Ouvrir</button><div class="err" id="e" role="alert"></div></form>
+<small>Document réservé à ses destinataires. Toute diffusion est interdite.</small>
+</div></div>
+<script>
+(function () {
+  var norm = function (c) { return String(c).toUpperCase().replace(/[^A-Z0-9]/g, ""); };
+  var b64 = function (s) { var r = atob(s), u = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) u[i] = r.charCodeAt(i); return u; };
+  var K = "fg-ashita";
+  function ouvrir(code, silencieux) {
+    var b = document.getElementById("b"), e = document.getElementById("e");
+    b.disabled = true; b.textContent = "Ouverture…"; e.textContent = "";
+    return fetch("/ashita/contenu.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+      var enc = new TextEncoder();
+      return crypto.subtle.importKey("raw", enc.encode(norm(code)), "PBKDF2", false, ["deriveKey"]).then(function (base) {
+        return crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(j.s), iterations: 250000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+      }).then(function (key) { return crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(j.i) }, key, b64(j.d)); });
+    }).then(function (buf) {
+      var p = JSON.parse(new TextDecoder().decode(buf));
+      try { localStorage.setItem(K, code); } catch (x) {}
+      var st = document.createElement("style"); st.textContent = p.css; document.head.appendChild(st);
+      document.title = "Pour Ashita · FuryoGang";
+      document.body.innerHTML = p.html; scrollTo(0, 0);
+    }).catch(function () {
+      try { localStorage.removeItem(K); } catch (x) {}
+      b.disabled = false; b.textContent = "Ouvrir";
+      if (!silencieux) e.textContent = "Code incorrect.";
+    });
+  }
+  document.getElementById("f").addEventListener("submit", function (ev) { ev.preventDefault(); var c = document.getElementById("c").value; if (norm(c)) ouvrir(c); });
+  var g = null; try { g = localStorage.getItem(K); } catch (x) {}
+  if (g) ouvrir(g, true);
+})();
+</script>
+</body>
+</html>
