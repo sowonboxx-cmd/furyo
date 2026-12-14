@@ -1251,11 +1251,16 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     var c = $("#calendrier .calstick"); if (c) scrollTo(0, Math.max(0, c.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--shh")) || 0)));
   }  // Arrivée sur le calendrier (Will, 25/11/2026) : on se cale sur « Cette semaine » et on y reste pendant que les données
   // et les couvertures arrivent (la page bouge en chargeant), jusqu'à ce que Will fasse défiler lui-même.
-  var ancreFin = 0;
-  function ancrer() {
-    if (calView !== "mois") { calVersAujourdhui(); return; }
-    var deja = ancreFin > Date.now(); ancreFin = Date.now() + 6000; if (deja) return;
-    var stop = function () { ancreFin = 0; ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (e) { removeEventListener(e, stop, true); }); };
+  // Bug du 14/12/2026 : en arrivant par l'icône calendrier (/hq/#calendrier), le navigateur faisait défiler jusqu'à l'ancre #calendrier
+  // à la fin du chargement des images (souvent après les 6 s d'ancrage) : on se retrouvait sur la première semaine du mois.
+  // Le navigateur ne restaure plus le défilement, et on se recale une dernière fois à la fin du chargement si Will n'a pas bougé.
+  var ancreFin = 0, ancreBouge = false;
+  try { history.scrollRestoration = "manual"; } catch (e) {}
+  addEventListener("load", function () { if (!ancreBouge && location.hash === "#calendrier") setTimeout(function () { if (!ancreBouge) { ancreFin = 0; ancrer(1500); } }, 50); });
+  function ancrer(duree) {
+    if (calView !== "mois") { calVersAujourdhui(); setTimeout(function () { if (!ancreBouge) calVersAujourdhui(); }, 400); return; }
+    var deja = ancreFin > Date.now(); ancreFin = Math.max(ancreFin, Date.now() + (duree || 6000)); if (deja) return;
+    var stop = function (ev) { if (ev && ev.type) ancreBouge = true; ancreFin = 0; ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (e) { removeEventListener(e, stop, true); }); };
     ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (e) { addEventListener(e, stop, true); });
     (function tic() { if (Date.now() > ancreFin) return stop(); var sec = $("#calendrier"); if (sec && sec.classList.contains("on")) calVersAujourdhui(); setTimeout(tic, 120); })();
   }
@@ -1511,6 +1516,8 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     r.setProperty("--shh", (sh && getComputedStyle(sh).position === "sticky" ? sh.offsetHeight : 0) + "px"); r.setProperty("--csh", (cs && getComputedStyle(cs).position === "sticky" ? cs.offsetHeight : 0) + "px"); }
   addEventListener("resize", calMesures); setTimeout(calMesures, 300);
   addEventListener("hashchange", function () { if (location.hash === "#calendrier") setTimeout(ancrer, 30); });
+  // Icône calendrier de l'en-tête alors qu'on est déjà sur le calendrier : pas de changement d'ancre, donc on se recale ici.
+  document.addEventListener("click", function (ev) { var l = ev.target.closest && ev.target.closest('a[href="/hq/#calendrier"]'); if (l && location.pathname === "/hq/" && location.hash === "#calendrier") { ev.preventDefault(); calCur = new Date(); jSel = null; renderView(); ancreBouge = false; ancreFin = 0; setTimeout(function () { ancrer(); }, 0); } });
   if (window.ResizeObserver) { var roC = new ResizeObserver(calMesures); [document.querySelector(".sh"), $("#calendrier .calstick")].forEach(function (x) { if (x) roC.observe(x); }); }
   // ---- Modal ----
   var host = document.createElement("div"); host.id = "calmodalhost"; document.body.appendChild(host);
