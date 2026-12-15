@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=7">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Interview · QG FuryoGang</title>
+<!-- QG > Interview (Will, 15/12/2026) : les questions des 100 premiers membres (et des Premium) pour l'interview de Ryū Itō.
+     Onglet Questions : par membre ou par groupe ; Will range les questions qui se ressemblent dans un même groupe et coche celles qu'il garde.
+     Onglet E-mail : aperçu, test sur sa propre adresse, puis envoi aux 100 premiers (Brevo, une seule fois par membre). -->
+<style>
+@font-face{font-family:A;src:url(/fonts/Antonio.ttf) format("truetype");font-weight:100 700}
+@font-face{font-family:I;src:url(/fonts/Inter.ttf) format("truetype");font-weight:100 900}
+:root{--bg:#0c0c0e;--c1:#141417;--c2:#1c1c21;--line:#2a2a30;--mut:#9a9aa2;--red:#BC002D;--gold:#F2B33D;--green:#4CC38A}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:#f3f3f5;font-family:I,system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:26px 16px 80px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}.top a{color:var(--mut);font:600 13px I;text-decoration:none}
+h1{font:700 52px/1 A;text-transform:uppercase;margin:8px 0 6px}h1 em{font-style:normal;color:var(--red)}
+.d{color:var(--mut);margin:0 0 18px;font-size:14px;line-height:1.55}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.st{background:var(--c1);border-radius:14px;padding:14px 16px}.st b{display:block;font:700 34px/1 A}.st span{font:600 12px I;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+.tabs{display:flex;gap:6px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;color:var(--mut);font:700 15px I;padding:12px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}.tabs button.on{color:#fff;border-color:var(--gold)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;background:var(--c1);border-radius:11px;padding:3px}.seg button{background:none;border:0;color:var(--mut);font:700 13px I;padding:8px 12px;border-radius:9px;cursor:pointer}.seg button.on{background:#fff;color:#111}
+.btn{border:0;border-radius:11px;padding:10px 15px;font:700 13.5px I;cursor:pointer;background:#fff;color:#111}.btn.s{background:var(--c2);color:#fff}.btn.r{background:var(--red);color:#fff}.btn[disabled]{opacity:.45;cursor:default}
+input.f{background:var(--c1);border:1px solid var(--line);color:#fff;border-radius:11px;padding:10px 12px;font:500 14px I;min-width:200px}
+.msg{font:600 13px I;color:var(--mut)}
+.blk{background:var(--c1);border-radius:16px;padding:16px 18px;margin-bottom:12px}
+.blk h3{margin:0 0 4px;font:700 22px/1.1 A;text-transform:uppercase;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.blk h3 small{font:600 12.5px I;color:var(--mut);text-transform:none}
+.q{display:grid;grid-template-columns:1fr auto;gap:10px 14px;padding:13px 0;border-top:1px solid var(--line);align-items:start}.q:first-of-type{border-top:0}
+.q p{margin:0;font-size:15px;line-height:1.5}.q .who{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font:600 12.5px I;color:var(--mut)}
+.q .act{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.q input{background:var(--c2);border:1px solid var(--line);color:#fff;border-radius:9px;padding:7px 10px;font:500 13px I;width:170px}
+.q.garde{box-shadow:inset 3px 0 0 var(--green);padding-left:12px}
+.pill{display:inline-flex;align-items:center;border-radius:20px;padding:3px 9px;font:800 10.5px I;letter-spacing:.07em;text-transform:uppercase}
+.pill.p{background:var(--gold);color:#000}.pill.c{background:#2c2c33;color:#fff}.pill.g{background:rgba(76,195,138,.15);color:var(--green)}
+.tg{background:var(--c2);border:1px solid var(--line);color:var(--mut);border-radius:9px;height:32px;padding:0 11px;font:700 12px I;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.tg svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.tg.on{background:var(--green);border-color:var(--green);color:#06210f}.tg.x:hover{color:#ff6b81;border-color:#ff6b81}
+.vide{color:var(--mut);font-size:14px}
+.mail{display:grid;grid-template-columns:1fr 360px;gap:16px;align-items:start}
+.prev{background:#e9e9ec;border-radius:14px;overflow:hidden}.prev iframe{width:100%;height:1080px;border:0;display:block;background:#e9e9ec}
+table.l{width:100%;border-collapse:collapse;font-size:13px}table.l td{padding:7px 4px;border-top:1px solid var(--line)}table.l td:last-child{text-align:right;color:var(--mut)}
+.ok{color:var(--green)}.ko{color:#ff6b81}
+@media (max-width:820px){.stats{grid-template-columns:repeat(2,1fr)}.mail{grid-template-columns:1fr}.q{grid-template-columns:1fr}.q .act{justify-content:flex-start}h1{font-size:40px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a href="/hq/">← Le QG</a><a href="/interview/ryu-ito/" target="_blank" rel="noopener">Voir le formulaire</a></div>
+  <h1>Interview · <em>Ryū Itō</em></h1>
+  <p class="d" id="etat">Chargement…</p>
+  <div class="stats"><div class="st"><b id="s-q">–</b><span>Questions</span></div><div class="st"><b id="s-m">–</b><span>Membres</span></div><div class="st"><b id="s-p">–</b><span>Premium</span></div><div class="st"><b id="s-g">–</b><span>Gardées</span></div></div>
+  <div class="tabs"><button class="on" data-t="q">Questions</button><button data-t="m">E-mail aux 100 premiers</button></div>
+
+  <section id="t-q">
+    <div class="bar">
+      <div class="seg" id="vue"><button class="on" data-v="membre">Par membre</button><button data-v="groupe">Par groupe</button><button data-v="garde">Gardées</button></div>
+      <input class="f" id="cherche" placeholder="Chercher un mot, un pseudo…">
+      <button class="btn s" id="cp">Copier (texte)</button><button class="btn s" id="csv">CSV</button><span class="msg" id="cpm"></span>
+    </div>
+    <p class="d" style="margin-top:-4px">Les Premium d'abord, puis les 100 premiers. Tape un nom de groupe sur les questions qui se ressemblent (ex. « Débuts », « Combats »), puis passe en vue « Par groupe » pour choisir celle que tu gardes.</p>
+    <datalist id="groupes"></datalist>
+    <div id="liste"></div>
+  </section>
+
+  <section id="t-m" hidden>
+    <div class="mail">
+      <div>
+        <div class="bar"><div class="seg" id="ver"><button class="on" data-v="cent">Version 100 premiers</button><button data-v="premium">Version Premium</button></div></div>
+        <div class="prev"><iframe id="ifr" title="Aperçu de l'e-mail"></iframe></div>
+      </div>
+      <div>
+        <div class="blk"><h3>Envoi</h3>
+          <p class="d" id="m-etat" style="margin:6px 0 14px">Chargement…</p>
+          <div class="bar" style="flex-direction:column;align-items:stretch">
+            <button class="btn s" id="test">M'envoyer un test</button>
+            <button class="btn s" id="testp">M'envoyer le test Premium</button>
+            <button class="btn r" id="go" disabled>Envoyer aux 100 premiers</button>
+          </div>
+          <p class="msg" id="m-msg"></p>
+        </div>
+        <div class="blk"><h3>Destinataires <small id="m-nb"></small></h3><table class="l" id="m-liste"></table></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+  var ID = "ryu-ito", $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var n3 = function (n) { return n ? String(n).padStart(3, "0") : ""; };
+  var OK_SVG = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', X_SVG = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  var D = null, VUE = "membre", Q = "";
+
+  // Onglets
+  document.querySelectorAll(".tabs button").forEach(function (b) { b.onclick = function () {
+    document.querySelectorAll(".tabs button").forEach(function (x) { x.classList.toggle("on", x === b); });
+    $("#t-q").hidden = b.dataset.t !== "q"; $("#t-m").hidden = b.dataset.t !== "m"; if (b.dataset.t === "m") mail();
+  }; });
+  $("#vue").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; VUE = b.dataset.v; [].forEach.call(this.children, function (x) { x.classList.toggle("on", x === b); }); rendre(); };
+  $("#cherche").oninput = function () { Q = this.value.trim().toLowerCase(); rendre(); };
+
+  function charger() { return fetch("/api/interview?id=" + ID, { credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (j) { D = j; rendre(); }); }
+  function qs() { return (D && D.tout) || []; }
+  function badge(q) { return q.prio >= 2 || q.premium ? '<span class="pill p">Premium</span>' : (q.num && q.num <= 100 ? '<span class="pill c">100 premiers</span>' : ""); }
+  function carte(q) {
+    return '<div class="q' + (q.garde ? " garde" : "") + '" data-k="' + esc(q.cle) + '"><div><p>' + esc(q.texte) + '</p><div class="who">' + badge(q) + "<span>" + esc(q.pseudo || "?") + (q.num ? " · n° " + n3(q.num) : "") + "</span>" + (q.groupe && VUE !== "groupe" ? '<span class="pill g">' + esc(q.groupe) + "</span>" : "") + "</div></div>" +
+      '<div class="act"><input list="groupes" placeholder="Groupe…" value="' + esc(q.groupe || "") + '" data-g><button class="tg' + (q.garde ? " on" : "") + '" data-garde>' + OK_SVG + (q.garde ? "Gardée" : "Garder") + '</button><button class="tg x" data-del title="Supprimer">' + X_SVG + "</button></div></div>";
+  }
+  function rendre() {
+    if (!D) return;
+    if (D.error || !D.tout) { $("#liste").innerHTML = '<p class="vide">' + esc(D.error || "Réservé aux admins : connecte-toi au back-office.") + "</p>"; return; }
+    var it = D.interview, t = qs();
+    $("#etat").innerHTML = (it.ouvert ? '<span class="ok">Questions ouvertes</span> jusqu’au ' + esc(it.finTexte) + " inclus." : '<span class="ko">Questions fermées.</span>') + " Réservé aux 100 premiers membres et aux Premium (les Premium passent en priorité).";
+    var membres = {}; t.forEach(function (q) { membres[q.m] = membres[q.m] || q; });
+    $("#s-q").textContent = t.length; $("#s-m").textContent = Object.keys(membres).length;
+    $("#s-p").textContent = Object.keys(membres).filter(function (m) { var q = membres[m]; return q.prio >= 2 || q.premium; }).length;
+    $("#s-g").textContent = t.filter(function (q) { return q.garde; }).length;
+    var gs = {}; t.forEach(function (q) { if (q.groupe) gs[q.groupe] = (gs[q.groupe] || 0) + 1; });
+    $("#groupes").innerHTML = Object.keys(gs).sort().map(function (g) { return '<option value="' + esc(g) + '">'; }).join("");
+    var f = t.filter(function (q) { return !Q || (q.texte + " " + q.pseudo + " " + (q.groupe || "")).toLowerCase().indexOf(Q) >= 0; });
+    var h = "";
+    if (!f.length) h = '<p class="vide">' + (t.length ? "Rien ne correspond." : "Aucune question pour l'instant.") + "</p>";
+    else if (VUE === "membre") {
+      var ordre = [], par = {}; f.forEach(function (q) { if (!par[q.m]) { par[q.m] = []; ordre.push(q.m); } par[q.m].push(q); });
+      h = ordre.map(function (m) { var a = par[m][0]; return '<div class="blk"><h3>' + esc(a.pseudo || "?") + (a.num ? " <small>n° " + n3(a.num) + "</small>" : "") + badge(a) + "</h3>" + par[m].map(carte).join("") + "</div>"; }).join("");
+    } else if (VUE === "groupe") {
+      var grp = {}; f.forEach(function (q) { var g = q.groupe || ""; (grp[g] = grp[g] || []).push(q); });
+      var noms = Object.keys(grp).filter(Boolean).sort(function (a, b) { return grp[b].length - grp[a].length || a.localeCompare(b); });
+      if (grp[""]) noms.push("");
+      h = noms.map(function (g) { return '<div class="blk"><h3>' + (g ? esc(g) : "Sans groupe") + " <small>" + grp[g].length + " question" + (grp[g].length > 1 ? "s" : "") + (grp[g].some(function (q) { return q.garde; }) ? " · une gardée" : "") + "</small></h3>" + grp[g].map(carte).join("") + "</div>"; }).join("");
+    } else {
+      var gd = f.filter(function (q) { return q.garde; });
+      h = gd.length ? '<div class="blk"><h3>Gardées pour l’interview <small>' + gd.length + "</small></h3>" + gd.map(carte).join("") + "</div>" : '<p class="vide">Aucune question gardée pour l’instant.</p>';
+    }
+    $("#liste").innerHTML = h;
+  }
+  function maj(cle, o) {
+    o.id = ID; o.cle = cle;
+    return fetch("/api/interview", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify(o) })
+      .then(function (r) { return r.json(); }).then(function (j) { if (j.error) throw new Error(j.error); var q = qs().find(function (x) { return x.cle === cle; }); if (q) Object.assign(q, j.question); rendre(); })
+      .catch(function (e) { alert(e.message || "Échec, réessaie"); });
+  }
+  $("#liste").addEventListener("click", function (e) {
+    var row = e.target.closest(".q"); if (!row) return; var cle = row.dataset.k;
+    if (e.target.closest("[data-garde]")) { var q = qs().find(function (x) { return x.cle === cle; }); maj(cle, { garde: !(q && q.garde) }); }
+    if (e.target.closest("[data-del]") && confirm("Supprimer cette question ?")) fetch("/api/interview?id=" + ID + "&q=" + encodeURIComponent(cle), { method: "DELETE", credentials: "same-origin" }).then(charger);
+  });
+  $("#liste").addEventListener("change", function (e) { var i = e.target.closest("[data-g]"); if (!i) return; var row = i.closest(".q"); maj(row.dataset.k, { groupe: i.value }); });
+  $("#liste").addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.matches("[data-g]")) e.target.blur(); });
+
+  // Exports : texte par groupe (ou par membre sans groupe), CSV complet.
+  $("#cp").onclick = function () {
+    var t = qs(), grp = {}; t.forEach(function (q) { var g = q.groupe || "Sans groupe"; (grp[g] = grp[g] || []).push(q); });
+    var txt = Object.keys(grp).sort(function (a, b) { return (a === "Sans groupe") - (b === "Sans groupe") || a.localeCompare(b); }).map(function (g) {
+      return "■ " + g + "\n" + grp[g].map(function (q) { return "  " + (q.garde ? "[GARDÉE] " : "") + q.texte + "  (" + (q.pseudo || "?") + (q.num ? ", n° " + n3(q.num) : "") + ((q.prio >= 2 || q.premium) ? ", Premium" : "") + ")"; }).join("\n");
+    }).join("\n\n");
+    navigator.clipboard.writeText(txt).then(function () { $("#cpm").textContent = "Copié : " + t.length + " questions"; });
+  };
+  $("#csv").onclick = function () {
+    var c = function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; };
+    var csv = "﻿Pseudo;N° membre;Statut;Groupe;Gardée;Question;Date\n" + qs().map(function (q) { return [q.pseudo, n3(q.num), (q.prio >= 2 || q.premium) ? "Premium" : "100 premiers", q.groupe || "", q.garde ? "oui" : "", q.texte, (q.le || "").slice(0, 10)].map(c).join(";"); }).join("\n");
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "questions-ryu-ito.csv"; a.click();
+  };
+
+  // ---- E-mail ----
+  var M = null, VER = "cent";
+  $("#ver").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; VER = b.dataset.v; [].forEach.call(this.children, function (x) { x.classList.toggle("on", x === b); }); $("#ifr").src = "/api/admin/interview-mail?id=" + ID + "&apercu=" + VER; };
+  function mail() {
+    if (!$("#ifr").src) $("#ifr").src = "/api/admin/interview-mail?id=" + ID + "&apercu=" + VER;
+    return fetch("/api/admin/interview-mail?id=" + ID, { credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (j) {
+      M = j; if (j.error) { $("#m-etat").textContent = j.error; return; }
+      var l = j.destinataires, avec = l.filter(function (d) { return d.email; }), reste = avec.filter(function (d) { return !d.envoye; });
+      $("#m-nb").textContent = l.length + " (" + l.filter(function (d) { return d.premium; }).length + " Premium)";
+      $("#m-etat").innerHTML = (j.brevo ? "" : '<span class="ko">Clé Brevo absente dans Cloudflare.</span> ') + "<b>" + avec.length + "</b> avec une adresse e-mail · <b>" + j.envoyes + "</b> déjà envoyé" + (j.envoyes > 1 ? "s" : "") + " · <b>" + reste.length + "</b> restant" + (reste.length > 1 ? "s" : "") + ". Envoie-toi un test d'abord.";
+      $("#go").disabled = !reste.length || !j.brevo; $("#go").textContent = reste.length ? "Envoyer aux " + reste.length + " restants" : "Tout est envoyé";
+      $("#m-liste").innerHTML = l.map(function (d) { return "<tr><td>" + (d.premium ? '<span class="pill p">Premium</span> ' : "") + esc(d.pseudo) + (d.num ? ' <span style="color:var(--mut)">n° ' + n3(d.num) + "</span>" : "") + "</td><td>" + (!d.email ? '<span class="ko">pas d’e-mail</span>' : d.envoye ? '<span class="ok">envoyé</span>' : "à envoyer") + "</td></tr>"; }).join("");
+    });
+  }
+  function post(o) { o.id = ID; return fetch("/api/admin/interview-mail", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify(o) }).then(function (r) { return r.json(); }); }
+  [["#test", false], ["#testp", true]].forEach(function (a) { $(a[0]).onclick = function () {
+    var b = this; b.disabled = true; $("#m-msg").textContent = "Envoi du test…";
+    post({ test: true, premium: a[1] }).then(function (j) { $("#m-msg").innerHTML = j.error ? '<span class="ko">' + esc(j.error) + "</span>" : '<span class="ok">Test envoyé à ' + esc(j.a) + ".</span>"; }).finally(function () { b.disabled = false; });
+  }; });
+  $("#go").onclick = function () {
+    var n = M ? M.destinataires.filter(function (d) { return d.email && !d.envoye; }).length : 0;
+    if (!n || !confirm("Envoyer l'e-mail à " + n + " membres maintenant ? Chacun ne le reçoit qu'une fois.")) return;
+    var b = this, total = 0; b.disabled = true;
+    (function tour() {
+      $("#m-msg").textContent = "Envoi… " + total + " / " + n;
+      post({ envoyer: true }).then(function (j) {
+        if (j.error) throw new Error(j.error);
+        total += j.envoyes;
+        if (j.erreurs && j.erreurs.length) { $("#m-msg").innerHTML = '<span class="ko">' + j.erreurs.length + " échec(s) : " + esc(j.erreurs[0].error) + "</span> · " + total + " envoyés"; return mail(); }
+        if (!j.fini && j.reste) return tour();
+        $("#m-msg").innerHTML = '<span class="ok">' + total + " e-mails envoyés.</span>"; return mail();
+      }).catch(function (e) { $("#m-msg").innerHTML = '<span class="ko">' + esc(e.message || "Erreur") + "</span>"; mail(); });
+    })();
+  };
+
+  charger().catch(function () { $("#liste").innerHTML = '<p class="vide">Indisponible pour le moment.</p>'; });
+})();
+</script>
+</body>
+</html>
