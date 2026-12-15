@@ -10,7 +10,7 @@
 // Un événement peut porter : imp (important), tirage (texte), visuels (liste d'URL), textes {ig,tw,tiktok}.
 import { json, isAdmin } from "../../../lib/admin.js";
 const CLE = "hq:calendrier";
-const SEED_V = 19; // bump → rejoue la migration des rendez-vous de départ (garde les ajouts de Will)
+const SEED_V = 20; // bump → rejoue la migration des rendez-vous de départ (garde les ajouts de Will)
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 // Textes prêts à publier pour le concours figurine (validés avec Will, 18/10).
@@ -61,6 +61,14 @@ const DEPART = {
       visuels: ["/img/annonce/100-premiers/post.jpg"],
       stories: ["/img/annonce/100-premiers/story.jpg"],
       textes: { ig: "", tw: "Plus que 3 places pour faire partie des 100 premiers membres du gang.\n\nLes 100 premiers auront droit à un concours qui leur est réservé : mangas et figurines à gagner.\n\nUne fois les 100 atteints, c'est fermé pour toujours. Le cercle des premiers, c'est maintenant ou jamais.", tiktok: "" },
+    },
+    // ATOM n°39 (Will, 15/12/2026) : prévente Ulule le 16/12 à 18 h, story Instagram (+ X si Will le garde), une heure avant.
+    {
+      id: "ev-atom-39", titre: "ATOM n°39 · prévente Ulule", type: "autre", date: "2026-12-16", imp: true, prog: true, heure: "17:00", postOff: true,
+      note: "Le magazine ATOM n°39 (spécial Leiji Matsumoto, 50 ans d'Albator) ouvre sa prévente sur Ulule mercredi 16 décembre à 18 h. Story Instagram à programmer avant 18 h ; ajouter le lien Ulule en sticker et mentionner le compte d'ATOM. Décocher X si on ne veut que la story.",
+      visuels: ["/img/annonce/atom-39/story.jpg"],
+      stories: ["/img/annonce/atom-39/story.jpg"],
+      textes: { ig: "", tw: "ATOM n°39 arrive : spécial Leiji Matsumoto, 50 ans d'Albator et de Galaxy Express 999\n\n▪️ Avec Rintaro, Thomas Bangalter, Alex Alice, Jérôme Alquié\n▪️ Souple 13 €, cartonnée 22 €, collector 25 € (350 ex.)\n▪️ Prévente sur Ulule ce soir à 18 h", tiktok: "" },
     },
     {
       id: "ev-concours", titre: "Concours figurine", type: "concours", date: "2026-10-21", imp: true,
