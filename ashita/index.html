@@ -50,12 +50,36 @@ html,body{margin:0;background:#121214;color:#F2EFE9;font-family:I,system-ui,sans
       try { localStorage.setItem(K, code); } catch (x) {}
       var st = document.createElement("style"); st.textContent = p.css; document.head.appendChild(st);
       document.title = "Pour Ashita · FuryoGang";
-      document.body.innerHTML = p.html; scrollTo(0, 0);
+      document.body.innerHTML = p.html; scrollTo(0, 0); galerie();
     }).catch(function () {
       try { localStorage.removeItem(K); } catch (x) {}
       b.disabled = false; b.textContent = "Ouvrir";
       if (!silencieux) e.textContent = "Code incorrect.";
     });
+  }
+  // Galerie : chaque capture s'ouvre en grand, on passe de l'une à l'autre (flèches, clavier, glisser).
+  function galerie() {
+    var imgs = [].filter.call(document.querySelectorAll("section img"), function (i) { return !i.closest(".nlv") && !i.closest(".top"); });
+    if (!imgs.length) return;
+    var st = document.createElement("style");
+    st.textContent = "section img{cursor:zoom-in}#gl{position:fixed;inset:0;z-index:80;background:rgba(8,8,10,.96);display:none;align-items:center;justify-content:center;touch-action:pan-y}#gl.on{display:flex}#gl img{max-width:94vw;max-height:84vh;width:auto;height:auto;object-fit:contain;border-radius:10px;cursor:default;user-select:none;-webkit-user-drag:none}#gl button{position:absolute;border:0;background:rgba(242,239,233,.12);color:#F2EFE9;width:52px;height:52px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center}#gl button:hover{background:rgba(242,239,233,.24)}#gl .gx{top:14px;right:14px}#gl .gp{left:14px;top:50%;margin-top:-26px}#gl .gn{right:14px;top:50%;margin-top:-26px}#gl .gc{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#B3AEA5;font:600 14px I,system-ui,sans-serif}#gl svg{width:22px;height:22px}@media (max-width:700px){#gl .gp,#gl .gn{top:auto;bottom:10px;margin:0}#gl .gp{left:16px}#gl .gn{right:16px}#gl img{max-height:78vh}}";
+    document.head.appendChild(st);
+    var sv = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>'; };
+    var g = document.createElement("div"); g.id = "gl";
+    g.innerHTML = '<img alt=""><button class="gx" aria-label="Fermer">' + sv("M6 6l12 12M18 6 6 18") + '</button><button class="gp" aria-label="Précédente">' + sv("M15 6l-6 6 6 6") + '</button><button class="gn" aria-label="Suivante">' + sv("M9 6l6 6-6 6") + '</button><div class="gc"></div>';
+    document.body.appendChild(g);
+    var gi = g.querySelector("img"), gc = g.querySelector(".gc"), k = 0;
+    function voir(i) { k = (i + imgs.length) % imgs.length; gi.src = imgs[k].currentSrc || imgs[k].src; gi.alt = imgs[k].alt || ""; gc.textContent = (k + 1) + " / " + imgs.length; }
+    function fermer() { g.classList.remove("on"); document.documentElement.style.overflow = ""; }
+    imgs.forEach(function (im, i) { im.addEventListener("click", function () { voir(i); g.classList.add("on"); document.documentElement.style.overflow = "hidden"; }); });
+    g.querySelector(".gx").onclick = fermer;
+    g.querySelector(".gp").onclick = function (e) { e.stopPropagation(); voir(k - 1); };
+    g.querySelector(".gn").onclick = function (e) { e.stopPropagation(); voir(k + 1); };
+    g.addEventListener("click", function (e) { if (e.target === g) fermer(); });
+    addEventListener("keydown", function (e) { if (!g.classList.contains("on")) return; if (e.key === "Escape") fermer(); if (e.key === "ArrowLeft") voir(k - 1); if (e.key === "ArrowRight") voir(k + 1); });
+    var x0 = null;
+    g.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    g.addEventListener("touchend", function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) voir(k + (dx < 0 ? 1 : -1)); x0 = null; });
   }
   document.getElementById("f").addEventListener("submit", function (ev) { ev.preventDefault(); var c = document.getElementById("c").value; if (norm(c)) ouvrir(c); });
   var g = null; try { g = localStorage.getItem(K); } catch (x) {}
