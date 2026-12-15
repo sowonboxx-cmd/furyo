@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Interview · QG FuryoGang</title>
-<!-- QG > Interview (Will, 15/12/2026) : les questions des 100 premiers membres (et des Premium) pour l'interview de Ryū Itō.
+<!-- QG > Interview (Will, 15/12/2026) : les questions des 100 premiers membres (Premium en priorité) pour l'interview de Ryū Itō.
      Onglet Questions : par membre ou par groupe ; Will range les questions qui se ressemblent dans un même groupe et coche celles qu'il garde.
      Onglet E-mail : aperçu, test sur sa propre adresse, puis envoi aux 100 premiers (Brevo, une seule fois par membre). -->
 <style>
@@ -105,7 +105,7 @@ table.l{width:100%;border-collapse:collapse;font-size:13px}table.l td{padding:7p
 
   function charger() { return fetch("/api/interview?id=" + ID, { credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (j) { D = j; rendre(); }); }
   function qs() { return (D && D.tout) || []; }
-  function badge(q) { return q.prio >= 2 || q.premium ? '<span class="pill p">Premium</span>' : (q.num && q.num <= 100 ? '<span class="pill c">100 premiers</span>' : ""); }
+  function badge(q) { return (q.num && q.num <= 100 ? '<span class="pill c">100 premiers</span>' : "") + (q.prio >= 2 || q.premium ? ' <span class="pill p">Premium</span>' : ""); }
   function carte(q) {
     return '<div class="q' + (q.garde ? " garde" : "") + '" data-k="' + esc(q.cle) + '"><div><p>' + esc(q.texte) + '</p><div class="who">' + badge(q) + "<span>" + esc(q.pseudo || "?") + (q.num ? " · n° " + n3(q.num) : "") + "</span>" + (q.groupe && VUE !== "groupe" ? '<span class="pill g">' + esc(q.groupe) + "</span>" : "") + "</div></div>" +
       '<div class="act"><input list="groupes" placeholder="Groupe…" value="' + esc(q.groupe || "") + '" data-g><button class="tg' + (q.garde ? " on" : "") + '" data-garde>' + OK_SVG + (q.garde ? "Gardée" : "Garder") + '</button><button class="tg x" data-del title="Supprimer">' + X_SVG + "</button></div></div>";
@@ -114,7 +114,7 @@ table.l{width:100%;border-collapse:collapse;font-size:13px}table.l td{padding:7p
     if (!D) return;
     if (D.error || !D.tout) { $("#liste").innerHTML = '<p class="vide">' + esc(D.error || "Réservé aux admins : connecte-toi au back-office.") + "</p>"; return; }
     var it = D.interview, t = qs();
-    $("#etat").innerHTML = (it.ouvert ? '<span class="ok">Questions ouvertes</span> jusqu’au ' + esc(it.finTexte) + " inclus." : '<span class="ko">Questions fermées.</span>') + " Réservé aux 100 premiers membres et aux Premium (les Premium passent en priorité).";
+    $("#etat").innerHTML = (it.ouvert ? '<span class="ok">Questions ouvertes</span> jusqu’au ' + esc(it.finTexte) + " inclus." : '<span class="ko">Questions fermées.</span>') + " Réservé aux 100 premiers membres (les Premium passent en priorité parmi eux).";
     var membres = {}; t.forEach(function (q) { membres[q.m] = membres[q.m] || q; });
     $("#s-q").textContent = t.length; $("#s-m").textContent = Object.keys(membres).length;
     $("#s-p").textContent = Object.keys(membres).filter(function (m) { var q = membres[m]; return q.prio >= 2 || q.premium; }).length;

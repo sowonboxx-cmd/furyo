@@ -1,6 +1,7 @@
 // /api/interview : questions des membres pour les interviews de mangakas (Will, 08/12/2026).
 // Première interview : Ryū Itō (King of Ants), publiée en janvier 2027.
-// Règles (Will, 15/12/2026) : réservé aux 100 premiers membres (n° 1 à 100) et aux Premium ; les Premium passent en priorité.
+// Règles (Will, 15/12/2026) : réservé aux 100 premiers membres (n° 1 à 100), et à eux seuls : c'est leur exclu.
+// Parmi eux, les Premium passent en priorité au moment du tri.
 // 3 questions au plus chacun, jusqu'au 3 janvier 2027 inclus. Will regroupe les questions proches dans QG > Interview
 // (/hq/interview/), en garde une sélection et cite le pseudo de leur auteur dans l'interview.
 //   GET  ?id=ryu-ito            → { interview, connecte, moi, mes, total }  (+ tout: [...] pour l'admin)
@@ -17,15 +18,15 @@ export const INTERVIEWS = {
 };
 const MAX = 3, PRIO = 100;
 export const estOuvert = it => !!it.ouvert && (!it.fin || Date.now() < Date.parse(it.fin));
-// Qui peut poser des questions : n° 1 à 100, Premium (priorité), admins. Lu dans Notion (numéro et Premium à jour).
+// Qui peut poser des questions : n° 1 à 100 (Premium en priorité), et les admins pour tester. Lu dans Notion (numéro et Premium à jour).
 export async function droits(u, env, adm) {
   const r = { num: (u && u.k) || null, cent: false, premium: false, admin: !!adm };
   if (u && u.m && env.NOTION_TOKEN) {
     try { const page = await lirePage(env.NOTION_TOKEN, String(u.m).replace(/-/g, "")); if (page) { r.num = numMembre(page.properties) || r.num; r.premium = premiumActif(page.properties); } } catch (e) {}
   }
   r.cent = !!(r.num && r.num <= PRIO);
-  r.autorise = r.cent || r.premium || r.admin;
-  r.rang = r.premium ? 2 : r.cent ? 1 : 0;
+  r.autorise = r.cent || r.admin;
+  r.rang = r.cent ? (r.premium ? 2 : 1) : 0;
   return r;
 }
 const vue = it => ({ ...it, ouvert: estOuvert(it) });
@@ -62,7 +63,7 @@ export async function onRequestPost({ request, env }) {
   const u = await membre(request, env);
   if (!u || !u.m) return json({ error: "Connectez-vous avec votre compte FuryoGang pour poser une question." }, 401);
   const d = await droits(u, env, await isAdmin(request, env));
-  if (!d.autorise) return json({ error: "Les questions sont réservées aux 100 premiers membres et aux Premium." }, 403);
+  if (!d.autorise) return json({ error: "Les questions sont réservées aux 100 premiers membres." }, 403);
   const texte = String(b.texte || "").replace(/\s+/g, " ").trim();
   if (texte.length < 10) return json({ error: "Question trop courte." }, 400);
   if (texte.length > 400) return json({ error: "400 caractères au plus." }, 400);
@@ -91,7 +92,7 @@ async function enregistrer(request, env, it, textes) {
   const u = await membre(request, env);
   if (!u || !u.m) return json({ error: "Connectez-vous avec votre compte FuryoGang pour poser vos questions." }, 401);
   const d = await droits(u, env, await isAdmin(request, env));
-  if (!d.autorise) return json({ error: "Les questions sont réservées aux 100 premiers membres et aux Premium." }, 403);
+  if (!d.autorise) return json({ error: "Les questions sont réservées aux 100 premiers membres." }, 403);
   const qs = textes.slice(0, MAX).map(t => String(t || "").replace(/\s+/g, " ").trim()).filter(Boolean);
   for (const t of qs) {
     if (t.length < 10) return json({ error: "Une question est trop courte (10 caractères minimum)." }, 400);

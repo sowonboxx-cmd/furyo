@@ -1,4 +1,4 @@
-// QG > Interview (Will, 15/12/2026) : e-mail d'invitation aux 100 premiers membres (et aux Premium) pour poser leurs questions.
+// QG > Interview (Will, 15/12/2026) : e-mail d'invitation aux 100 premiers membres (eux seuls) pour poser leurs questions.
 // Envoi par Brevo (secret BREVO_API_KEY, comme les remerciements Premium). Will déclenche lui-même l'envoi depuis /hq/interview/.
 //   GET  ?id=ryu-ito                 → { ok, destinataires:[{id,pseudo,num,premium,email:bool,envoye}], envoyes, apercu:{sujet,html} }
 //   GET  ?id=ryu-ito&apercu=premium  → la page HTML de l'e-mail (version Premium ou « cent ») pour l'aperçu
@@ -21,7 +21,7 @@ async function destinataires(env) {
   return rows.map(r => {
     const p = r.properties || {}, num = numMembre(p), premium = premiumActif(p);
     return { id: r.id.replace(/-/g, ""), pseudo: text(p["Pseudo"]) || "Membre", num, premium, email: (p["Email"] && p["Email"].email) || "" };
-  }).filter(d => (d.num && d.num <= 100) || d.premium)
+  }).filter(d => d.num && d.num <= 100)
     .sort((a, b) => (b.premium - a.premium) || ((a.num || 9999) - (b.num || 9999)));
 }
 
@@ -32,7 +32,7 @@ export function html(it, d) {
   const lien = SITE + "/interview/" + it.id + "/";
   const n = d.num ? String(d.num).padStart(3, "0") : "";
   const statut = d.premium
-    ? `<tr><td style="background:#F2B33D;border-radius:6px;padding:16px 20px"><p style="${N}margin:0;font-size:19px;font-weight:700;letter-spacing:.03em;color:#000;text-transform:uppercase">Tu es Premium : tes questions passent en premier</p><p style="${F}margin:6px 0 0;font-size:14px;line-height:1.5;color:#1d1d1f">Au moment du tri, les questions des membres Premium sont lues et choisies en priorité.</p></td></tr>`
+    ? `<tr><td style="background:#F2B33D;border-radius:6px;padding:16px 20px"><p style="${N}margin:0;font-size:19px;font-weight:700;letter-spacing:.03em;color:#000;text-transform:uppercase">Tu es Premium : tes questions passent en premier</p><p style="${F}margin:6px 0 0;font-size:14px;line-height:1.5;color:#1d1d1f">Tu fais partie des 100 premiers, et en plus tu es Premium : au moment du tri, tes questions sont lues et choisies en priorité.</p></td></tr>`
     : `<tr><td style="background:#16161a;border:1px solid #2c2c2f;border-radius:6px;padding:16px 20px"><p style="${N}margin:0;font-size:19px;font-weight:700;letter-spacing:.03em;color:#fff;text-transform:uppercase">Membre n° ${esc(n)} · les 100 premiers</p><p style="${F}margin:6px 0 0;font-size:14px;line-height:1.5;color:#9a9aa0">Tu étais là dès le début. Cette interview, c'est d'abord pour vous.</p></td></tr>`;
   const regle = (t, s) => `<tr><td width="34" valign="top" style="padding:10px 0"><span style="${N}display:inline-block;width:24px;height:24px;border-radius:12px;background:#BC002D;color:#fff;font-size:14px;font-weight:700;line-height:24px;text-align:center">✓</span></td><td style="${F}padding:10px 0;font-size:15px;line-height:1.5;color:#D8D8DC"><b style="color:#fff">${t}</b><br>${s}</td></tr>`;
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>${esc(sujet(it, d))}</title></head>
@@ -44,7 +44,7 @@ export function html(it, d) {
 <p style="${F}margin:0;font-size:12.5px;font-weight:800;letter-spacing:.16em;color:#F2B33D;text-transform:uppercase">Réservé aux 100 premiers membres</p>
 <p style="${N}margin:12px 0 0;font-size:38px;line-height:1.02;font-weight:700;color:#fff;text-transform:uppercase">Yo ${esc(d.pseudo)}, à toi de poser les questions</p>
 <p style="${F}margin:18px 0 0;font-size:16px;line-height:1.6;color:#D8D8DC">Pour la toute première interview FuryoGang, <b style="color:#fff">${esc(it.auteur)}</b> (${esc(it.jp)}), la dessinatrice de <b style="color:#fff">${esc(it.serie)}</b>, répond au gang.</p>
-<p style="${F}margin:14px 0 0;font-size:16px;line-height:1.6;color:#D8D8DC">Et ce n'est pas un journaliste qui pose les questions : c'est vous. Seuls les <b style="color:#fff">100 premiers membres</b> du site (et les Premium) y ont accès.</p>
+<p style="${F}margin:14px 0 0;font-size:16px;line-height:1.6;color:#D8D8DC">Et ce n'est pas un journaliste qui pose les questions : c'est vous. Seuls les <b style="color:#fff">100 premiers membres</b> du site y ont accès.</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:24px 0 0">${statut}</table>
 <p style="${N}margin:28px 0 4px;font-size:21px;font-weight:700;letter-spacing:.02em;color:#fff;text-transform:uppercase">Comment ça marche</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
@@ -57,14 +57,14 @@ ${regle("Ton pseudo dans l'interview", "On regroupe les questions qui se ressemb
 <p style="${F}margin:26px 0 4px;font-size:14px;line-height:1.5;color:#9a9aa0;text-align:center">Interview publiée sur le site en ${esc(it.sortie)}.</p>
 <p style="${N}margin:0 0 30px;font-size:18px;font-weight:700;letter-spacing:.04em;color:#fff;text-align:center;text-transform:uppercase">FuryoGang</p>
 </td></tr>
-<tr><td align="center" style="${F}background:#000;padding:20px 36px;font-size:12px;line-height:1.6;color:#6c6c72">Tu reçois cet e-mail parce que tu fais partie des 100 premiers membres de FuryoGang${d.premium ? " ou que tu es Premium" : ""}.<br><a href="${SITE}" style="color:#6c6c72">furyogang.com</a> · @FuryoGang</td></tr>
+<tr><td align="center" style="${F}background:#000;padding:20px 36px;font-size:12px;line-height:1.6;color:#6c6c72">Tu reçois cet e-mail parce que tu fais partie des 100 premiers membres de FuryoGang.<br><a href="${SITE}" style="color:#6c6c72">furyogang.com</a> · @FuryoGang</td></tr>
 </table></td></tr></table></body></html>`;
 }
 
 export function texte(it, d) {
   return [`Yo ${d.pseudo},`, "",
-    `Pour la toute première interview FuryoGang, ${it.auteur}, la dessinatrice de ${it.serie}, répond au gang. Et ce sont les 100 premiers membres (et les Premium) qui posent les questions.`,
-    d.premium ? "Tu es Premium : tes questions passent en premier au moment du tri." : (d.num ? `Tu es le membre n° ${String(d.num).padStart(3, "0")}, tu fais partie des 100 premiers.` : ""), "",
+    `Pour la toute première interview FuryoGang, ${it.auteur}, la dessinatrice de ${it.serie}, répond au gang. Et ce sont les 100 premiers membres qui posent les questions.`,
+    (d.num ? `Tu es le membre n° ${String(d.num).padStart(3, "0")}, tu fais partie des 100 premiers.` : "") + (d.premium ? " Et tu es Premium : tes questions passent en premier au moment du tri." : ""), "",
     "- 3 questions au plus, en français (on traduit en japonais)",
     `- jusqu'au ${it.finTexte || "3 janvier"} inclus, modifiables d'ici là`,
     "- les questions retenues sont signées de ton pseudo", "",
@@ -90,7 +90,7 @@ export async function onRequestGet({ request, env }) {
   if (!it) return json({ error: "interview inconnue" }, 404);
   const ap = url.searchParams.get("apercu");
   if (ap) {
-    const d = ap === "premium" ? { pseudo: "Pseudo", num: 142, premium: true } : { pseudo: "Pseudo", num: 37, premium: false };
+    const d = ap === "premium" ? { pseudo: "Pseudo", num: 42, premium: true } : { pseudo: "Pseudo", num: 37, premium: false };
     return new Response(html(it, d), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
   }
   const [liste, envois] = await Promise.all([destinataires(env), lireEnvois(env, it.id)]);
