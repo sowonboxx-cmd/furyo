@@ -39,7 +39,7 @@ export function html(it, d) {
 <body style="margin:0;padding:0;background:#e9e9ec">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e9e9ec"><tr><td align="center" style="padding:28px 12px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#0b0b0c;border-radius:6px;overflow:hidden">
-<tr><td><a href="${lien}"><img src="${SITE}/img/news/interview-ryu-ito/lien.jpg?v=2" width="600" alt="Première interview FuryoGang : ${esc(it.auteur)}" style="width:100%;height:auto;display:block;border:0"></a></td></tr>
+<tr><td><a href="${lien}"><img src="${SITE}/img/news/interview-ryu-ito/lien.jpg?v=3" width="600" alt="Première interview FuryoGang : ${esc(it.auteur)}" style="width:100%;height:auto;display:block;border:0"></a></td></tr>
 <tr><td style="padding:34px 36px 8px">
 <p style="${F}margin:0;font-size:12.5px;font-weight:800;letter-spacing:.16em;color:#F2B33D;text-transform:uppercase">Réservé aux 100 premiers membres</p>
 <p style="${N}margin:12px 0 0;font-size:38px;line-height:1.02;font-weight:700;color:#fff;text-transform:uppercase">Yo ${esc(d.pseudo)}, à toi de poser les questions</p>
@@ -49,7 +49,7 @@ export function html(it, d) {
 <p style="${N}margin:28px 0 4px;font-size:21px;font-weight:700;letter-spacing:.02em;color:#fff;text-transform:uppercase">Comment ça marche</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
 ${regle("3 questions au plus", "En français : on s'occupe de la traduction en japonais.")}
-${regle("Jusqu'au " + esc(it.finTexte || "3 janvier") + " inclus", "Tu peux revenir modifier tes questions d'ici là.")}
+${regle("Jusqu'au " + esc(it.finTexte || "21 décembre") + " inclus", "Tu peux revenir modifier tes questions d'ici là.")}
 ${regle("Ton pseudo dans l'interview", "On regroupe les questions qui se ressemblent, on fait une sélection, et chaque question retenue est signée de son auteur.")}
 </table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:28px 0 0"><tr><td align="center" style="background:#BC002D;border-radius:27px"><a href="${lien}" style="${F}display:block;padding:17px 0;color:#fff;font-size:16px;font-weight:800;text-decoration:none">Poser mes questions</a></td></tr></table>
@@ -66,7 +66,7 @@ export function texte(it, d) {
     `Pour la toute première interview FuryoGang, ${it.auteur}, la dessinatrice de ${it.serie}, répond au gang. Et ce sont les 100 premiers membres qui posent les questions.`,
     (d.num ? `Tu es le membre n° ${String(d.num).padStart(3, "0")}, tu fais partie des 100 premiers.` : "") + (d.premium ? " Et tu es Premium : tes questions passent en premier au moment du tri." : ""), "",
     "- 3 questions au plus, en français (on traduit en japonais)",
-    `- jusqu'au ${it.finTexte || "3 janvier"} inclus, modifiables d'ici là`,
+    `- jusqu'au ${it.finTexte || "21 décembre"} inclus, modifiables d'ici là`,
     "- les questions retenues sont signées de ton pseudo", "",
     `Poser mes questions : ${SITE}/interview/${it.id}/`, "", "FuryoGang · " + SITE].filter((x, i, a) => x !== "" || a[i - 1] !== "").join("\n");
 }

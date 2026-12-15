@@ -5,14 +5,14 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=7">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vos questions à Ryū Itō (King of Ants) · FuryoGang</title>
-<meta name="description" content="Première interview FuryoGang en janvier : Ryū Itō, l'autrice de King of Ants. Réservé aux 100 premiers membres, jusqu'au 3 janvier.">
+<meta name="description" content="Première interview FuryoGang en janvier : Ryū Itō, l'autrice de King of Ants. Réservé aux 100 premiers membres, jusqu'au 21 décembre.">
 <meta property="og:title" content="Vos questions à Ryū Itō (King of Ants)">
-<meta property="og:description" content="Première interview FuryoGang en janvier. Réservé aux 100 premiers membres, jusqu'au 3 janvier.">
+<meta property="og:description" content="Première interview FuryoGang en janvier. Réservé aux 100 premiers membres, jusqu'au 21 décembre.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@700;900&display=swap">
 <style>
-/* Formulaire de questions pour l'interview de Ryū Itō (Will, 08/12/2026). Réservé aux 100 premiers membres, eux seuls (Premium en priorité parmi eux), jusqu'au 3 janvier (Will, 15/12/2026). */
+/* Formulaire de questions pour l'interview de Ryū Itō (Will, 08/12/2026). Réservé aux 100 premiers membres, eux seuls (Premium en priorité parmi eux), jusqu'au 21 décembre (Will, 15/12/2026). */
 :root{--ink:#232326;--card:#000;--c2:#141416;--red:#BC002D;--gold:#F2B33D;--mut:rgba(255,255,255,.6);--line:rgba(255,255,255,.1)}
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -75,7 +75,7 @@ textarea:focus{outline:none;border-color:var(--gold)}
     <ul class="regles">
       <li><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg><b>Réservé aux 100 premiers</b>Seuls les membres n° 1 à 100 peuvent poser des questions : c'est leur exclu. Connexion avec le compte Google de l'inscription.</li>
       <li><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z"/></svg><b>Premium en priorité</b>Parmi les 100 premiers, les questions des membres Premium sont lues et choisies en premier.</li>
-      <li><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><b>3 questions, jusqu'au 3 janvier</b>Une par champ, en français : on traduit en japonais. Modifiables jusqu'au 3 janvier inclus.</li>
+      <li><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><b>3 questions, jusqu'au 21 décembre</b>Une par champ, en français : on traduit en japonais. Modifiables jusqu'au 21 décembre inclus.</li>
     </ul>
   </section>
 
@@ -110,7 +110,7 @@ textarea:focus{outline:none;border-color:var(--gold)}
       var h = '<div class="statut"><span>' + esc(m.pseudo || "Membre") + (m.num ? " · membre n° " + String(m.num).padStart(3, "0") : "") + "</span>" +
         (m.cent ? '<span class="pill m">100 premiers</span>' : '<span class="pill m">Admin</span>') + (m.cent && m.premium ? ' <span class="pill p">Premium · prioritaire</span>' : '') + "</div>";
       var champ = function (n) { var t = (mes[n] && mes[n].texte) || ""; return '<label class="ch"><span class="num">Question ' + (n + 1) + (n ? ' <i>facultative</i>' : '') + '</span><textarea data-n="' + n + '" maxlength="400" placeholder="' + ["Ta première question pour Ryū Itō", "Une deuxième question ?", "Et une troisième ?"][n] + '">' + esc(t) + '</textarea><span class="cpt" data-c="' + n + '">' + t.length + ' / 400</span></label>'; };
-      h += '<p class="vide" style="margin-bottom:16px">Jusqu\'à 3 questions, une par champ, en français : je les traduis en japonais. Tu peux revenir les modifier jusqu\'au ' + esc(D.interview.finTexte || "3 janvier") + ' inclus.</p>' + champ(0) + champ(1) + champ(2) +
+      h += '<p class="vide" style="margin-bottom:16px">Jusqu\'à 3 questions, une par champ, en français : je les traduis en japonais. Tu peux revenir les modifier jusqu\'au ' + esc(D.interview.finTexte || "21 décembre") + ' inclus.</p>' + champ(0) + champ(1) + champ(2) +
         '<div class="row"><span class="cpt">' + (mes.length ? mes.length + " question" + (mes.length > 1 ? "s" : "") + " enregistrée" + (mes.length > 1 ? "s" : "") : "Rien d'envoyé pour l'instant") + '</span><button class="btn b2" id="ok">' + (mes.length ? "Mettre à jour mes questions" : "Envoyer mes questions") + '</button></div><div class="msg" id="msg"></div>';
       c.innerHTML = h;
       var tas = c.querySelectorAll("textarea"), ok = $("#ok");

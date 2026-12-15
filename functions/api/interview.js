@@ -2,7 +2,7 @@
 // Première interview : Ryū Itō (King of Ants), publiée en janvier 2027.
 // Règles (Will, 15/12/2026) : réservé aux 100 premiers membres (n° 1 à 100), et à eux seuls : c'est leur exclu.
 // Parmi eux, les Premium passent en priorité au moment du tri.
-// 3 questions au plus chacun, jusqu'au 3 janvier 2027 inclus. Will regroupe les questions proches dans QG > Interview
+// 3 questions au plus chacun, jusqu'au lundi 21 décembre 2026 inclus (fermeture à minuit). Will regroupe les questions proches dans QG > Interview
 // (/hq/interview/), en garde une sélection et cite le pseudo de leur auteur dans l'interview.
 //   GET  ?id=ryu-ito            → { interview, connecte, moi, mes, total }  (+ tout: [...] pour l'admin)
 //   POST { id, texte }          → ajoute une question (membre connecté)
@@ -14,7 +14,7 @@ import { json, isAdmin } from "../../lib/admin.js";
 import { lirePage, premiumActif, numMembre } from "../../lib/membres.js";
 
 export const INTERVIEWS = {
-  "ryu-ito": { id: "ryu-ito", auteur: "Ryū Itō", jp: "伊藤龍", serie: "King of Ants", serieJp: "蟻の王", slug: "king-of-ants", sortie: "janvier 2027", ouvert: true, fin: "2027-01-04T00:00:00+01:00", finTexte: "3 janvier" },
+  "ryu-ito": { id: "ryu-ito", auteur: "Ryū Itō", jp: "伊藤龍", serie: "King of Ants", serieJp: "蟻の王", slug: "king-of-ants", sortie: "janvier 2027", ouvert: true, fin: "2026-12-22T00:00:00+01:00", finTexte: "21 décembre" },
 };
 const MAX = 3, PRIO = 100;
 export const estOuvert = it => !!it.ouvert && (!it.fin || Date.now() < Date.parse(it.fin));
