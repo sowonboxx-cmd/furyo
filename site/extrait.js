@@ -60,13 +60,13 @@
     // ~100 px à gauche et à droite (« EXTRAIT », compteur et crédits rognés). Tout le contenu reste entre 130 et 950 px.
     '.fx.st .fx-g{left:70px}.fx.st .fx-d{right:70px}.fx.st .fx-prog{left:70px;right:70px}',
     '.fx.st .fx-pg{width:940px;left:70px}', // page plus grande (Will, 05/12/2026 : trop petite à 820 px)
-    '.fx.st .fx-bas{padding:0 70px}',
+    '.fx.st .fx-bas{padding:0 140px}', // crédits dans la zone sûre 140–940 px (Will, 17/12/2026 : « Backstreet Girls » rogné à gauche)
     // Bas de la story : Instagram y pose le champ « Envoyer un message » (~220 px) ; l'adresse de l'image de fin remonte au-dessus (Will, 05/12/2026).
     '.fx.fx-fin.st .fx-fb{height:600px}',
     '.fx.fx-fin .fx-grille.fx-seul{display:flex;justify-content:center;left:0;right:0}.fx.fx-fin .fx-grille.fx-seul img{width:440px}.fx.fx-fin.st .fx-grille.fx-seul{left:0;right:0}.fx.fx-fin.st .fx-grille.fx-seul img{width:480px}',
     '.fx.fx-fin.st .fx-grille{left:130px;right:130px}.fx.fx-fin.st.n9 .fx-grille{left:130px;right:130px}.fx.fx-fin.st .fx-grille.fx-deux{left:140px;right:140px}'
     // Format X plein écran 1080 × 2092 (Will, 13/12/2026) : pages en grand, crédits sous la page sur le noir, fin remontée, 8 tomes + « +N ».
-    ,'.fx.x{height:2092px}',
+    ,'.fx.x{height:2092px}','.fx.st.x .fx-bas{padding:0 40px}',
     '.fx.x .fx-pg{top:285px;left:40px;width:1000px;height:1540px}',
     '.fx.x .fx-bas{top:1845px;bottom:auto;height:auto;padding:0 40px}',
     '.fx.fx-fin.x .fx-tt{top:200px}.fx.fx-fin.x.n9 .fx-tt{top:170px}.fx.fx-fin.x .fx-grille,.fx.fx-fin.x.n9 .fx-grille{top:450px;left:90px;right:90px}.fx.fx-fin.x .fx-fb{height:560px}',
@@ -146,7 +146,7 @@
         cr.style.top = Math.round((X ? 285 : 280) + hh + (X ? 18 : 14)) + "px"; cr.style.bottom = "auto"; cr.style.height = "auto";
         // Crédits réduits jusqu'à tenir dans la zone sûre (940 px).
         var lcr = function () { var r = document.createRange(); r.selectNodeContents(cr); return r.getBoundingClientRect().width; }, fc = 24;
-        while (fc > 14 && lcr() > 940) { fc -= 1; cr.style.fontSize = fc + "px"; }
+        while (fc > 14 && lcr() > (X ? 940 : 800)) { fc -= 1; cr.style.fontSize = fc + "px"; }
       }
       var essai = function (n, prev) {
         return htmlToImage.toJpeg(box.firstChild, opts).then(function (u) {
