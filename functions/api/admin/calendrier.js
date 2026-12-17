@@ -10,7 +10,7 @@
 // Un événement peut porter : imp (important), tirage (texte), visuels (liste d'URL), textes {ig,tw,tiktok}.
 import { json, isAdmin } from "../../../lib/admin.js";
 const CLE = "hq:calendrier";
-const SEED_V = 20; // bump → rejoue la migration des rendez-vous de départ (garde les ajouts de Will)
+const SEED_V = 21; // bump → rejoue la migration des rendez-vous de départ (garde les ajouts de Will)
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 // Textes prêts à publier pour le concours figurine (validés avec Will, 18/10).
@@ -61,6 +61,11 @@ const DEPART = {
       visuels: ["/img/annonce/100-premiers/post.jpg"],
       stories: ["/img/annonce/100-premiers/story.jpg"],
       textes: { ig: "", tw: "Plus que 3 places pour faire partie des 100 premiers membres du gang.\n\nLes 100 premiers auront droit à un concours qui leur est réservé : mangas et figurines à gagner.\n\nUne fois les 100 atteints, c'est fermé pour toujours. Le cercle des premiers, c'est maintenant ou jamais.", tiktok: "" },
+    },
+    // Rokudenashi BLUES ─Onikazura─ (Will, 17/12/2026) : chapitre 1 dans le Grand Jump n° 6 du 17/02/2027 ; rien ne fuitera avant, tout se joue le jour J.
+    {
+      id: "ev-onikazura-ch1", titre: "Rokudenashi BLUES ─Onikazura─ · chapitre 1", type: "autre", date: "2027-02-17", imp: true,
+      note: "Sortie du chapitre 1 de Rokudenashi BLUES ─Onikazura─ (ろくでなしBLUES ─鬼葛─) dans le Grand Jump n° 6, mercredi 17 février. Scénario Masanori Morita, dessin Yūki Yoshimoto (à la place de Boichi). Histoire : ce qui mène au combat entre Onizuka (roi de Shibuya) et Kasai (roi d'Ikebukuro), deux des Quatre Rois Célestes. Rien ne fuitera avant : tout se fait le jour même.\n\nÀ faire le 17 :\n1. Dès le matin, guetter les comptes X du Grand Jump (GrandJump) et de Masanori Morita (HITMANmorita), et la page du n° 6 sur le site du Grand Jump : couverture du magazine, page couleur, premières planches, éventuelle vidéo.\n2. Faire la news « Prépublication » (modèle Annonce ou prépub du jour) avec le visuel officiel du jour, et le post X, Instagram et story.\n3. Mettre à jour la fiche série : statut Japon « En cours », début de prépublication le 17/02/2027, magazine Grand Jump, premier visuel.\n4. Relayer le tweet de Morita s'il en poste un.\n5. Rappel France : Rokudenashi Blues et Rokudenashi Mini Blues sont chez Pika.\n\nNews d'annonce déjà publiée : celle du 15/12/2026 (Grand Jump + tweet de Morita).",
     },
     // ATOM n°39 (Will, 15/12/2026) : prévente Ulule le 16/12 à 18 h, story Instagram (+ X si Will le garde), une heure avant.
     {
