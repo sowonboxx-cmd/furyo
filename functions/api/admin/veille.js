@@ -6,7 +6,7 @@
 import { text, date, num, rel, list, queryAll, slugSerie } from "../../../lib/notion.js";
 import { handle } from "../../../lib/mentions.js";
 import { json, isAdmin } from "../../../lib/admin.js";
-const CLE_PPS = "https://furyogang.com/cache/admin/prepubstory-v2"; // cache de /api/admin/prepubstory (même clé)
+const CLE_PPS = "https://furyogang.com/cache/admin/prepubstory-v3"; // cache de /api/admin/prepubstory (même clé)
 import { CATEGORIES, categorie, categoriesDe, pays } from "../../../lib/categories.js";
 import { proposerCouvertures } from "../../../lib/couvprops.js";
 import { publierNewsIG } from "../../../lib/meta.js";
