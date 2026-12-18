@@ -15,6 +15,7 @@ const MAG_LINK = {
   "Monthly Shōnen Champion": "https://magazines.akitashoten.co.jp/m-champion",
   "Tonari no Young Jump": "https://tonarinoyj.jp/",
   "Comic Zenon": "https://comic-zenon.com/",
+  "Kurage Bunch": "https://kuragebunch.com/",
   "Big Comics": "https://bigcomics.jp/",
   "Goraku": "https://www.nihonbungeisha.co.jp/goraku2",
   "Manga One": "https://manga-one.com/",

@@ -26,7 +26,7 @@ Voir aussi « couvertures-officielles.md » pour les couvertures éditeur par é
 | Yanmaga Web | https://yanmaga.jp | Kodansha (Young Magazine) | À tester |
 | Comic Days | https://comic-days.com | Kodansha | À tester |
 | Ura Sunday | https://urasunday.com | Shogakukan (Ushijima…) | À tester |
-| Kurage Bunch | https://kuragebunch.com | Shinchosha | À tester |
+| Kurage Bunch | https://kuragebunch.com | Coamix / Shinchosha (Gokushufudō – La Voie du tablier) | **OK par flux RSS** (Will, 18/12/2026) : https://kuragebunch.com/rss/series/10834108156629370787 donne chaque chapitre avec sa date et son lien. Gokushufudō sort un vendredi, à peu près une fois par mois (14/08, 11/09, 09/10, 13/11, 27/11, 18/12/2026), gratuit à la sortie. Les autres plateformes du même moteur (Comic Days, Tonari no Young Jump, Comic Zenon…) ont le même genre de flux : /rss/series/<id>. |
 | Comic Zenon | https://comic-zenon.com | Coamix | À tester |
 | Tonari no Young Jump | https://tonarinoyj.jp | Shueisha | À tester |
 
