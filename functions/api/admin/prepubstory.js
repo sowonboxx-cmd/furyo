@@ -15,7 +15,7 @@ const jour = d => d.toLocaleDateString("sv", { timeZone: "Europe/Paris" });
 // (chapitres, séries, couvertures, une dizaine d'appels) est gardée en cache et renvoyée tout de suite, puis refaite
 // en arrière-plan si elle a plus de 2 minutes ; l'état des stories (file igq, dans le KV) est toujours lu en direct.
 // La Validation efface ce cache quand un chapitre change (veille.js).
-const CLE_PPS = "https://furyogang.com/cache/admin/prepubstory-v4";
+const CLE_PPS = "https://furyogang.com/cache/admin/prepubstory-v5";
 const FRAIS = 120;
 
 export async function onRequestGet({ request, env, waitUntil }) {
@@ -59,7 +59,8 @@ async function construire(env, k) {
     const ed = eds.map(e => ({ id: nid(e.id), serie: rel(e.properties["Série"])[0], jp: /japon/i.test(text(e.properties["Pays"])) }));
     const tomes = ed.length ? await queryAll(env.NOTION_TOKEN, { ...TOMES, body: { filter: { and: [
       { or: ed.slice(0, 100).map(e => ({ property: "Édition", relation: { contains: e.id } })) },
-      { property: "Date de sortie", date: { on_or_before: jour(new Date()) } }] } } }).catch(() => []) : [];
+      // Tome à paraître compris dès que sa couverture est connue (Will, 18/12/2026 : Matsuoka T.05 du 25/12 plutôt que le T.04).
+      { property: "Date de sortie", date: { on_or_before: jour(new Date(Date.now() + 60 * 864e5)) } }] } } }).catch(() => []) : [];
     const best = {};
     for (const t of tomes) {
       const e = ed.find(x => x.id === rel(t.properties["Édition"])[0]); if (!e) continue;
