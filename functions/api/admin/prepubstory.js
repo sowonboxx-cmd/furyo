@@ -73,7 +73,9 @@ async function construire(env, k) {
     const p = r.properties, sid = rel(p["Série"])[0], s = series[sid] || {};
     const id = nid(r.id);
     return { id, serie: s.t || text(p["Titre au sommaire"]) || text(p["Entrée"]).split(" · ")[0], slug: s.slug || "", magazine: text(p["Magazine"]), numero: text(p["Numéro"]),
-      chapitre: num(p["Chapitre"]), date: date(p["Date de sortie"]), statut: text(p["Statut"]), avant: list(p["Mise en avant"]), cover: s.cover || "", tome: s.tome,
+      chapitre: num(p["Chapitre"]), date: date(p["Date de sortie"]), statut: text(p["Statut"]), avant: list(p["Mise en avant"]),
+      // Série sans tome (spin-offs Baki, 18/12/2026) : couverture du numéro en dernier recours, jamais de case vide.
+      cover: s.cover || text(p["Couverture du numéro"]) || "", tome: s.cover ? s.tome : null,
       // Will, 23/11/2026 : page couleur / couverture du prochain tome à la place du dernier tome, et une ligne d'info sous le titre.
       visuel: (p["Visuel story"] && p["Visuel story"].url) || "", sousTitre: text(p["Sous-titre story"]) };
   }));
