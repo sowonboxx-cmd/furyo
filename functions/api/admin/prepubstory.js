@@ -15,7 +15,7 @@ const jour = d => d.toLocaleDateString("sv", { timeZone: "Europe/Paris" });
 // (chapitres, séries, couvertures, une dizaine d'appels) est gardée en cache et renvoyée tout de suite, puis refaite
 // en arrière-plan si elle a plus de 2 minutes ; l'état des stories (file igq, dans le KV) est toujours lu en direct.
 // La Validation efface ce cache quand un chapitre change (veille.js).
-const CLE_PPS = "https://furyogang.com/cache/admin/prepubstory-v3";
+const CLE_PPS = "https://furyogang.com/cache/admin/prepubstory-v4";
 const FRAIS = 120;
 
 export async function onRequestGet({ request, env, waitUntil }) {
@@ -74,8 +74,8 @@ async function construire(env, k) {
     const id = nid(r.id);
     return { id, serie: s.t || text(p["Titre au sommaire"]) || text(p["Entrée"]).split(" · ")[0], slug: s.slug || "", magazine: text(p["Magazine"]), numero: text(p["Numéro"]),
       chapitre: num(p["Chapitre"]), date: date(p["Date de sortie"]), statut: text(p["Statut"]), avant: list(p["Mise en avant"]),
-      // Série sans tome (spin-offs Baki, 18/12/2026) : couverture du numéro en dernier recours, jamais de case vide.
-      cover: s.cover || text(p["Couverture du numéro"]) || "", tome: s.cover ? s.tome : null,
+      // Jamais la couverture d'un numéro du magazine (Will, 18/12/2026) : série sans tome -> « Couverture T1 » de la fiche série.
+      cover: s.cover || "", tome: s.tome,
       // Will, 23/11/2026 : page couleur / couverture du prochain tome à la place du dernier tome, et une ligne d'info sous le titre.
       visuel: (p["Visuel story"] && p["Visuel story"].url) || "", sousTitre: text(p["Sous-titre story"]) };
   }));
