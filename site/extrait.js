@@ -152,8 +152,20 @@
         im.onerror = function () { if (++n > 3 || !src0) return ok(); setTimeout(function () { im.src = src0 + (src0.indexOf("?") < 0 ? "?" : "&") + "r=" + n + Date.now(); }, 300 * n); };
       });
     });
+    // Images intégrées à l'avance en data URL (Will, 19/12/2026 : tomes absents de l'image de fin de Yankee of the Dead,
+    // couvertures lourdes pas encore arrivées quand html-to-image les recopiait, surtout sous Safari). 3 essais par image.
+    var integrer = function (im) {
+      var src = im.getAttribute("src") || ""; if (!src || /^data:/.test(src)) return Promise.resolve();
+      var essai = function (n) {
+        return fetch(src, { credentials: "same-origin" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
+          .then(function (bl) { return new Promise(function (ok, ko) { var fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.onerror = ko; fr.readAsDataURL(bl); }); })
+          .then(function (du) { return new Promise(function (ok) { im.onload = ok; im.onerror = ok; im.src = du; if (im.complete) ok(); }); })
+          .catch(function (e) { if (n >= 3) throw new Error("Image impossible à charger pour le visuel (" + src.slice(0, 80) + "), réessayez."); return new Promise(function (ok) { setTimeout(ok, 600 * n); }).then(function () { return essai(n + 1); }); });
+      };
+      return essai(1);
+    };
     var opts = { width: 1080, height: h, pixelRatio: 1, quality: .92, fontEmbedCSS: fcss, cacheBust: false, includeQueryParams: true, backgroundColor: "#000" };
-    return Promise.all(imgs).then(function () {
+    return Promise.all(imgs).then(function () { return Promise.all([].map.call(box.querySelectorAll("img"), integrer)); }).then(function () {
       // Story : crédits collés sous la page, quelle que soit sa forme (Will, 26/11/2026).
       var pg = box.querySelector(".fx.st .fx-pg"), cr = box.querySelector(".fx.st .fx-bas");
       if (pg && cr && pg.naturalWidth) {
