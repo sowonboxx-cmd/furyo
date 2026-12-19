@@ -217,7 +217,7 @@ h1{font:700 64px/.92 "FGAntonio";text-transform:uppercase;margin:0 0 6px}
 .btn.r{background:var(--blue)}
 /* ===== Calendrier éditorial : dashboard (Will, 19/10/2026) ===== */
 /* calendrier en plein écran, exceptionnel au QG */
-.sec#calendrier{width:100vw;max-width:100vw;position:relative;left:50%;right:50%;margin-left:-50vw;margin-right:-50vw;padding:0 clamp(16px,3vw,40px)}
+.sec#calendrier{width:calc(100vw - var(--sbw,0px));max-width:calc(100vw - var(--sbw,0px));position:relative;left:50%;right:50%;margin-left:calc(-50vw + var(--sbw,0px) / 2);margin-right:calc(-50vw + var(--sbw,0px) / 2);padding:0 clamp(16px,3vw,40px)}
 .calhdr{display:flex;align-items:center;gap:14px;margin-bottom:14px}
 .calhdr h1{margin:0}
 .calhdr .btn{font:700 12.5px "FGInter"}
@@ -266,7 +266,7 @@ h1{font:700 64px/.92 "FGAntonio";text-transform:uppercase;margin:0 0 6px}
 /* Mois (Will, 25/11/2026) : chaque semaine comme la vue Semaine, toutes les cartes ouvertes, les semaines l'une sous l'autre. */
 .mwks{display:flex;flex-direction:column;gap:14px}
 .mwk{scroll-margin-top:calc(var(--shh,0px) + var(--csh,140px) + 10px)}
-.mwk.wk{overflow:visible}.mwk.wk .wcol{flex:1 1 0;min-width:0;min-height:190px}
+.mwk.wk{overflow-x:auto;overflow-y:visible;scrollbar-width:thin;scrollbar-color:#3a3a40 transparent}.mwk.wk .wcol{flex:1 1 0;min-width:0;min-height:190px}
 .mwk .rcard .ri .t,.mwk .wcard .t{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* Semaine en cours encadrée + « Cette semaine », jour même avec un liseré fin (Will, 25/11/2026). */
 .igthl{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -1509,7 +1509,7 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     if (mob && calView !== "semaine" && calView !== "jours") calView = "jours";
     $("#caltitre").textContent = titreVue();
     var R = { jours: renderJours, mois: renderMois, semaine: renderSemaine, kanban: renderKanban, gantt: renderGantt };
-    $("#calview").innerHTML = (R[calView] || renderMois)();
+    $("#calview").innerHTML = (R[calView] || renderMois)(); if (window.calCaler) window.calCaler();
     majAPub();
     // Mobile : on centre le défilement sur le jour d'aujourd'hui.
     // Semaine (mobile et ordinateur) : si les 7 jours ne tiennent pas, aujourd'hui s'affiche tout à gauche (les jours passés restent accessibles en glissant).
@@ -2236,6 +2236,15 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     document.addEventListener("click", function (ev) { if (d.hidden) return; var w = $(c[2]); if (ev.composedPath().indexOf(w) < 0 && document.contains(ev.target)) fermer(); });
     document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") fermer(); });
   });
+  // Largeur de la barre de défilement (Mac « toujours afficher ») : 100vw la compte, le calendrier débordait à droite (Will, 19/12/2026).
+  // Calendrier pleine largeur calé au pixel sur la zone visible (sans barre de défilement), quel que soit le parent.
+  (function () { var f = function () {
+    document.documentElement.style.setProperty("--sbw", Math.max(0, innerWidth - document.documentElement.clientWidth) + "px");
+    var s = document.querySelector(".sec#calendrier"); if (!s || !s.parentElement) return;
+    var W = document.documentElement.clientWidth;
+    s.style.left = "auto"; s.style.right = "auto"; s.style.marginLeft = "0px"; s.style.marginRight = "0px"; s.style.width = s.style.maxWidth = W + "px";
+    var pl = s.getBoundingClientRect().left + (window.scrollX || 0); s.style.marginLeft = -Math.round(pl) + "px";
+  }; window.calCaler = f; f(); addEventListener("resize", f); addEventListener("load", f); addEventListener("hashchange", function () { setTimeout(f, 50); }); })();
   function calRedessiner() { var wk = $("#calview .wk"), sl = wk ? wk.scrollLeft : null, y = scrollY; renderView(); if (sl != null) { var w2 = $("#calview .wk"); if (w2) w2.scrollLeft = sl; } scrollTo(0, y); }
   // Téléphone (Will, 01/12/2026 : fiche CROWS et news absentes sur le téléphone) : un onglet laissé ouvert gardait le calendrier
   // de la veille. On recharge quand on revient sur l'onglet (plus de 2 min après), et on signale si la mise à jour échoue.
