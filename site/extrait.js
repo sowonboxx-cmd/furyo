@@ -190,8 +190,29 @@
       }
       // Image noire au milieu (Will, 19/12/2026 : fiche Yankee of the Dead, pages d'extrait et tomes noirs sur X) :
       // deux rendus noirs de même poids passaient pour « stables ». Un rendu noir est refait, avec une attente plus longue.
+      // Page dessinée au canevas par-dessus le rendu (Will, 19/12/2026 : sous Safari, html-to-image étirait la page
+      // et en coupait les coins, même sans object-fit). Le rendu HTML laisse la place vide, le canevas pose la page entière.
+      var pages = [].map.call(box.querySelectorAll(".fx-pg"), function (im) {
+        if (!im.naturalWidth) return null;
+        var r = { im: im, x: im.offsetLeft, y: im.offsetTop, w: im.offsetWidth, h: im.offsetHeight };
+        im.style.visibility = "hidden"; return r;
+      }).filter(Boolean);
+      var poser = function (u) {
+        if (!pages.length) return Promise.resolve(u);
+        return new Promise(function (ok) {
+          var base = new Image(); base.onload = function () {
+            try {
+              var c = document.createElement("canvas"); c.width = 1080; c.height = h; var x = c.getContext("2d");
+              x.drawImage(base, 0, 0, 1080, h);
+              pages.forEach(function (p) { x.drawImage(p.im, p.x, p.y, p.w, p.h); });
+              ok(c.toDataURL("image/jpeg", .92));
+            } catch (e) { ok(u); }
+          };
+          base.onerror = function () { ok(u); }; base.src = u;
+        });
+      };
       var essai = function (n, prev) {
-        return htmlToImage.toJpeg(box.firstChild, opts).then(function (u) {
+        return htmlToImage.toJpeg(box.firstChild, opts).then(poser).then(function (u) {
           return noire(u, h).then(function (nr) {
             if (nr && n < 8) return new Promise(function (ok) { setTimeout(ok, 400 * n); }).then(function () { return essai(n + 1, null); });
             if (nr) throw new Error("Image d'extrait restée noire (page ou couverture qui ne charge pas) : rien n'est programmé, réessayez.");
