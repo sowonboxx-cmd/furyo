@@ -116,6 +116,21 @@
       '<div class="fx-tt"><h2>' + esc(d.titre) + "</h2>" + jp + "</div>" + corps +
       '<div class="fx-fb"><img src="/img/social/logo-blanc.png" alt=""><small>La fiche complète</small><b>furyogang.com<em>/series/' + esc(d.slug) + "</em></b></div></div>";
   }
+  // Le milieu de l'image (là où sont la page ou les tomes) est-il presque noir ?
+  function noire(u, h) {
+    return new Promise(function (ok) {
+      var im = new Image(); im.onload = function () {
+        try {
+          var w = 54, hh = Math.round(h / 20), c = document.createElement("canvas"); c.width = w; c.height = hh;
+          var x = c.getContext("2d"); x.drawImage(im, 0, 0, w, hh);
+          var y0 = Math.round(hh * .25), d = x.getImageData(4, y0, w - 8, Math.round(hh * .5)).data, t = 0;
+          for (var i = 0; i < d.length; i += 4) t += d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11;
+          ok(t / (d.length / 4) < 10);
+        } catch (e) { ok(false); }
+      };
+      im.onerror = function () { ok(false); }; im.src = u;
+    });
+  }
   function charger(src) { return new Promise(function (ok, ko) { var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
   function rendre(html, fcss, h) {
     h = h || 1440;
@@ -148,10 +163,16 @@
         var lcr = function () { var r = document.createRange(); r.selectNodeContents(cr); return r.getBoundingClientRect().width; }, fc = 24;
         while (fc > 14 && lcr() > (X ? 940 : 800)) { fc -= 1; cr.style.fontSize = fc + "px"; }
       }
+      // Image noire au milieu (Will, 19/12/2026 : fiche Yankee of the Dead, pages d'extrait et tomes noirs sur X) :
+      // deux rendus noirs de même poids passaient pour « stables ». Un rendu noir est refait, avec une attente plus longue.
       var essai = function (n, prev) {
         return htmlToImage.toJpeg(box.firstChild, opts).then(function (u) {
-          if (n >= 4 || (prev && Math.abs(u.length - prev.length) < 400 && n >= 2)) return u;
-          return new Promise(function (ok) { setTimeout(ok, 150); }).then(function () { return essai(n + 1, u); });
+          return noire(u, h).then(function (nr) {
+            if (nr && n < 8) return new Promise(function (ok) { setTimeout(ok, 400 * n); }).then(function () { return essai(n + 1, null); });
+            if (nr) throw new Error("Image d'extrait restée noire (page ou couverture qui ne charge pas) : rien n'est programmé, réessayez.");
+            if (n >= 4 || (prev && Math.abs(u.length - prev.length) < 400 && n >= 2)) return u;
+            return new Promise(function (ok) { setTimeout(ok, 150); }).then(function () { return essai(n + 1, u); });
+          });
         });
       };
       var g = box.querySelector(".fx-g"), dd = box.querySelector(".fx-d"), st = !!box.querySelector(".fx.st");
