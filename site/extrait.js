@@ -165,7 +165,20 @@
       return essai(1);
     };
     var opts = { width: 1080, height: h, pixelRatio: 1, quality: .92, fontEmbedCSS: fcss, cacheBust: false, includeQueryParams: true, backgroundColor: "#000" };
+    // Page posée à la main, sans object-fit (Will, 19/12/2026 : pages coupées sur X et Instagram — Safari ignore object-fit
+    // dans le rendu html-to-image et étire ou rogne l'image). Taille « contain » calculée, centrée (en haut en story et X).
+    var caler = function () {
+      [].forEach.call(box.querySelectorAll(".fx-pg"), function (im) {
+        if (!im.naturalWidth) return;
+        var L = im.offsetLeft, T = im.offsetTop, W = im.offsetWidth, H = im.offsetHeight, r = im.naturalWidth / im.naturalHeight;
+        var w = W, hh = W / r; if (hh > H) { hh = H; w = H * r; }
+        var haut = !!box.querySelector(".fx.st");
+        im.style.objectFit = "fill"; im.style.left = Math.round(L + (W - w) / 2) + "px"; im.style.top = Math.round(T + (haut ? 0 : (H - hh) / 2)) + "px";
+        im.style.width = Math.round(w) + "px"; im.style.height = Math.round(hh) + "px";
+      });
+    };
     return Promise.all(imgs).then(function () { return Promise.all([].map.call(box.querySelectorAll("img"), integrer)); }).then(function () {
+      caler();
       // Story : crédits collés sous la page, quelle que soit sa forme (Will, 26/11/2026).
       var pg = box.querySelector(".fx.st .fx-pg"), cr = box.querySelector(".fx.st .fx-bas");
       if (pg && cr && pg.naturalWidth) {
