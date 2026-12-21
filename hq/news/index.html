@@ -215,8 +215,8 @@ img{display:block}a{color:inherit}button{font-family:inherit;cursor:pointer}
   var imgSite = function () { var m = [D.image, N.imageChoisie].filter(Boolean)[0]; if (N && (N.cat === "extrait" || N.cat2 === "extrait")) return m || carteNews(); return m || N.image || couvSoc(); };
   var accroche = function () { return D.accroche != null ? D.accroche : (N.accroche || ""); };
   // Heure par défaut : l'heure pleine suivante, heure de Paris (Will, 21/12/2026 : 12 h 01 → 13:00, et non toujours 13:00).
-  var hSuiv = function () { var h = +new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", hour12: false }).format(new Date()); return String(Math.min(h + 1, 23)).padStart(2, "0") + ":00"; };
-  var heure = function () { return D.heure || hSuiv(); };
+  var hSuiv = function () { var h = parseInt(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date()), 10); if (isNaN(h)) h = new Date().getHours(); return String(Math.min(h + 1, 23)).padStart(2, "0") + ":00"; };
+  var heure = function () { return D.heure && !/NaN/.test(D.heure) ? D.heure : hSuiv(); };
   // Date par défaut : aujourd'hui (Will, 24/11/2026 : il programme le plus souvent pour le jour même).
   var auj = function () { return new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(new Date()); };
   var demain = function () { var d = new Date(Date.now() + 864e5); return new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(d); };
