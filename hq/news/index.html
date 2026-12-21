@@ -401,11 +401,11 @@ img{display:block}a{color:inherit}button{font-family:inherit;cursor:pointer}
     if (XQ && !XQ.ignore) { var hq = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" }).format(new Date(XQ.quand)); return '<button type="button" class="nt igt xt on" data-xannule title="Annuler le post X programmé"><span class="cb">✓</span>' + IC.x + 'X<small' + (XQ.xErr ? ' style="color:#FF8A80">échec : ' + esc(XQ.xErr.slice(0, 40)) : '>programmé ' + esc(hq)) + '</small></button>'; }
     var on = !!D.envX, md = xMode();
     // Choix du format X (Will, 21/12/2026) : image portrait (le visuel du post) ou lien seul (la carte de la news, image de lien).
-    var seg = on ? '<span class="nt xmd" style="padding:3px;gap:3px"><button type="button" data-xmode="image" style="' + XMS(md === "image") + '">Image</button><button type="button" data-xmode="lien" style="' + XMS(md === "lien") + '">Lien</button></span>' : '';
+    var seg = on ? '<span class="xmd" style="display:inline-flex;align-items:center;align-self:center;gap:2px;padding:2px;border-radius:9px;background:#1c1c1f;box-shadow:inset 0 0 0 1px #2c2c30"><button type="button" data-xmode="image" style="' + XMS(md === "image") + '">Image</button><button type="button" data-xmode="lien" style="' + XMS(md === "lien") + '">Lien</button></span>' : '';
     return '<button type="button" class="nt igt xt' + (on ? " on" : "") + '" data-xtog title="Cocher pour publier aussi sur X"><span class="cb">' + (on ? "✓" : "") + '</span>' + IC.x + 'X<small>' + (on ? (N.enLigne ? "à l’enregistrement" : esc(heure())) : "non") + '</small></button>' + seg;
   }
   function xMode() { var c = D.carte || {}; if (c.xMode === "lien" || c.xMode === "image") return c.xMode; try { return localStorage.getItem("fg-xmode") || "image"; } catch (e) { return "image"; } }
-  function XMS(a) { return "border:0;border-radius:8px;padding:5px 10px;font:600 12px/1 inherit;cursor:pointer;" + (a ? "background:#F5F5F7;color:#111" : "background:transparent;color:#aaa"); }
+  function XMS(a) { return "all:unset;box-sizing:border-box;height:20px;line-height:20px;padding:0 8px;border-radius:7px;font-size:11px;font-weight:600;cursor:pointer;" + (a ? "background:#F5F5F7;color:#111" : "color:#8a8a90"); }
   function xLire() { return fetch("/api/admin/igq?id=" + encodeURIComponent(XID()), { credentials: "same-origin" }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { XQ = j.item || null; if (XQ) D.envX = false; }).catch(function () {}); }
   function xProgrammer(quand) {
     var abs = function (u) { return !u ? "" : /^https?:/.test(u) ? u : "https://furyogang.com" + (u[0] === "/" ? u : "/" + u); };
