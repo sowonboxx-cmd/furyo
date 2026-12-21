@@ -1055,7 +1055,8 @@ function sideN() {
   const html = SIDE_CATS.map(([k, t, sub]) => {
     let l = news.filter(it => has(it, k)).slice(0, 4), vid = "";
     // Anime : la vidéo de la news la plus récente qui en a une, lue directement, sans le son (Will, 05/10/2026).
-    if (k === "anime") { const v = l.find(it => ytId(it.video)); if (v) { vid = vidN(v); l = l.filter(it => it !== v); } }
+    // La vidéo est cherchée dans toutes les news anime, pas seulement les 4 dernières (Will, 21/12/2026 : elle avait sauté).
+    if (k === "anime") { const v = news.find(it => has(it, k) && ytId(it.video)); if (v) { vid = vidN(v); l = l.filter(it => it !== v); } }
     const fl = k === "licence-fr" ? FLAG_FR : k === "licence-jp" ? FLAG_JP : "";
     return `<section class="box"><div class="m-head"><div><small class="m-eye">${fl}${escN(sub)}</small><h3><a class="h3a" href="/?cat=${k}" data-cat-go="${k}">${escN(t)}</a></h3></div></div>` +
       vid + (l.length ? `<div class="sc">${l.map(it => `<a class="sc-r" href="${escN(linkN(it))}">${it.cover ? `<img src="${escN(couvN(it.vignette || it.cover, 160))}" alt="" loading="lazy">` : '<span class="ph"></span>'}<span><b>${escN(it.fr || it.titre)}${it.chiffre ? ` <em style="font-style:normal;color:#F2B33D;white-space:nowrap">${escN(it.chiffre)}</em>` : ""}</b><small>${escN(relN(it.date))}</small></span></a>`).join("")}</div>` : vid ? "" : '<p class="m-note">Rien de nouveau pour l\'instant.</p>') + "</section>";
