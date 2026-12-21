@@ -5,7 +5,7 @@ import { text, num, date, rel, list, queryAll, cached , akitaLien } from "../../
 const PREPUB = { dataSource: "e4e66558-3cf0-41f1-afc2-5147566cbf3e", database: "f0b7c0f91f4d442597cbbb169b7abbda" };
 
 // Sites officiels des magazines (repli quand « Lien du numéro » est vide).
-const MAG_LINK = {
+export const MAG_LINK = {
   "Weekly Young Magazine": "https://magazine.yanmaga.jp/ym/",
   "Young Champion": "https://youngchampion.jp/",
   "Champion RED": "https://magazines.akitashoten.co.jp/red", "Bessatsu Shōnen Champion": "https://magazines.akitashoten.co.jp/b-champion",
