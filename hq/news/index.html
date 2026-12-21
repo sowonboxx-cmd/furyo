@@ -216,7 +216,7 @@ img{display:block}a{color:inherit}button{font-family:inherit;cursor:pointer}
   var accroche = function () { return D.accroche != null ? D.accroche : (N.accroche || ""); };
   // Heure par défaut : l'heure pleine suivante, heure de Paris (Will, 21/12/2026 : 12 h 01 → 13:00, et non toujours 13:00).
   var hSuiv = function () { var h = parseInt(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date()), 10); if (isNaN(h)) h = new Date().getHours(); return String(Math.min(h + 1, 23)).padStart(2, "0") + ":00"; };
-  var heure = function () { return D.heure && !/NaN/.test(D.heure) ? D.heure : hSuiv(); };
+  var heure = function () { return D.heure && /^\d{2}:\d{2}$/.test(D.heure) ? D.heure : hSuiv(); };
   // Date par défaut : aujourd'hui (Will, 24/11/2026 : il programme le plus souvent pour le jour même).
   var auj = function () { return new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(new Date()); };
   var demain = function () { var d = new Date(Date.now() + 864e5); return new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(d); };
@@ -650,8 +650,8 @@ img{display:block}a{color:inherit}button{font-family:inherit;cursor:pointer}
     if (t.dataset.pk) { PK = PK === t.dataset.pk ? "" : t.dataset.pk; PKM = ""; }
     else if (t.dataset.pkj) { D.jour = t.dataset.pkj; PK = ""; PKM = ""; }
     else if (t.dataset.pkm) { var m = PKM || (D.jour || auj()).slice(0, 7), dt = new Date(+m.slice(0, 4), +m.slice(5, 7) - 1 + (+t.dataset.pkm), 1); PKM = dt.getFullYear() + "-" + ("0" + (dt.getMonth() + 1)).slice(-2); }
-    else if (t.dataset.pkh) { D.heure = t.dataset.pkh + ":" + heure().slice(3); }
-    else if (t.dataset.pkn) { D.heure = heure().slice(0, 3) + t.dataset.pkn; PK = ""; }
+    else if (t.dataset.pkh) { D.heure = String(t.dataset.pkh).padStart(2, "0") + ":" + heure().slice(-2); }
+    else if (t.dataset.pkn) { D.heure = heure().slice(0, 2) + ":" + String(t.dataset.pkn).padStart(2, "0"); PK = ""; }
     draw();
   });
   document.addEventListener("change", function (e) { if (e.target.id === "pj") { D.jour = e.target.value; } if (e.target.id === "ph") { D.heure = e.target.value; draw(); } });
