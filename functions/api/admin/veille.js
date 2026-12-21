@@ -359,7 +359,8 @@ async function traiter(request, env) {
   await Promise.all(["/api/news?v=9", "/api/news?v=20", "/api/news?v=21", "/api/crows", "/api/series?v=6", "/api/series?v=6&admin=1", "/api/calendrier", ...(/^[a-z0-9-]+$/.test(b.slug || "") ? ["/api/serie?s=" + b.slug] : [])].map(k => c.delete(new Request(new URL(k, request.url).toString()))));
   // Instagram : part tout de suite si la news est en ligne et la case cochée (rien sinon ; les planifiées partent à l'heure).
   let ig = null;
-  if (b.ig === true || b.igStory === true || b.statut === "Publié sur le site") { await etape("Instagram"); ig = await publierNewsIG(env, b.id).catch(e => ({ ok: false, err: String(e && e.message || e) })); }
+  if (b.statut === "Publié sur le site" || ((b.ig === true || b.igStory === true) && !b.planif)) { // une news planifiée ne tente rien maintenant : elle part à l'heure (Will, 21/12/2026)
+    await etape("Instagram"); ig = await publierNewsIG(env, b.id).catch(e => ({ ok: false, err: String(e && e.message || e) })); }
   return json({ ok: true, fiche, ig });
 }
 

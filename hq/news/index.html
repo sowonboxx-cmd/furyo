@@ -697,7 +697,7 @@ img{display:block}a{color:inherit}button{font-family:inherit;cursor:pointer}
         N.texte = D.site; N.accroche = accroche(); if (b.carte) N.carte = JSON.parse(JSON.stringify(b.carte)); if (b.image) N.imageChoisie = b.image; ["legX", "legIG", "legTT"].forEach(function (p) { if (p in b) N[p] = b[p]; });
         if (D.envX && !XQ && /^(publier|breve|planifier)$/.test(k)) { var qx = k === "planifier" ? new Date(jour + "T" + h + ":00") : new Date(Date.now() + 60000); xProgrammer(qx).then(function () { setTimeout(function () { toast(k === "planifier" ? "Post X programmé ✓" : "Post X en route (quelques minutes) ✓"); }, 2600); }).catch(function (e) { toast(e.message || "X : échec"); }); }
         if ((k === "vu" || k === "retirer") && XQ && !XQ.xLien) fetch("/api/admin/igq", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: XID(), del: true }) });
-        if (k === "planifier") { N.planif = extra.planif; toast("Planifiée le " + new Date(jour + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + " à " + h + " ✓"); }
+        if (k === "planifier") { N.planif = extra.planif; N.igErr = ""; toast("Planifiée le " + new Date(jour + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + " à " + h + " ✓"); }
         else if (k === "publier") { N.enLigne = true; N.breve = false; toast("En ligne, à la une ✓"); ogEnvoyer(); }
         else if (k === "breve") { var deja = N.enLigne; N.enLigne = true; N.breve = true; toast(deja ? "Passée en brève ✓" : "En ligne en brève ✓"); if (!deja) ogEnvoyer(); }
         else if (k === "une") { N.breve = false; toast("Passée à la une ✓"); }
