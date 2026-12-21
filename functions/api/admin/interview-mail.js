@@ -49,7 +49,7 @@ export function html(it, d) {
 <p style="${N}margin:28px 0 4px;font-size:21px;font-weight:700;letter-spacing:.02em;color:#fff;text-transform:uppercase">Comment ça marche</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
 ${regle("3 questions au plus", "En français : on s'occupe de la traduction en japonais.")}
-${regle("Jusqu'au " + esc(it.finTexte || "21 décembre") + " inclus", "Tu peux revenir modifier tes questions d'ici là.")}
+${regle(it.finTexte ? "Jusqu'au " + esc(it.finTexte) + " inclus" : "Ça ferme bientôt", "Tu peux revenir modifier tes questions tant que c'est ouvert.")}
 ${regle("Ton pseudo dans l'interview", "On regroupe les questions qui se ressemblent, on fait une sélection, et chaque question retenue est signée de son auteur.")}
 </table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:28px 0 0"><tr><td align="center" style="background:#BC002D;border-radius:27px"><a href="${lien}" style="${F}display:block;padding:17px 0;color:#fff;font-size:16px;font-weight:800;text-decoration:none">Poser mes questions</a></td></tr></table>
@@ -66,7 +66,7 @@ export function texte(it, d) {
     `Pour la toute première interview FuryoGang, ${it.auteur}, la dessinatrice de ${it.serie}, répond au gang. Et ce sont les 100 premiers membres qui posent les questions.`,
     (d.num ? `Tu es le membre n° ${String(d.num).padStart(3, "0")}, tu fais partie des 100 premiers.` : "") + (d.premium ? " Et tu es Premium : tes questions passent en premier au moment du tri." : ""), "",
     "- 3 questions au plus, en français (on traduit en japonais)",
-    `- jusqu'au ${it.finTexte || "21 décembre"} inclus, modifiables d'ici là`,
+    (it.finTexte ? `- jusqu'au ${it.finTexte} inclus, modifiables d'ici là` : `- ça ferme bientôt, modifiables tant que c'est ouvert`),
     "- les questions retenues sont signées de ton pseudo", "",
     `Poser mes questions : ${SITE}/interview/${it.id}/`, "", "FuryoGang · " + SITE].filter((x, i, a) => x !== "" || a[i - 1] !== "").join("\n");
 }

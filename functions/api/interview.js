@@ -1,6 +1,6 @@
 // /api/interview : questions des membres pour les interviews de mangakas (Will, 08/12/2026).
 // Première interview : Ryū Itō (King of Ants), publiée en janvier 2027.
-// Règles (Will, 15/12/2026) : réservé aux 100 premiers membres (n° 1 à 100), et à eux seuls : c'est leur exclu.
+// Règles (Will, 15/12/2026) : réservé aux 100 premiers membres. Depuis le 21/12/2026 : ouvert à tous les membres connectés, Premium en priorité.
 // Parmi eux, les Premium passent en priorité au moment du tri.
 // 3 questions au plus chacun, jusqu'au lundi 21 décembre 2026 inclus (fermeture à minuit). Will regroupe les questions proches dans QG > Interview
 // (/hq/interview/), en garde une sélection et cite le pseudo de leur auteur dans l'interview.
@@ -14,7 +14,7 @@ import { json, isAdmin } from "../../lib/admin.js";
 import { lirePage, premiumActif, numMembre } from "../../lib/membres.js";
 
 export const INTERVIEWS = {
-  "ryu-ito": { id: "ryu-ito", auteur: "Ryū Itō", jp: "伊藤龍", serie: "King of Ants", serieJp: "蟻の王", slug: "king-of-ants", sortie: "janvier 2027", ouvert: true, fin: "2026-12-22T00:00:00+01:00", finTexte: "21 décembre" },
+  "ryu-ito": { id: "ryu-ito", auteur: "Ryū Itō", jp: "伊藤龍", serie: "King of Ants", serieJp: "蟻の王", slug: "king-of-ants", sortie: "janvier 2027", ouvert: true, fin: "", finTexte: "" } /* Ouvert à tous les membres, sans date affichée : « ça ferme bientôt », Will ferme quand il veut avec ouvert:false (21/12/2026). */,
 };
 const MAX = 3, PRIO = 100;
 export const estOuvert = it => !!it.ouvert && (!it.fin || Date.now() < Date.parse(it.fin));
@@ -25,8 +25,8 @@ export async function droits(u, env, adm) {
     try { const page = await lirePage(env.NOTION_TOKEN, String(u.m).replace(/-/g, "")); if (page) { r.num = numMembre(page.properties) || r.num; r.premium = premiumActif(page.properties); } } catch (e) {}
   }
   r.cent = !!(r.num && r.num <= PRIO);
-  r.autorise = r.cent || r.admin;
-  r.rang = r.cent ? (r.premium ? 2 : 1) : 0;
+  r.autorise = !!u || r.admin; // ouvert à tous les membres connectés (Will, 21/12/2026)
+  r.rang = r.premium ? 2 : (r.cent ? 1 : 0);
   return r;
 }
 const vue = it => ({ ...it, ouvert: estOuvert(it) });
@@ -63,7 +63,7 @@ export async function onRequestPost({ request, env }) {
   const u = await membre(request, env);
   if (!u || !u.m) return json({ error: "Connectez-vous avec votre compte FuryoGang pour poser une question." }, 401);
   const d = await droits(u, env, await isAdmin(request, env));
-  if (!d.autorise) return json({ error: "Les questions sont réservées aux 100 premiers membres." }, 403);
+  if (!d.autorise) return json({ error: "Connecte-toi avec ton compte membre pour poser tes questions." }, 403);
   const texte = String(b.texte || "").replace(/\s+/g, " ").trim();
   if (texte.length < 10) return json({ error: "Question trop courte." }, 400);
   if (texte.length > 400) return json({ error: "400 caractères au plus." }, 400);
@@ -92,7 +92,7 @@ async function enregistrer(request, env, it, textes) {
   const u = await membre(request, env);
   if (!u || !u.m) return json({ error: "Connectez-vous avec votre compte FuryoGang pour poser vos questions." }, 401);
   const d = await droits(u, env, await isAdmin(request, env));
-  if (!d.autorise) return json({ error: "Les questions sont réservées aux 100 premiers membres." }, 403);
+  if (!d.autorise) return json({ error: "Connecte-toi avec ton compte membre pour poser tes questions." }, 403);
   const qs = textes.slice(0, MAX).map(t => String(t || "").replace(/\s+/g, " ").trim()).filter(Boolean);
   for (const t of qs) {
     if (t.length < 10) return json({ error: "Une question est trop courte (10 caractères minimum)." }, 400);

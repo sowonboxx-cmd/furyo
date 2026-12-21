@@ -114,7 +114,7 @@ table.l{width:100%;border-collapse:collapse;font-size:13px}table.l td{padding:7p
     if (!D) return;
     if (D.error || !D.tout) { $("#liste").innerHTML = '<p class="vide">' + esc(D.error || "Réservé aux admins : connecte-toi au back-office.") + "</p>"; return; }
     var it = D.interview, t = qs();
-    $("#etat").innerHTML = (it.ouvert ? '<span class="ok">Questions ouvertes</span> jusqu’au ' + esc(it.finTexte) + " inclus." : '<span class="ko">Questions fermées.</span>') + " Réservé aux 100 premiers membres (les Premium passent en priorité parmi eux).";
+    $("#etat").innerHTML = (it.ouvert ? '<span class="ok">Questions ouvertes</span>' + (it.finTexte ? " jusqu’au " + esc(it.finTexte) + " inclus." : ", sans date de fin affichée (fermeture : ouvert:false dans functions/api/interview.js).") : '<span class="ko">Questions fermées.</span>') + " Ouvert à tous les membres connectés, Premium en priorité.";
     var membres = {}; t.forEach(function (q) { membres[q.m] = membres[q.m] || q; });
     $("#s-q").textContent = t.length; $("#s-m").textContent = Object.keys(membres).length;
     $("#s-p").textContent = Object.keys(membres).filter(function (m) { var q = membres[m]; return q.prio >= 2 || q.premium; }).length;
