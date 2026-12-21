@@ -431,7 +431,8 @@ img{display:block}a{color:inherit}button{font-family:inherit;cursor:pointer}
     if (N.igPoste && (st ? N.igStory : N.ig)) return '<a class="nt" href="' + esc((!st && N.igLien) || "https://www.instagram.com/furyogang/") + '" target="_blank" rel="noopener" style="text-decoration:none;box-shadow:inset 0 0 0 1.5px #2E7D4F">' + IC.ig + nom + '<small style="color:#7BC67E">' + (st ? "partie ✓" : "posté ↗") + '</small></a>';
     if (N.igPoste) return '';
     var on = st ? !!D.envST : !!D.envIG;
-    return '<button type="button" class="nt igt' + (on ? " on" : "") + '" data-igtog="' + q + '" title="' + (N.igErr ? esc("Dernier essai : " + N.igErr) : "Cocher pour publier aussi " + (st ? "la story" : "le post") + " Instagram") + '"><span class="cb">' + (on ? "✓" : "") + '</span>' + IC.ig + nom + '<small' + (N.igErr ? ' style="color:#FF8A80"' : "") + '>' + (N.igErr ? "échec, réessayer" : on ? (N.enLigne ? "à l’enregistrement" : esc(heure())) : "non") + '</small></button>';
+    var ER = N.planif && !N.enLigne ? "" : N.igErr; // news planifiée : on affiche l'heure prévue, jamais « échec » (Will, 21/12/2026)
+    return '<button type="button" class="nt igt' + (on ? " on" : "") + '" data-igtog="' + q + '" title="' + (ER ? esc("Dernier essai : " + ER) : "Cocher pour publier aussi " + (st ? "la story" : "le post") + " Instagram") + '"><span class="cb">' + (on ? "✓" : "") + '</span>' + IC.ig + nom + '<small' + (ER ? ' style="color:#FF8A80"' : "") + '>' + (ER ? "échec, réessayer" : on ? (N.enLigne ? "à l’enregistrement" : esc(heure())) : "non") + '</small></button>';
   }
   document.addEventListener("click", function (e) { var t = e.target.closest && e.target.closest("[data-igtog]"); if (!t || !N) return; if (t.dataset.igtog === "story") D.envST = !D.envST; else D.envIG = !D.envIG; draw(); });
   // Image Instagram : JPEG hébergé chez nous (Instagram n'accepte que le JPEG à une adresse publique), ramené au 4:5 au plus haut.
