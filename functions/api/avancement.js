@@ -17,7 +17,7 @@ export async function onRequestGet({ env, request, waitUntil }) {
       const p = r.properties || {}, t = text(p["SERIES"]); if (!t) continue;
       const etat = statut(p);
       if (etats[etat] !== undefined) etats[etat]++;
-      if (estVisible(p)) enLigne.push({ id: r.id, fixe: num(p["N° fiche"]), t, fr: text(p["Titre FR"]), jp: text(p["Titre Original"]), slug: slugSerie(p), date: date(p["Date de publication"]), type: text(p["Type"]), genres: list(p["Genre"]).slice(0, 3) });
+      if (estVisible(p)) enLigne.push({ id: r.id, fixe: num(p["N° fiche"]), t, fr: text(p["Titre FR"]), jp: text(p["Titre Original"]), slug: slugSerie(p), date: date(p["Date de publication"]), promo: date(p["Promo faite le"]), type: text(p["Type"]), genres: list(p["Genre"]).slice(0, 3) });
       // Prêtes à publier : tous les éléments ★ faits, pas encore « En ligne · public » (même règle que le back-office).
       if (estPrete(p, r.id.replace(/-/g, ""), ctx)) prepa.push(t);
     }
@@ -34,8 +34,11 @@ export async function onRequestGet({ env, request, waitUntil }) {
     let k = 1;
     for (const s of libres) { while (pris.has(k)) k++; s.rang = k++; }
     enLigne.sort((a, b) => a.rang - b.rang);
-    const recentes = enLigne.filter(s => s.date).sort((a, b) => b.date.localeCompare(a.date) || b.rang - a.rang).slice(0, 12);
-    const semaine = enLigne.filter(s => s.date && s.date >= d7);
+    // « Dernières fiches » : une fiche numérotée compte au jour de son post « Fiche N°… » (Promo faite le), pas à sa mise
+    // en ligne (Will, 21/12/2026 : les fiches N°5 à 9, en ligne depuis le socle sans date, manquaient sur l'accueil).
+    const quand = s => (s.fixe > 0 && s.promo > (s.date || "") ? s.promo : s.date) || "";
+    const recentes = enLigne.filter(s => quand(s)).sort((a, b) => quand(b).localeCompare(quand(a)) || b.rang - a.rang).slice(0, 12).map(s => ({ ...s, date: quand(s) }));
+    const semaine = enLigne.filter(s => quand(s) && quand(s) >= d7);
     // Fiches publiées par semaine (8 dernières), pour le petit graphique.
     const sem = [];
     for (let i = 7; i >= 0; i--) {
