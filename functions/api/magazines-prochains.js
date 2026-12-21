@@ -59,6 +59,9 @@ export async function onRequestGet({ env, request, waitUntil }) {
       let prochain = null;
       if (sr.futur) prochain = { date: sr.futur, estime: false };
       else if (der && rythme) { let d = der.date; while (d <= auj) d = plus(d, rythme); prochain = { date: d, estime: true }; }
+      // Pas avant le prochain numéro du magazine (numéros doubles, fêtes de fin d'année).
+      const mp = (out.find(x => x.magazine === sr.magazine) || {}).prochain;
+      if (prochain && prochain.estime && mp && mp.date > prochain.date) prochain = { date: mp.date, estime: mp.estime };
       return { serie: sr.serie, titreJp: sr.titreJp, magazine: sr.magazine, rythmeJours: rythme, dernier: der, prochain };
     }).sort((a, b) => a.serie.localeCompare(b.serie));
     return { maj: new Date().toISOString(), aujourdhuiJapon: auj, series, note: "Chapitres seulement pour les numéros parus. « estime » = date déduite du rythme, pas annoncée.", magazines: out };
