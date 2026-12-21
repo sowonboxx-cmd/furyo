@@ -399,18 +399,26 @@ img{display:block}a{color:inherit}button{font-family:inherit;cursor:pointer}
   function xChip() {
     if (XQ && XQ.xLien) return '<a class="nt" href="' + esc(/^https?:/.test(XQ.xLien) ? XQ.xLien : "https://x.com/FuryoGang") + '" target="_blank" rel="noopener" style="text-decoration:none;box-shadow:inset 0 0 0 1.5px #2E7D4F">' + IC.x + 'X<small style="color:#7BC67E">posté ↗</small></a>';
     if (XQ && !XQ.ignore) { var hq = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" }).format(new Date(XQ.quand)); return '<button type="button" class="nt igt xt on" data-xannule title="Annuler le post X programmé"><span class="cb">✓</span>' + IC.x + 'X<small' + (XQ.xErr ? ' style="color:#FF8A80">échec : ' + esc(XQ.xErr.slice(0, 40)) : '>programmé ' + esc(hq)) + '</small></button>'; }
-    var on = !!D.envX;
-    return '<button type="button" class="nt igt xt' + (on ? " on" : "") + '" data-xtog title="Cocher pour publier aussi sur X"><span class="cb">' + (on ? "✓" : "") + '</span>' + IC.x + 'X<small>' + (on ? (N.enLigne ? "à l’enregistrement" : esc(heure())) : "non") + '</small></button>';
+    var on = !!D.envX, md = xMode();
+    // Choix du format X (Will, 21/12/2026) : image portrait (le visuel du post) ou lien seul (la carte de la news, image de lien).
+    var seg = on ? '<span class="nt xmd" style="padding:3px;gap:3px"><button type="button" data-xmode="image" style="' + XMS(md === "image") + '">Image</button><button type="button" data-xmode="lien" style="' + XMS(md === "lien") + '">Lien</button></span>' : '';
+    return '<button type="button" class="nt igt xt' + (on ? " on" : "") + '" data-xtog title="Cocher pour publier aussi sur X"><span class="cb">' + (on ? "✓" : "") + '</span>' + IC.x + 'X<small>' + (on ? (N.enLigne ? "à l’enregistrement" : esc(heure())) : "non") + '</small></button>' + seg;
   }
+  function xMode() { var c = D.carte || {}; if (c.xMode === "lien" || c.xMode === "image") return c.xMode; try { return localStorage.getItem("fg-xmode") || "image"; } catch (e) { return "image"; } }
+  function XMS(a) { return "border:0;border-radius:8px;padding:5px 10px;font:600 12px/1 inherit;cursor:pointer;" + (a ? "background:#F5F5F7;color:#111" : "background:transparent;color:#aaa"); }
   function xLire() { return fetch("/api/admin/igq?id=" + encodeURIComponent(XID()), { credentials: "same-origin" }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { XQ = j.item || null; if (XQ) D.envX = false; }).catch(function () {}); }
   function xProgrammer(quand) {
     var abs = function (u) { return !u ? "" : /^https?:/.test(u) ? u : "https://furyogang.com" + (u[0] === "/" ? u : "/" + u); };
     var im = abs((D.carte && D.carte.igPub && D.carte.igPub[0]) || imgSoc());
-    var b = { id: XID(), type: "news", titre: titre(), quand: quand.toISOString(), legende: "", post: [], story: "", x: { texte: D.x || "", images: im && !/^data:/.test(im) ? [im] : [] } };
+    var lien = xMode() === "lien", tx = D.x || "";
+    if (lien && tx.indexOf(lienNews()) < 0) tx = tx.replace(/\s+$/, "") + "\n\n" + lienNews();
+    var b = { id: XID(), type: "news", titre: titre(), quand: quand.toISOString(), legende: "", post: [], story: "", x: { texte: tx, images: !lien && im && !/^data:/.test(im) ? [im] : [] } };
     return fetch("/api/admin/igq", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify(b) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "X : échec"); XQ = j.item; D.envX = false; try { draw(); } catch (e) {} return j.item; }); });
   }
   document.addEventListener("click", function (e) {
+    var xm = e.target.closest && e.target.closest("[data-xmode]");
+    if (xm && N) { D.carte = D.carte || {}; D.carte.xMode = xm.dataset.xmode; try { localStorage.setItem("fg-xmode", xm.dataset.xmode); } catch (er) {} draw(); return; }
     var t = e.target.closest && e.target.closest("[data-xtog],[data-xannule]"); if (!t || !N) return;
     if (t.dataset.xtog !== undefined) { D.envX = !D.envX; draw(); return; }
     if (!confirm("Annuler le post X programmé ?")) return;
