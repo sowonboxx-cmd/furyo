@@ -214,7 +214,9 @@ img{display:block}a{color:inherit}button{font-family:inherit;cursor:pointer}
   var carteNews = function () { return "/api/ogcard/actu-" + ID.slice(-8) + ".jpg?v=" + OGV; };
   var imgSite = function () { var m = [D.image, N.imageChoisie].filter(Boolean)[0]; if (N && (N.cat === "extrait" || N.cat2 === "extrait")) return m || carteNews(); return m || N.image || couvSoc(); };
   var accroche = function () { return D.accroche != null ? D.accroche : (N.accroche || ""); };
-  var heure = function () { return D.heure || "13:00"; };
+  // Heure par défaut : l'heure pleine suivante, heure de Paris (Will, 21/12/2026 : 12 h 01 → 13:00, et non toujours 13:00).
+  var hSuiv = function () { var h = +new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", hour12: false }).format(new Date()); return String(Math.min(h + 1, 23)).padStart(2, "0") + ":00"; };
+  var heure = function () { return D.heure || hSuiv(); };
   // Date par défaut : aujourd'hui (Will, 24/11/2026 : il programme le plus souvent pour le jour même).
   var auj = function () { return new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(new Date()); };
   var demain = function () { var d = new Date(Date.now() + 864e5); return new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(d); };
@@ -676,7 +678,7 @@ img{display:block}a{color:inherit}button{font-family:inherit;cursor:pointer}
         .catch(function (e) { btn.disabled = false; toast(e.message || "Image Instagram impossible"); });
       return;
     }
-    var jour = ($("#pj") || {}).value || auj(), h = ($("#ph") || {}).value || "13:00";
+    var jour = ($("#pj") || {}).value || auj(), h = ($("#ph") || {}).value || heure();
     var extra = k === "planifier" ? { planif: jour + "T" + h + ":00" } : k === "publier" ? { statut: "Publié sur le site", breve: false } : k === "breve" ? (N.enLigne ? { breve: true } : { statut: "Publié sur le site", breve: true }) : k === "une" ? { breve: false } : k === "planifier" ? { planif: jour + "T" + h + ":00", breve: false } : k === "vu" ? { statut: "Vu" } : k === "retirer" ? { statut: "Vu" } : {};
     if (/^pp-/.test(k)) extra = { base: "prepub", statut: { "pp-vu": "Vu", "pp-rej": "Rejeté", "pp-news": "Validé", "pp-maj": "Validé" }[k], news: k === "pp-news" };
     // Rien de modifié sur une news en ligne : on refait quand même l'image (carte, aperçu du lien) — Will, 27/10/2026.
