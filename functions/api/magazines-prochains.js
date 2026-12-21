@@ -22,13 +22,18 @@ export async function onRequestGet({ env, request, waitUntil }) {
       ] },
       sorts: [{ property: "Date de sortie", direction: "ascending" }], page_size: 100,
     }, max: 600 });
-    const mags = {};
+    const mags = {}, SER = {};
     for (const r of rows) {
       const p = r.properties || {}, mag = text(p["Magazine"]), d = date(p["Date de sortie"]);
       if (!mag || !d) continue;
       const m = mags[mag] = mags[mag] || { magazine: mag, numeros: {} };
       const n = m.numeros[d] = m.numeros[d] || { date: d, numero: text(p["Numéro"]), lien: text(p["Lien du numéro"]), series: [] };
       if (!n.numero) n.numero = text(p["Numéro"]);
+      // Index par série (Will, 21/12/2026 : le dashboard suit aussi des séries seules, ex. ドゥーム, NINE PEAKS).
+      const nom = (text(p["Entrée"]) || "").split(" · ")[0];
+      if (nom) { const sr = SER[nom] = SER[nom] || { serie: nom, titreJp: text(p["Titre au sommaire"]), magazine: mag, sorties: [], futur: null };
+        if (d <= auj && text(p["Statut"]) === "Paru") sr.sorties.push({ date: d, chapitre: num(p["Chapitre"]) || null, numero: text(p["Numéro"]), lecture: text(p["Lecture en ligne"]) || "" });
+        else if (d > auj && !sr.futur) sr.futur = d; }
       if (d <= auj) n.series.push({ serie: (text(p["Entrée"]) || "").split(" · ")[0], titreJp: text(p["Titre au sommaire"]), chapitre: num(p["Chapitre"]) || null, statut: text(p["Statut"]) || "", lecture: text(p["Lecture en ligne"]) || "" });
     }
     const out = Object.values(mags).map(m => {
@@ -47,7 +52,16 @@ export async function onRequestGet({ env, request, waitUntil }) {
         prochain,
       };
     }).sort((a, b) => ((a.prochain && a.prochain.date) || "9").localeCompare((b.prochain && b.prochain.date) || "9"));
-    return { maj: new Date().toISOString(), aujourdhuiJapon: auj, note: "Chapitres seulement pour les numéros parus. « estime » = date déduite du rythme, pas annoncée.", magazines: out };
+    const series = Object.values(SER).filter(sr => sr.sorties.length || sr.futur).map(sr => {
+      const l = sr.sorties, der = l[l.length - 1] || null;
+      const ec = l.slice(1).map((x, i) => ecart(l[i].date, x.date)).filter(x => x > 0).sort((a, b) => a - b);
+      const rythme = ec.length ? ec[Math.floor(ec.length / 2)] : null;
+      let prochain = null;
+      if (sr.futur) prochain = { date: sr.futur, estime: false };
+      else if (der && rythme) { let d = der.date; while (d <= auj) d = plus(d, rythme); prochain = { date: d, estime: true }; }
+      return { serie: sr.serie, titreJp: sr.titreJp, magazine: sr.magazine, rythmeJours: rythme, dernier: der, prochain };
+    }).sort((a, b) => a.serie.localeCompare(b.serie));
+    return { maj: new Date().toISOString(), aujourdhuiJapon: auj, series, note: "Chapitres seulement pour les numéros parus. « estime » = date déduite du rythme, pas annoncée.", magazines: out };
   });
   const h = new Headers(res.headers); for (const [k, v] of Object.entries(cors)) h.set(k, v);
   return new Response(res.body, { status: res.status, headers: h });
