@@ -75,28 +75,33 @@
     if (max) { var size = parseInt(font.match(/(\d+)px/)[1], 10); while (c.measureText(t).width > max && size > 14) { size -= 2; c.font = font.replace(/\d+px/, size + "px"); } }
     c.fillText(t, x, y); return c.measureText(t).width;
   }
-  function rendre(mag) {
+  function rendre(mag, opt) {
+    opt = opt || {};
     var nom = NOMS[mag.magazine] || mag.magazine, se = (mag.series || []).slice().sort(function (a, b) { return (a.pause ? 1 : 0) - (b.pause ? 1 : 0); }).slice(0, 8);
     return Promise.all([chargerPolices(), img(mag.cover), img("/img/social/logo-blanc.png")].concat(se.map(function (s) { return img(s.cover); }))).then(function (r) {
       var couv = r[1], logo = r[2], ims = r.slice(3);
       var cv = document.createElement("canvas"); cv.width = W; cv.height = H; var c = cv.getContext("2d");
       c.textBaseline = "alphabetic";
       fond(c, couv);
-      if (logo) { var lh = 46, lw = logo.width * lh / logo.height; c.drawImage(logo, (W - lw) / 2, 40, lw, lh); }
+      // Jusqu'à 4 séries (une ligne) : pas de logo en haut, pied « trait jaune + grand logo + adresse » comme les stories
+      // (Will, 22/12/2026). Au-delà : deux lignes de couvertures, logo en haut et adresse seule en bas.
+      var une = se.length <= 4, LIGNE = 1062, Y0 = une ? (opt.dy != null ? opt.dy : 110) : 130;
+      if (logo && !une) { var lh = 46, lw = logo.width * lh / logo.height; c.drawImage(logo, (W - lw) / 2, 40, lw, lh); }
       // En-tête
-      dessinerCouv(c, couv, 60, 130, 190, 266, 14, false);
-      var tx = 280;
+      dessinerCouv(c, couv, 60, Y0, 190, 266, 14, false);
+      var tx = 280, d = Y0 - 130;
       c.font = "800 24px PXI"; var pill = "PRÉPUBLICATION · JAPON", pw = c.measureText(pill).width + 32;
-      rr(c, tx, 135, pw, 46, 11); c.fillStyle = "#BC002D"; c.fill();
-      c.fillStyle = "#fff"; c.fillText(pill, tx + 16, 167);
-      texte(c, JPN[mag.magazine] || "", tx, 232, "900 34px PXJ", "#E5483A", W - tx - 60);
-      texte(c, nom.toUpperCase(), tx, 330, "700 " + (nom.length > 16 ? 76 : 92) + "px PXA", "#F2EFE9", W - tx - 60);
-      var nw = texte(c, numero(mag.numero), tx, 384, "700 36px PXA", "#F2C14E");
-      texte(c, " · sorti le " + jour(mag.date), tx + nw + 6, 382, "600 26px PXI", "#b9b5ae");
+      rr(c, tx, 135 + d, pw, 46, 11); c.fillStyle = "#BC002D"; c.fill();
+      c.fillStyle = "#fff"; c.fillText(pill, tx + 16, 167 + d);
+      texte(c, JPN[mag.magazine] || "", tx, 232 + d, "900 34px PXJ", "#E5483A", W - tx - 60);
+      texte(c, nom.toUpperCase(), tx, 330 + d, "700 " + (nom.length > 16 ? 76 : 92) + "px PXA", "#F2EFE9", W - tx - 60);
+      var nw = texte(c, numero(mag.numero), tx, 384 + d, "700 36px PXA", "#F2C14E");
+      texte(c, " · sorti le " + jour(mag.date), tx + nw + 6, 382 + d, "600 26px PXI", "#b9b5ae");
       // Couvertures des séries
       var n = se.length, rows = n <= 4 ? [se] : n === 5 ? [se.slice(0, 3), se.slice(3)] : n === 6 ? [se.slice(0, 3), se.slice(3)] : [se.slice(0, 4), se.slice(4)];
-      var w = n <= 2 ? 360 : n === 3 ? 300 : n === 4 ? 232 : n <= 6 ? 224 : 204, h = Math.round(w * 4 / 3), fs = n >= 5 ? 26 : n === 4 ? 28 : 32, gap = 18;
-      var y = rows.length > 1 ? 430 : 520, k = 0;
+      var w = une ? (n <= 2 ? 290 : n === 3 ? 270 : 232) : n <= 6 ? 224 : 204, h = Math.round(w * 4 / 3), fs = n >= 5 ? 26 : n === 4 ? 28 : 32, gap = n <= 2 ? 26 : 18;
+      // Une ligne : centrée entre l'en-tête et le trait jaune.
+      var bloc = h + 18 + fs * 2, y = une ? Math.round((Y0 + 266 + LIGNE - bloc) / 2) + (opt.dyc || 0) : 430, k = 0;
       rows.forEach(function (row) {
         var tot = row.length * w + (row.length - 1) * gap, x = (W - tot) / 2;
         row.forEach(function (s) {
@@ -113,6 +118,13 @@
         });
         y += h + fs * 2 + 26 + 26;
       });
+      if (une) {
+        c.fillStyle = "#111"; c.fillRect(0, LIGNE, W, H - LIGNE); c.fillStyle = "#F2C14E"; c.fillRect(0, LIGNE - 6, W, 10);
+        if (logo) { var lh2 = 92, lw2 = logo.width * lh2 / logo.height; c.drawImage(logo, (W - lw2) / 2, 1138, lw2, lh2); }
+        c.font = "800 32px PXI"; c.textAlign = "center"; c.fillStyle = "#F2C14E";
+        if ("letterSpacing" in c) { c.letterSpacing = "4.5px"; c.fillText("FURYOGANG.COM/JAPON", W / 2 + 2, 1290); c.letterSpacing = "0px"; } else c.fillText("FURYOGANG.COM/JAPON", W / 2, 1290);
+        c.textAlign = "left"; return cv;
+      }
       // Pied : l'adresse (pas de lien cliquable sur X, Will 22/12/2026)
       c.font = "700 34px PXA"; var a = "FURYOGANG.COM/", b = "JAPON", aw = c.measureText(a).width, bw = c.measureText(b).width, x0 = (W - aw - bw) / 2;
       c.fillStyle = "#F2EFE9"; c.fillText(a, x0, H - 40); c.fillStyle = "#F2C14E"; c.fillText(b, x0 + aw, H - 40);
