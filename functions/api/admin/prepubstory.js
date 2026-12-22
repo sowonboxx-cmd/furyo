@@ -15,7 +15,7 @@ const jour = d => d.toLocaleDateString("sv", { timeZone: "Europe/Paris" });
 // (chapitres, séries, couvertures, une dizaine d'appels) est gardée en cache et renvoyée tout de suite, puis refaite
 // en arrière-plan si elle a plus de 2 minutes ; l'état des stories (file igq, dans le KV) est toujours lu en direct.
 // La Validation efface ce cache quand un chapitre change (veille.js).
-const CLE_PPS = "https://furyogang.com/cache/admin/prepubstory-v5";
+const CLE_PPS = "https://furyogang.com/cache/admin/prepubstory-v6";
 const FRAIS = 120;
 
 export async function onRequestGet({ request, env, waitUntil }) {
