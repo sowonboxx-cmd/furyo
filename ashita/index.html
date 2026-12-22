@@ -37,25 +37,12 @@ html,body{margin:0;background:#121214;color:#F2EFE9;font-family:I,system-ui,sans
   var norm = function (c) { return String(c).toUpperCase().replace(/[^A-Z0-9]/g, ""); };
   var b64 = function (s) { var r = atob(s), u = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) u[i] = r.charCodeAt(i); return u; };
   var K = "fg-ashita";
+  // Accès retiré (Will, 22/12/2026) : le code a expiré. Le contenu chiffré n'est plus en ligne ; on invite à redemander l'accès.
   function ouvrir(code, silencieux) {
-    var b = document.getElementById("b"), e = document.getElementById("e");
-    b.disabled = true; b.textContent = "Ouverture…"; e.textContent = "";
-    return fetch("/ashita/contenu.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
-      var enc = new TextEncoder();
-      return crypto.subtle.importKey("raw", enc.encode(norm(code)), "PBKDF2", false, ["deriveKey"]).then(function (base) {
-        return crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(j.s), iterations: 250000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
-      }).then(function (key) { return crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(j.i) }, key, b64(j.d)); });
-    }).then(function (buf) {
-      var p = JSON.parse(new TextDecoder().decode(buf));
-      try { localStorage.setItem(K, code); } catch (x) {}
-      var st = document.createElement("style"); st.textContent = p.css; document.head.appendChild(st);
-      document.title = "Pour Ashita · FuryoGang";
-      document.body.innerHTML = p.html; scrollTo(0, 0); galerie();
-    }).catch(function () {
-      try { localStorage.removeItem(K); } catch (x) {}
-      b.disabled = false; b.textContent = "Ouvrir";
-      if (!silencieux) e.textContent = "Code incorrect.";
-    });
+    try { localStorage.removeItem(K); } catch (x) {}
+    if (silencieux) return;
+    var e = document.getElementById("e"); e.style.color = "#F2C14E";
+    e.textContent = "Ce code d’accès a expiré. Pour consulter à nouveau ce document, redemandez l’accès.";
   }
   // Galerie : chaque capture s'ouvre en grand, on passe de l'une à l'autre (flèches, clavier, glisser).
   function galerie() {
