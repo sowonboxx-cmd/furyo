@@ -131,13 +131,10 @@
       return cv;
     });
   }
+  // Texte du post X (Will, 22/12/2026) : deux lignes, le titre puis le magazine et la date ; le détail est sur l'image.
   function legende(mag) {
-    var nom = NOMS[mag.magazine] || mag.magazine, se = mag.series || [];
-    var paru = se.filter(function (s) { return !s.pause; }), pause = se.filter(function (s) { return s.pause; });
-    var l = ["Prépublication Japon : " + nom + " " + numero(mag.numero) + ", sorti le " + jour(mag.date) + ".", ""];
-    paru.forEach(function (s) { l.push(court(s.t) + (s.ch ? " : chapitre " + s.ch : " : au sommaire")); });
-    if (pause.length) { l.push(""); l.push("En pause : " + pause.map(function (s) { return court(s.t); }).join(", ") + "."); }
-    return l.join("\n");
+    var nom = NOMS[mag.magazine] || mag.magazine;
+    return "Prépublication Japon\n" + nom + " " + numero(mag.numero) + " · sorti le " + jour(mag.date);
   }
   window.FGPrepubX = { rendre: rendre, legende: legende, numero: numero };
 })();
