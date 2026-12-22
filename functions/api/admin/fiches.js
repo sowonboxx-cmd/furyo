@@ -24,7 +24,11 @@ function nettCal(c) {
   const sauf = Array.isArray(c.sauf) ? [...new Set(c.sauf.filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort().slice(-200) : DEFAUT.sauf;
   return { jours, depart, heure, sauf };
 }
-async function lireCal(env) {
+// Fiche déplacée à la main (jour + heure), affichée ainsi dans les calendriers ; rien ne part tout seul (Will la publie depuis la fiche).
+// Hell Dogs (n°30) : 10 h → midi le 22/12/2026 (Will, 22/12/2026).
+const PLACE = { "3ebb5e1a634f80e895d5ee07b38792c1": "2026-12-22T12:00" };
+async function lireCal(env) { const c = await lireCal0(env); return { ...c, place: { ...PLACE } }; }
+async function lireCal0(env) {
   try {
     const v3 = JSON.parse((await env.STATS.get(CLE)) || "null"); if (v3) return nettCal(v3);
     const v2 = JSON.parse((await env.STATS.get("hq:fiches-cal-v2")) || "null");

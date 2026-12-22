@@ -1191,7 +1191,7 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     else if (it.kind === "sortie") { var q = IGQ[it.id]; t = q && q.quand ? q.quand : ""; }
     else if (it.kind === "prepub") t = it.x.story.quand;
     else if (it.kind === "fichex") t = ficheXQuand(it.f, it.fj);
-    else if (it.kind === "fiche") { var fq = IGQ["fiche-" + it.id]; if (fq && fq.quand) t = fq.quand; else return ficheHeure(); }
+    else if (it.kind === "fiche") { var fq = IGQ["fiche-" + it.id]; if (fq && fq.quand) t = fq.quand; else return ficheHeure(it.f || FICH.find(function (g) { return g.id === it.id; })); }
     else if (it.kind === "ev") { var eq = IGQ[igqIdEv(it)]; if (eq && eq.quand) t = eq.quand; else if (it.e.heure) return String(it.e.heure); } // carrousels hebdo programmés : à leur heure (Will, 04/12/2026)
     if (!t) return "~";
     var d = new Date(t); return isNaN(d) ? "~" : HM.format(d);
@@ -1321,7 +1321,8 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
   var PREP = [], PPO = false;
   // Fiches séries planifiées (Will, 25/11/2026) : même planning que Mangas Database (N° fiche, jours de publication, date de départ).
   var FICH = [], FCAL = { jours: [2, 4, 6], depart: "2026-12-01", heure: "10 h", sauf: ["2026-12-24", "2026-12-31"] }, FPLAN = {};
-  function ficheHeure() { var m = String(FCAL.heure || "10 h").match(/(\d{1,2}) h(?: (\d{2}))?/) || [0, 10, "00"]; return ("0" + m[1]).slice(-2) + ":" + (m[2] || "00"); }
+  function fichePlace(f) { var v = f && FCAL.place && FCAL.place[f.id]; return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v || "") ? v : ""; }
+  function ficheHeure(f) { var pl = fichePlace(f); if (pl) return pl.slice(11);  var m = String(FCAL.heure || "10 h").match(/(\d{1,2}) h(?: (\d{2}))?/) || [0, 10, "00"]; return ("0" + m[1]).slice(-2) + ":" + (m[2] || "00"); }
   function fichePlan() {
     FPLAN = {}; if (!FCAL.jours.length) return;
     // Déjà postée mais programmée d'ici : reste affichée au jour de sa publication.
@@ -1330,7 +1331,7 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     var d = new Date(FCAL.depart + "T12:00:00"), slots = [], max = Math.max(0, ...FICH.map(function (f) { return f.num || 0; }));
     for (var g = 0; g < 4000 && slots.length < max; g++) { if (FCAL.jours.indexOf(d.getDay()) >= 0 && (FCAL.sauf || []).indexOf(iso(d)) < 0) slots.push(iso(d)); d.setDate(d.getDate() + 1); }
     FICH.filter(function (f) { return f.num && !f.promo; }).forEach(function (f) {
-      var k = slots[f.num - 1], q = IGQ["fiche-" + f.id];
+      var k = fichePlace(f).slice(0, 10) || slots[f.num - 1], q = IGQ["fiche-" + f.id];
       if (q && q.quand && !q.ignore) k = jourParis(q.quand);
       if (k) (FPLAN[k] = FPLAN[k] || []).push(f);
     });
@@ -2057,7 +2058,7 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
         .then(function (r) { return r.json(); }).then(function (j) { if (j.error) throw new Error(j.error); f.extrait = j.extrait; if (m) m.textContent = ""; edit(); images(); })
         .catch(function (e) { if (m) m.textContent = "Erreur : " + (e.message || "réessayez"); });
     };
-    var o = { id: id, jourJ: jour || "", heure: ficheHeure(), aPost: true, aX: true, item: null, imgs: null,
+    var o = { id: id, jourJ: jour || "", heure: ficheHeure(f), aPost: true, aX: true, item: null, imgs: null,
       programmer: function (quand, p, st, x) {
         return cur.then(function (v) {
           var urls = [], su = "", ux = [], l = p || (x && !v.slidesX) ? v.slides : [];
