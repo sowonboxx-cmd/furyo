@@ -1835,14 +1835,15 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
   }
   function heureLibre(jour, heure, sauf) {
     var p = heuresPrises(jour, sauf), h = +heure.slice(0, 2), h0 = h;
-    if (jour === iso(new Date()) && h <= new Date().getHours()) h = Math.min(23, new Date().getHours() + 1);
+    if (jour === iso(new Date()) && new Date(jour + "T" + heure + ":00") <= new Date()) h = Math.min(23, new Date().getHours() + 1);
     while (p[h] && h < 23) h++;
     return h === h0 ? heure : ("0" + h).slice(-2) + ":00";
   }
   function igUI(box, o) {
     // o : { jourJ, heure, aPost, imgs: Promise<{post?, story}>, item, programmer(quand, post, story) → Promise<item>, annuler() → Promise }
     var st = box._st = box._st || { jour: o.jourJ && o.jourJ >= iso(new Date()) && !(o.jp && o.jourJ === iso(new Date(Date.now() + 864e5))) ? o.jourJ : iso(new Date()), heure: o.heure || "19:00", post: !!o.aPost && !o.postOff, story: true, x: !!o.aX, tab: o.aPost ? "post" : "story" };
-    if (st.jour === iso(new Date()) && +st.heure.slice(0, 2) < new Date().getHours() + 1 && new Date().getHours() < 23) st.heure = ("0" + (new Date().getHours() + 1)).slice(-2) + ":00";
+    // Heure déjà passée seulement (Will, 22/12/2026 : 11 h 15 doit rester possible à 11 h) ; sinon on garde le choix, même dans l'heure en cours.
+    if (!st.hMan && st.jour === iso(new Date()) && new Date(st.jour + "T" + st.heure + ":00") <= new Date() && new Date().getHours() < 23) st.heure = ("0" + (new Date().getHours() + 1)).slice(-2) + ":00";
     if (!st.libre && !o.item) { st.libre = 1; st.heure = heureLibre(st.jour, st.heure, o.id); }
     var it = o.item, fait = it && it.fait && it.fait !== "échec";
     var tabs = o.aPost ? '<div class="igtb"><button data-igtab="post" aria-pressed="' + (st.tab === "post") + '">Post</button><button data-igtab="story" aria-pressed="' + (st.tab === "story") + '">Story</button></div>' : "";
