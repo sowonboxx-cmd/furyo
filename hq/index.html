@@ -1351,7 +1351,10 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
   function ficheNo(f) { return "n°" + String(f.num).padStart(3, "0"); }
   var MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
   function ppNum(n) { n = String(n || ""); var m = n.match(/No\.?\s*(\d+(?:\+\d+)?)/i); if (m) return "n°" + m[1]; m = n.match(/(\d{4})年\s*(\d+)月号/); if (m) return MOIS[+m[2] - 1] + " " + m[1]; m = n.match(/n°\s*\d+/i); return m ? m[0] : n; }
-  function ppQuand(x) { var j = x.date && x.date > iso(new Date(Date.now() + 864e5)) ? x.date : iso(new Date()), d = new Date(j + "T19:00:00"); if (d < new Date(Date.now() + 5 * 6e4)) { d = new Date(Date.now() + 15 * 6e4); d.setMinutes(Math.ceil(d.getMinutes() / 5) * 5, 0, 0); } return d; }
+  // Story de prépublication : par défaut à l'heure pleine suivante (Will, 22/12/2026 : 11 h 40 → midi), plus 19 h.
+  function ppHeureDefaut() { var h = new Date().getHours() + 1; return h > 23 ? "23:00" : ("0" + h).slice(-2) + ":00"; }
+  function ppQuand(x) { var j0 = x.date && x.date > iso(new Date(Date.now() + 864e5)) ? x.date : iso(new Date()); if (j0 === iso(new Date()) && new Date().getHours() < 23) { var dn = new Date(); dn.setMinutes(0, 0, 0); dn.setHours(dn.getHours() + 1); return dn; } return ppQuand0(x); }
+  function ppQuand0(x) { var j = x.date && x.date > iso(new Date(Date.now() + 864e5)) ? x.date : iso(new Date()), d = new Date(j + "T19:00:00"); if (d < new Date(Date.now() + 5 * 6e4)) { d = new Date(Date.now() + 15 * 6e4); d.setMinutes(Math.ceil(d.getMinutes() / 5) * 5, 0, 0); } return d; }
   function ppEnAttente(x) { var st = x.story; return !!(st && st.quand && !st.ignore && !st.err && !st.fait); }
   function ppEtat(x) { var st = x.story; if (!st) return ""; if (st.ignore) return "ig"; if (st.fait && st.fait !== "échec") return "ok"; if (st.err) return "err"; return "pl"; }
   function ppAff(d) { return new Date(d).toLocaleString("fr-FR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }
@@ -1390,7 +1393,7 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
       '<div class="igbox" id="ppbox"></div></div></div>';
     host.innerHTML = h; host.dataset.k = "prepub"; host.dataset.id = x.id;
     var it = x.story ? { quand: x.story.quand, fait: x.story.fait, err: x.story.err, ignore: x.story.ignore } : null;
-    igUI($("#ppbox"), { id: x.id, jourJ: x.date, jp: true, heure: "19:00", aPost: false, imgs: ppImage(x).then(function (c) { return { story: c }; }), item: it,
+    igUI($("#ppbox"), { id: x.id, jourJ: x.date, jp: true, heure: ppHeureDefaut(), aPost: false, imgs: ppImage(x).then(function (c) { return { story: c }; }), item: it,
       programmer: function (quand) { return ppProgrammer(x, quand).then(function () { calRedessiner(); return { quand: quand.toISOString() }; }); },
       ignorer: function () { return igq({ id: x.id, ignore: true, type: "prepub", titre: x.serie + (x.chapitre ? " · ch. " + x.chapitre : "") }).then(function (item) { x.story = { quand: item.quand, ignore: true }; calRedessiner(); return item; }); },
       annuler: function () { return ppAnnuler(x).then(function () { calRedessiner(); }); } });
