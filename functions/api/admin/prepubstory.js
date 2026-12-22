@@ -15,7 +15,7 @@ const jour = d => d.toLocaleDateString("sv", { timeZone: "Europe/Paris" });
 // (chapitres, séries, couvertures, une dizaine d'appels) est gardée en cache et renvoyée tout de suite, puis refaite
 // en arrière-plan si elle a plus de 2 minutes ; l'état des stories (file igq, dans le KV) est toujours lu en direct.
 // La Validation efface ce cache quand un chapitre change (veille.js).
-const CLE_PPS = "https://furyogang.com/cache/admin/prepubstory-v6";
+const CLE_PPS = "https://furyogang.com/cache/admin/prepubstory-v7";
 const FRAIS = 120;
 
 export async function onRequestGet({ request, env, waitUntil }) {
@@ -34,7 +34,11 @@ export async function onRequestGet({ request, env, waitUntil }) {
   // Les chapitres sortis ces 3 derniers jours et pas encore programmés restent proposés (Will, 12/12/2026 : le Goraku du 11
   // avait disparu le lendemain, il voulait encore le publier). Au-delà, seulement ceux dont la story existe.
   const recent = jour(new Date(Date.now() - 3 * 864e5));
-  return json({ items: items.filter(it => (it.date || "") >= recent || (it.story && !it.story.ignore)) });
+  const mags = await Promise.all((data.mags || []).filter(m => m.date >= jour(new Date(Date.now() - 7 * 864e5))).map(async m => {
+    const q = env.STATS ? await env.STATS.get("igq:" + m.id, "json") : null;
+    return { ...m, prog: q ? { quand: q.quand, fait: q.fait || "", xLien: q.xLien || "", err: q.xErr || q.err || "", ignore: !!q.ignore } : null };
+  }));
+  return json({ items: items.filter(it => (it.date || "") >= recent || (it.story && !it.story.ignore)), mags });
 }
 
 async function construire(env, k) {
@@ -43,7 +47,7 @@ async function construire(env, k) {
   const debut = jour(new Date()), avant = jour(new Date(Date.now() - 14 * 864e5)), fin = jour(new Date(Date.now() + 7 * 864e5));
   const rows = await queryAll(env.NOTION_TOKEN, { ...PREPUB, body: { filter: { and: [
     { property: "Date de sortie", date: { on_or_after: avant } }, { property: "Date de sortie", date: { on_or_before: fin } },
-    { or: [{ property: "Statut", select: { equals: "Paru" } }, { property: "Statut", select: { equals: "À paraître" } }] },
+    { or: [{ property: "Statut", select: { equals: "Paru" } }, { property: "Statut", select: { equals: "À paraître" } }, { property: "Statut", select: { equals: "Pause" } }] },
     { property: "Écarté", checkbox: { equals: false } }] }, sorts: [{ property: "Date de sortie", direction: "ascending" }] } }).catch(() => []);
   const sIds = [...new Set(rows.map(r => rel(r.properties["Série"])[0]).filter(Boolean))];
   // Titres des séries
@@ -78,9 +82,20 @@ async function construire(env, k) {
       // Jamais la couverture d'un numéro du magazine (Will, 18/12/2026) : série sans tome -> « Couverture T1 » de la fiche série.
       cover: s.cover || "", tome: s.tome,
       // Will, 23/11/2026 : page couleur / couverture du prochain tome à la place du dernier tome, et une ligne d'info sous le titre.
-      visuel: (p["Visuel story"] && p["Visuel story"].url) || "", sousTitre: text(p["Sous-titre story"]) };
+      visuel: (p["Visuel story"] && p["Visuel story"].url) || "", sousTitre: text(p["Sous-titre story"]),
+      couvNumero: (p["Couverture du numéro"] && p["Couverture du numéro"].url) || "" };
   }));
-  const data = { debut, t: Date.now(), items };
+  // Post X par magazine (Will, 22/12/2026) : un post par numéro paru (magazines papier, pas les plateformes en ligne),
+  // séries en pause comprises (grisées sur le visuel). Les pauses ne vont pas dans les stories.
+  const mags = {};
+  for (const it of items) {
+    if (!it.magazine || /en ligne/i.test(it.magazine) || !it.date || it.date > debut) continue;
+    const k = "magx-" + (it.magazine + "-" + it.numero + "-" + it.date).toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+    const m = mags[k] = mags[k] || { id: k, magazine: it.magazine, numero: it.numero, date: it.date, cover: "", series: [] };
+    if (!m.cover && it.couvNumero) m.cover = it.couvNumero;
+    m.series.push({ t: it.serie, slug: it.slug, ch: it.chapitre, pause: it.statut === "Pause", cover: it.cover });
+  }
+  const data = { debut, t: Date.now(), items: items.filter(it => it.statut !== "Pause"), mags: Object.values(mags) };
   await caches.default.put(k, new Response(JSON.stringify(data), { headers: { "content-type": "application/json", "cache-control": "public, max-age=86400" } }));
   return data;
 }
