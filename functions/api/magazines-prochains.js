@@ -10,6 +10,9 @@ const jour = d => new Date(d.getTime() + 9 * 3600e3).toISOString().slice(0, 10);
 const plus = (s, n) => jour(new Date(Date.parse(s + "T00:00:00+09:00") + n * 864e5));
 const ecart = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 
+// Young Champion 2027 No.2 (22/12/2026) : « 新年No.3 » annoncé pour le mardi 12/01/2027 (pas de numéro le 5 janvier).
+const ANNONCES = { "Young Champion": { apres: "2026-12-22", date: "2027-01-12", numero: "2027年No.3" } };
+
 export async function onRequestGet({ env, request, waitUntil }) {
   const cors = { "access-control-allow-origin": "*", "x-robots-tag": "noindex" };
   if (!env.NOTION_TOKEN) return new Response(JSON.stringify({ error: "indisponible" }), { status: 503, headers: cors });
@@ -45,6 +48,8 @@ export async function onRequestGet({ env, request, waitUntil }) {
       let prochain = null;
       if (futures.length) { const f = m.numeros[futures[0]]; prochain = { date: f.date, numero: f.numero || "", estime: false }; }
       else if (der && rythme) { let d = der.date; while (d <= auj) d = plus(d, rythme); prochain = { date: d, numero: "", estime: true }; }
+      // Prochain numéro annoncé par le magazine lui-même (sommaire « 次号 »), plus fiable que le rythme (fêtes de fin d'année…).
+      const an = ANNONCES[m.magazine]; if (an && an.apres === (der && der.date) && an.date > auj) prochain = { date: an.date, numero: an.numero, estime: false };
       const site = MAG_LINK[Object.keys(MAG_LINK).find(k => m.magazine.toLowerCase().startsWith(k.toLowerCase())) || ""] || "";
       return {
         magazine: m.magazine, site, rythmeJours: rythme,
