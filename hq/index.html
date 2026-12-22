@@ -1865,7 +1865,7 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
     var tabs = o.aPost ? '<div class="igtb"><button data-igtab="post" aria-pressed="' + (st.tab === "post") + '">Post</button><button data-igtab="story" aria-pressed="' + (st.tab === "story") + '">Story</button></div>' : "";
     var car = '<div class="igcar' + (o.aPost ? "" : " un") + '">' + (o.aPost ? '<div class="igsl" data-sl="post"><img data-igz="post" alt=""><span>Post</span></div>' : "") + '<div class="igsl" data-sl="story"><img data-igz="story" alt=""><span>Story</span></div></div>';
     var h = o.sansApercu ? "" : tabs + car; // carrousels hebdo : l'aperçu est déjà au-dessus (Will, 13/12/2026)
-    if (fait) h += '<div class="igok">Parti sur Instagram ✓' + (it.lien ? ' · <a href="' + esc(it.lien) + '" target="_blank" rel="noopener">voir le post ↗</a>' : "") + (it.xLien ? ' · <a href="' + esc(it.xLien) + '" target="_blank" rel="noopener">voir sur X ↗</a>' : "") + '</div>' + (it.xErr ? '<div class="igerr">X : ' + esc(it.xErr) + '</div>' : "") + (it.err ? '<div class="igerr">' + esc(it.err) + '</div>' : "");
+    if (fait) h += '<div class="igok">' + (it.x && !(it.post && it.post.length) && !it.story ? "Parti sur X ✓" : "Parti sur Instagram ✓") + (it.lien ? ' · <a href="' + esc(it.lien) + '" target="_blank" rel="noopener">voir le post ↗</a>' : "") + (it.xLien ? ' · <a href="' + esc(it.xLien) + '" target="_blank" rel="noopener">voir sur X ↗</a>' : "") + '</div>' + (it.xErr ? '<div class="igerr">X : ' + esc(it.xErr) + '</div>' : "") + (it.err ? '<div class="igerr">' + esc(it.err) + '</div>' : "");
     // Parti d'après Instagram, mais absent du compte (ex. accès Meta bloqué) : on peut le refaire (Will, 29/11/2026). X ne repart que si on le recoche.
     if (fait) h += '<button class="igskip" data-igrefaire>Pas arrivé sur Instagram ? Reprogrammer</button>';
     else if (it && it.ignore) h += '<div class="igign"><b>Ne sera pas publié.</b> Rien ne partira sur Instagram.</div><button class="igbig gh" data-igannul>Remettre dans la liste</button>';
@@ -2024,42 +2024,35 @@ if (window.FGQuick) FGQuick.mount(document.getElementById("hq-av"));
   }
   function openMagX(m) {
     if (!m) return;
-    var q = magxQ(m), fait = magxFait(m), num = FGPrepubX.numero(m.numero);
-    var auj = iso(new Date()), hn = new Date().getHours() + 1, hdef = hn > 23 ? "23:00" : ("0" + hn).slice(-2) + ":00";
-    var jdef = q && q.quand && !q.ignore ? jourParis(q.quand) : (m.date >= auj ? m.date : auj), hcur = q && q.quand && !q.ignore ? HM.format(new Date(q.quand)) : hdef;
+    var num = FGPrepubX.numero(m.numero), titre = "Prépub X · " + m.magazine + " " + num, item = IGQ[m.id] || null;
+    var texte = (item && item.x && item.x.texte) || FGPrepubX.legende(m);
+    modalCap = { tw: texte, ig: "", tk: "" }; modalTab = "tw";
+    var cov = m.cover ? "/api/couv?u=" + encodeURIComponent(m.cover) + "&w=200" : "";
     var h = '<div class="modal-ov"><div class="modal"><button class="x" id="mx">×</button>';
-    h += '<div class="chips"><span class="chip">' + esc(igJourLib(m.date)) + '</span><span class="chip">' + LOGO.tw + 'Post X · prépublication</span></div>';
-    h += '<div class="mh"><div><h2>' + esc(m.magazine + " " + num) + '</h2><div class="sub">' + esc(m.series.length + " série" + (m.series.length > 1 ? "s" : "") + " · sorti le " + m.date.split("-").reverse().join("/")) + '</div></div></div>';
-    h += '<div class="mslab">Visuel</div><div id="mxim" style="max-width:360px"><div class="hbprog">Préparation de l’image…</div></div>';
-    h += '<div class="mslab">Texte du post</div><textarea id="mxtx" rows="8" style="width:100%;box-sizing:border-box;background:#1a1a1e;color:#F2EFE9;border:1px solid #2c2c32;border-radius:10px;padding:12px;font:15px/1.45 Inter,system-ui">' + esc((q && q.x && q.x.texte) || FGPrepubX.legende(m)) + '</textarea><div class="ccount" id="mxn"></div>';
-    h += fait ? '<p class="hbaide">Déjà parti sur X' + (q && q.xLien && /^https/.test(q.xLien) ? ' · <a href="' + esc(q.xLien) + '" target="_blank" rel="noopener">voir le post</a>' : "") + '.</p>' :
-      '<div class="mslab">Programmer sur X</div><div class="macts" style="flex-wrap:wrap"><input type="date" id="mxj" value="' + esc(jdef) + '" min="' + esc(auj) + '" style="background:#1a1a1e;color:#F2EFE9;border:1px solid #2c2c32;border-radius:9px;padding:8px"><input type="time" id="mxh" step="900" value="' + esc(hcur) + '" style="background:#1a1a1e;color:#F2EFE9;border:1px solid #2c2c32;border-radius:9px;padding:8px">' +
-      '<button class="btn" data-mxgo disabled>' + (q && q.quand && !q.ignore ? "Reprogrammer" : "Programmer") + '</button>' + (q && q.quand && !q.ignore ? '<button class="btn2" data-mxdel>Annuler la programmation</button>' : '<button class="btn2" data-mxno>Ne pas publier</button>') + '</div>';
-    h += '<div class="macts"><button class="btn2" data-mxdl>Télécharger l’image</button><span id="calmsg"></span></div>';
+    h += '<div class="chips"><span class="chip">' + esc(igJourLib(m.date)) + '</span><span class="chip"><i style="background:#BC002D"></i>Prépublication</span><span class="chip">' + LOGO.tw + 'Post X</span></div>';
+    h += '<div class="mh"><span class="cov' + (cov ? " has" : "") + '" style="' + (cov ? "background-image:url(" + esc(cov) + ")" : "") + '"></span><div><h2>' + esc(m.magazine) + '</h2><div class="sub">' + esc(num + " · " + m.series.length + " série" + (m.series.length > 1 ? "s" : "")) + '</div></div></div>';
+    h += '<div class="mslab">Visuel X</div><div id="mxim" style="max-width:340px"><div class="hbprog">Préparation de l’image…</div></div>';
+    h += '<div class="mslab">Programmer · X (post)</div><div class="igbox" id="mxig"></div>';
+    h += '<div class="macts"><button type="button" class="btn2" data-mxdl>Télécharger l’image</button><a class="btn2" href="/japon/" target="_blank" rel="noopener">' + IC_BOOK + 'Page Japon</a><span id="calmsg"></span></div>';
+    h += '<div class="mslab">Légende</div><div class="ctabs" id="ctabs"><button data-tab="tw" aria-pressed="true">' + LOGO.tw + 'Twitter / X</button></div>';
+    h += '<div class="cbox"><button class="cp" id="cpbtn" aria-label="Copier" title="Copier">' + IC_COPY + '</button><p id="captxt" contenteditable="plaintext-only" spellcheck="false" style="outline:none;white-space:pre-wrap">' + esc(texte) + '</p><span class="ccount" id="capn">' + compteX(texte, "tw") + '</span></div>';
     h += "</div></div>"; host.innerHTML = h; host.dataset.k = "magx"; host.dataset.id = m.id;
-    var modal = host.querySelector(".modal"), url = "", blob = null;
-    var compte = function () { var t = $("#mxtx").value; $("#mxn").innerHTML = compteX(t, "tw"); }; compte();
-    $("#mxtx").addEventListener("input", compte);
-    FGPrepubX.rendre(m).then(function (cv) {
-      return new Promise(function (ok) { cv.toBlob(ok, "image/jpeg", .9); }).then(function (b) {
-        blob = b; var u = URL.createObjectURL(b); $("#mxim").innerHTML = '<img src="' + u + '" style="width:100%;border-radius:12px;display:block">';
-        var go = $("[data-mxgo]"); if (go) go.disabled = false;
-      });
-    }).catch(function (e) { $("#mxim").innerHTML = '<p class="hbaide">Image impossible : ' + esc(e.message || "réessayez") + '</p>'; });
-    var envoyer = function () { if (url) return Promise.resolve(url); return fetch("/api/admin/image", { method: "POST", credentials: "same-origin", headers: { "content-type": "image/jpeg" }, body: blob }).then(function (r) { return r.json(); }).then(function (j) { if (!j.url) throw new Error(j.error || "envoi de l’image impossible"); url = j.url; return url; }); };
-    var titre = "Prépub X · " + m.magazine + " " + num;
-    modal.addEventListener("click", function (ev) {
-      var msg = $("#calmsg");
-      if (ev.target.closest("[data-mxdl]")) { if (!blob) return; var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "prepub-x-" + m.id.replace(/^magx-/, "") + ".jpg"; a.click(); return; }
-      var go = ev.target.closest("[data-mxgo]"); if (go) {
-        var quand = new Date($("#mxj").value + "T" + ($("#mxh").value || hdef) + ":00");
-        if (isNaN(quand) || quand < new Date(Date.now() - 6e4)) { msg.textContent = "Cette heure est déjà passée."; return; }
-        go.disabled = true; msg.textContent = "Envoi de l’image…";
-        envoyer().then(function (u) { return igq({ id: m.id, type: "prepub-x", titre: titre, quand: quand.toISOString(), legende: "", post: [], story: "", x: { texte: $("#mxtx").value, images: [u] } }); })
-          .then(function () { closeModal(); }).catch(function (e) { go.disabled = false; msg.textContent = "Erreur : " + (e.message || "réessayez"); });
-        return; }
-      var del = ev.target.closest("[data-mxdel]"); if (del) { del.disabled = true; igq({ id: m.id, del: true }).then(function () { closeModal(); }).catch(function (e) { del.disabled = false; msg.textContent = "Erreur : " + (e.message || "réessayez"); }); return; }
-      var no = ev.target.closest("[data-mxno]"); if (no) { no.disabled = true; igq({ id: m.id, ignore: true, type: "prepub-x", titre: titre }).then(function () { closeModal(); }).catch(function (e) { no.disabled = false; msg.textContent = "Erreur : " + (e.message || "réessayez"); }); }
+    var cap = $("#captxt"); cap.addEventListener("input", function () { modalCap.tw = cap.innerText; $("#capn").innerHTML = compteX(cap.innerText, "tw"); });
+    var blob = null, url = "";
+    var rendu = FGPrepubX.rendre(m).then(function (cv) { return new Promise(function (ok) { cv.toBlob(ok, "image/jpeg", .9); }); }).then(function (b) {
+      blob = b; var u = URL.createObjectURL(b); $("#mxim").innerHTML = '<img src="' + u + '" alt="" style="width:100%;border-radius:12px;display:block;cursor:zoom-in" data-mxz>'; return b;
+    });
+    rendu.catch(function (e) { $("#mxim").innerHTML = '<p class="hbaide">Image impossible : ' + esc(e.message || "réessayez") + '</p>'; });
+    var envoyer = function () { if (url) return Promise.resolve(url); return rendu.then(function (b) { return fetch("/api/admin/image", { method: "POST", credentials: "same-origin", headers: { "content-type": "image/jpeg" }, body: b }); }).then(function (r) { return r.json(); }).then(function (j) { if (!j.url) throw new Error(j.error || "envoi de l’image impossible"); url = j.url; return url; }); };
+    var hn = new Date().getHours() + 1;
+    var o = { id: m.id, jourJ: m.date, heure: hn > 23 ? "23:00" : ("0" + hn).slice(-2) + ":00", aPost: false, sansApercu: true, item: item, imgs: Promise.resolve({}),
+      programmer: function (quand) { return envoyer().then(function (u) { return igq({ id: m.id, type: "prepub-x", titre: titre, quand: quand.toISOString(), legende: "", post: [], story: "", x: { texte: cap.innerText.trim(), images: [u] } }); }); },
+      annuler: function () { return igq({ id: m.id, del: true }); },
+      ignorer: function () { return igq({ id: m.id, ignore: true, type: "prepub-x", titre: titre }); } };
+    igUI($("#mxig"), o);
+    host.querySelector(".modal").addEventListener("click", function (ev) {
+      if (ev.target.closest("[data-mxz]")) { openLightbox(ev.target.src); return; }
+      if (ev.target.closest("[data-mxdl]")) { rendu.then(function (b) { var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "prepub-x-" + m.id.replace(/^magx-/, "") + ".jpg"; a.click(); }); }
     });
   }
   function openFicheX(f, jour) {
