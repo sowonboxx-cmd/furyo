@@ -86,6 +86,11 @@
       // Jusqu'à 4 séries (une ligne) : pas de logo en haut, pied « trait jaune + grand logo + adresse » comme les stories
       // (Will, 22/12/2026). Au-delà : deux lignes de couvertures, logo en haut et adresse seule en bas.
       var une = se.length <= 4, LIGNE = 1062, Y0 = une ? (opt.dy != null ? opt.dy : 110) : 130;
+      if (une) { // dégradé posé sous les couvertures et les titres
+        var F = opt.fade != null ? opt.fade : 300, gN = c.createLinearGradient(0, LIGNE - F, 0, LIGNE);
+        gN.addColorStop(0, "rgba(0,0,0,0)"); gN.addColorStop(1, "rgba(0,0,0," + (opt.fadeA != null ? opt.fadeA : 1) + ")");
+        c.fillStyle = gN; c.fillRect(0, LIGNE - F, W, F);
+      }
       if (logo && !une) { var lh = 46, lw = logo.width * lh / logo.height; c.drawImage(logo, (W - lw) / 2, 40, lw, lh); }
       // En-tête
       dessinerCouv(c, couv, 60, Y0, 190, 266, 14, false);
@@ -119,7 +124,8 @@
         y += h + fs * 2 + 26 + 26;
       });
       if (une) {
-        c.fillStyle = "#111"; c.fillRect(0, LIGNE, W, H - LIGNE); c.fillStyle = "#F2C14E"; c.fillRect(0, LIGNE - 6, W, 10);
+        // Dégradé vers le noir pur qui commence avant le trait jaune, puis noir plein sous le trait (Will, 22/12/2026).
+        c.fillStyle = "#000"; c.fillRect(0, LIGNE, W, H - LIGNE); c.fillStyle = "#F2C14E"; c.fillRect(0, LIGNE - 6, W, 10);
         if (logo) { var lh2 = 92, lw2 = logo.width * lh2 / logo.height; c.drawImage(logo, (W - lw2) / 2, 1138, lw2, lh2); }
         c.font = "800 32px PXI"; c.textAlign = "center"; c.fillStyle = "#F2C14E";
         if ("letterSpacing" in c) { c.letterSpacing = "4.5px"; c.fillText("FURYOGANG.COM/JAPON", W / 2 + 2, 1290); c.letterSpacing = "0px"; } else c.fillText("FURYOGANG.COM/JAPON", W / 2, 1290);
