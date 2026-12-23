@@ -16,7 +16,7 @@ const nid = id => id.replace(/-/g, "");
 
 // Vitesse (Will, 07/10/2026) : la liste est gardée prête (cache Cloudflare, lu seulement après la vérification admin),
 // servie tout de suite et reconstruite en arrière-plan si elle a plus de 30 s. Une modification de fiche vide ce cache.
-export const CLE_ADMIN_SERIES = "/__cache/admin-series-v2";
+export const CLE_ADMIN_SERIES = "/__cache/admin-series-v3";
 export async function onRequestGet({ request, env, waitUntil }) {
   if (!(await isAdmin(request, env))) return json({ error: "connexion requise" }, 401);
   const r = await cached(request, waitUntil, CLE_ADMIN_SERIES, 30, () => construire(env, waitUntil));
