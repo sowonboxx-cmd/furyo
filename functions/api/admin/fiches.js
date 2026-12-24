@@ -26,7 +26,8 @@ function nettCal(c) {
 }
 // Fiche déplacée à la main (jour + heure), affichée ainsi dans les calendriers ; rien ne part tout seul (Will la publie depuis la fiche).
 // Hell Dogs (n°30) : 10 h → midi le 22/12/2026 (Will, 22/12/2026).
-const PLACE = { "3ebb5e1a634f80e895d5ee07b38792c1": "2026-12-22T12:00" };
+// Baku-kun (n°11) : jeudi 24/12/2026, jour sauté (Noël) mais Will la veut aujourd'hui (Will, 24/12/2026).
+const PLACE = { "3ebb5e1a634f80e895d5ee07b38792c1": "2026-12-22T12:00", "3ebb5e1a634f808db721ea3590ce7b2e": "2026-12-24T15:00" };
 async function lireCal(env) { const c = await lireCal0(env); return { ...c, place: { ...PLACE } }; }
 async function lireCal0(env) {
   try {
